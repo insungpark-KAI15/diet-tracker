@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local helper scripts/logs
+_check_key.py
+check_key.bat
+*_log.txt
+push_to_github.bat
+docs/screenshots/
