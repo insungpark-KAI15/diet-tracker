@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoachCard } from "@/components/CoachCard";
-import { DraftTable, ParseCheckNote, SharedMealNote } from "@/components/DraftTable";
+import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
@@ -72,7 +72,9 @@ export default function Home() {
       const people = data.people ?? 1;
       // 여러 명 상차림이면 기본으로 1인분만 기록 (인원은 안내 상자에서 바꿀 수 있음)
       setDraft(people > 1 ? reshare(drafts, 1, people) : drafts);
-      setShare(people > 1 ? { estimated: people, people } : null);
+      // AI가 1명으로 봤어도 사진에 음식이 많으면 인원을 물어봄 (기본은 혼자, 나누지 않음)
+      const many = !!photo && data.items.length >= MANY_DISHES;
+      setShare(people > 1 || many ? { estimated: people, people } : null);
       setParseCheck(data.check ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "분석 실패");
@@ -296,6 +298,7 @@ export default function Home() {
                   <SharedMealNote
                     estimated={share.estimated}
                     people={share.people}
+                    count={draft.length}
                     onChange={(n) => {
                       setDraft((d) => d && reshare(d, share.people, n));
                       setShare({ ...share, people: n });

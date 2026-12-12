@@ -87,20 +87,27 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
 }
 
 // 여러 명이 함께 먹는 상차림: 추정 인원으로 1인분을 나눴다고 알리고, 인원을 바꿀 수 있게 함
+// AI가 1명으로 봤어도 사진 속 음식이 이만큼 많으면 인원을 물어봄
+export const MANY_DISHES = 8;
+
 export function SharedMealNote({
   estimated,
   people,
+  count,
   onChange,
 }: {
   estimated: number;
   people: number;
+  count: number; // 음식 가짓수
   onChange: (n: number) => void;
 }) {
   const options = [...new Set([1, 2, 3, 4, 5, 6, estimated])].sort((a, b) => a - b);
   return (
     <div className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
       <div>
-        👥 여러 명이 함께 먹는 상차림으로 보여요 (사진 속 약 {estimated}인분).{" "}
+        {estimated > 1
+          ? `👥 여러 명이 함께 먹는 상차림으로 보여요 (사진 속 약 ${estimated}인분). `
+          : `👥 음식이 ${count}가지로 많아요. 혼자 다 드셨나요? 함께 드셨다면 인원을 고르면 1인분으로 나눠요. `}
         {people > 1 ? `${people}명으로 나눈 1인분을 기록해요.` : "나누지 않고 전체를 기록해요."}
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1">
