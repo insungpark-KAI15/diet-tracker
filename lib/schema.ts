@@ -28,6 +28,11 @@ export const parseResultSchema = z.object({
       }),
     )
     .describe("인식한 음식 목록. 음식이 아니면 빈 배열"),
+  people: z
+    .number()
+    .int()
+    .min(1)
+    .describe("여러 명이 함께 먹는 상차림이면 추정 인원, 한 사람 식사면 1. 항목의 양은 나누지 않은 전체 양"),
 });
 
 // DB 매칭 고르기: 음식마다 후보 code 하나 또는 빈 문자열

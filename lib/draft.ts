@@ -62,6 +62,12 @@ export function withQuantity(it: DraftItem, q: number): DraftItem {
 }
 
 // 영양값을 직접 고치면 더 이상 DB·AI 값이 아니므로 출처를 지움 (중량만 고치면 유지)
+// 여러 명 상차림: 인원을 from → to로 바꿀 때 모든 줄의 수량을 from/to 배로 (직접 고친 값도 비율대로 유지)
+export function reshare(items: DraftItem[], from: number, to: number): DraftItem[] {
+  if (from === to || to < 1) return items;
+  return items.map((it) => withQuantity(it, Math.round(((it.quantity * from) / to) * 100) / 100));
+}
+
 export function withNutrient(it: DraftItem, k: Scaled, v: number): DraftItem {
   const source = k === "grams" ? it.source : undefined;
   return { ...it, [k]: v, source, per: it.quantity > 0 ? { ...it.per, [k]: v / it.quantity } : it.per };

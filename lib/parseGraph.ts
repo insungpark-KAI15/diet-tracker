@@ -29,12 +29,14 @@ const RULES = `당신은 한국 식단 영양 분석가입니다.
 
 const TEXT_PROMPT = `${RULES}
 - 사용자는 "음식이름+숫자"를 공백으로 나열해 입력합니다. 숫자가 없으면 1로 봅니다. 줄임말·오타는 가장 그럴듯한 음식으로 해석합니다.
-- 입력한 음식은 하나도 빠뜨리지 말고, original에는 입력 원문 토큰을 그대로 씁니다.`;
+- 입력한 음식은 하나도 빠뜨리지 말고, original에는 입력 원문 토큰을 그대로 씁니다.
+- people은 항상 1입니다. 입력한 양은 이미 사용자가 먹은 양입니다.`;
 
 const IMAGE_PROMPT = `${RULES}
 - 사용자가 식사 사진을 보냅니다. 사진 속 음식을 각각 식별하고, 그릇 크기와 양을 보고 실제 먹은 양을 추정합니다.
 - original에는 사진에서 본 모습을 짧게 씁니다(예: "흰 쌀밥 한 공기", "계란후라이 2개").
-- 사용자가 메모를 함께 보내면 메모 내용(음식 이름, 양)을 사진보다 우선합니다.`;
+- 사용자가 메모를 함께 보내면 메모 내용(음식 이름, 양)을 사진보다 우선합니다.
+- 여러 명이 함께 먹는 상차림이면 people에 인원을 추정합니다(밥그릇·국그릇·수저 수, 같은 메뉴가 몇 그릇인지 참고). 항목의 quantity와 grams는 사진에 보이는 전체 양으로 적고 나누지 않습니다. 한 사람 식사면 1. 메모에 인원("혼자", "셋이서")이 있으면 그것을 따릅니다.`;
 
 export type ParseInput = { text?: string; image?: string };
 
@@ -107,6 +109,7 @@ const ParseState = Annotation.Root({
   input: Annotation<ParseInput>,
   items: Annotation<FoodItem[] | null>,
   queries: Annotation<string[][]>, // 항목별 DB 검색어 (analyze → ground)
+  people: Annotation<number>, // 사진이 여러 명 상차림이면 추정 인원 (화면에서 1인분으로 나눔)
   attempt: Annotation<number>,
   issues: Annotation<FoodIssue[]>,
   log: Annotation<ParseLog[]>({
@@ -148,10 +151,12 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
       ),
     );
   }
-  const { items } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
+  const { items, people } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
   return {
     items: items.map((it) => ({ ...it, db_query: undefined, source: { type: "ai" as const } })),
     queries: items.map((it) => it.db_query ?? []),
+    // 글 입력은 이미 먹은 양이라 나누지 않음
+    people: state.input.image && people > 1 ? Math.min(Math.round(people), 20) : 1,
     attempt: state.attempt + 1,
   };
 }
@@ -177,7 +182,10 @@ async function ground(state: State): Promise<Partial<State>> {
   const { picks } = await structuredModel(groundPickSchema, "pick_food_db").invoke([
     new SystemMessage(`음식마다 식약처 식품영양성분 DB 후보 중 같은 음식을 하나 고르세요.
 - 조리 상태(생것/삶은것/구운것)와 종류가 맞아야 합니다. 비슷하지만 다른 음식이면 고르지 말고 빈 문자열을 주세요.
-- 사용자가 브랜드나 가게를 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
+- 조리 상태를 말하지 않았으면 보통 먹는 상태를 고릅니다 (예: 닭가슴살 → 구운것·삶은것, 계란 → 삶은것). 생으로 먹는 과일·채소는 생것.
+- 후보에 음식 이름과 정확히 같은 항목(예: 미역국 → "미역국")이 있으면 그것을 고릅니다. 다음은 세부 재료가 붙지 않은 기본 항목입니다.
+- 기본 항목이 없고 재료·양념 같은 세부 종류만 알 수 없으면, 비우지 말고 가장 흔한 항목을 고릅니다 (예: 장조림 → 소고기 장조림, 취나물 → 취나물무침). 음식 자체가 다를 때만 빈 문자열을 줍니다.
+- 사용자가 브랜드나 가게를 말했으면 그 업체 항목을, 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
 - 모든 음식에 대해 index와 code를 주세요.`),
     new HumanMessage(list),
   ]);
@@ -252,11 +260,13 @@ export async function runParseGraph(input: ParseInput, graph = parseGraph) {
     input,
     items: null,
     queries: [],
+    people: 1,
     attempt: 0,
     issues: [],
   });
   return {
     items: final.items ?? [],
+    people: final.people ?? 1,
     issues: final.issues,
     attempts: final.attempt,
     log: final.log,
