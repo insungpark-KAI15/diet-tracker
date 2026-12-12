@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CoachCard } from "@/components/CoachCard";
 import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
+import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
-import { addDays, loadEntries, loadGoal, saveEntries, saveGoal, todayStr } from "@/lib/storage";
+import type { Profile } from "@/lib/goal";
+import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
 
 type Tab = "기록" | "통계";
 
@@ -19,6 +21,9 @@ export default function Home() {
   const [entries, setEntries] = useState<MealEntry[]>([]);
   const [goal, setGoal] = useState(2000);
   const [goalText, setGoalText] = useState("2000");
+  // 목표 계산기: 열림 여부, 마지막으로 쓴 신체 정보
+  const [calcOpen, setCalcOpen] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [date, setDate] = useState("");
   const [today, setToday] = useState("");
   const [meal, setMeal] = useState<Meal>("아침");
@@ -39,6 +44,7 @@ export default function Home() {
     setEntries(loadEntries());
     setGoal(g);
     setGoalText(String(g));
+    setProfile(loadProfile());
     const t = todayStr();
     setToday(t);
     setDate(t);
@@ -205,8 +211,29 @@ export default function Home() {
                   onBlur={() => setGoalText(String(goal))}
                   className="w-20 rounded border px-1 py-0.5 text-right"
                 />
+                <button
+                  onClick={() => setCalcOpen((o) => !o)}
+                  className="ml-1 rounded border px-1.5 py-0.5 text-xs"
+                  title="키·몸무게·활동량으로 목표 칼로리 계산"
+                >
+                  🎯 계산
+                </button>
               </label>
             </div>
+            {calcOpen && (
+              <GoalCalculator
+                initial={profile}
+                onClose={() => setCalcOpen(false)}
+                onApply={(g, p) => {
+                  setGoal(g);
+                  setGoalText(String(g));
+                  saveGoal(g);
+                  setProfile(p);
+                  saveProfile(p);
+                  setCalcOpen(false);
+                }}
+              />
+            )}
             <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
               <div
                 className={`h-full ${dayTotal.calories > goal ? "bg-red-500" : "bg-emerald-500"}`}
