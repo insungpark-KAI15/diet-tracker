@@ -1,7 +1,9 @@
+import { DEFAULT_PROFILE, type Profile } from "./goal";
 import type { MealEntry } from "./schema";
 
 const ENTRIES_KEY = "diet-tracker:entries";
 const GOAL_KEY = "diet-tracker:goal";
+const PROFILE_KEY = "diet-tracker:profile";
 // AI 결과는 종류별·날짜별로 캐시
 const AI_KEYS = { coach: "diet-tracker:coach", plan: "diet-tracker:plan" } as const;
 export type AiKind = keyof typeof AI_KEYS;
@@ -31,6 +33,13 @@ export function loadGoal(): number {
   return v > 0 ? v : 2000;
 }
 export const saveGoal = (goal: number) => write(GOAL_KEY, goal);
+
+// 목표 계산에 쓴 신체 정보 (없으면 null → 계산기 기본값)
+export function loadProfile(): Profile | null {
+  const p = read<Partial<Profile> | null>(PROFILE_KEY, null);
+  return p ? { ...DEFAULT_PROFILE, ...p } : null;
+}
+export const saveProfile = (p: Profile) => write(PROFILE_KEY, p);
 
 // sig가 달라지면(기록/목표 변경) 다시 받아야 함
 export type CachedAi<T> = { sig: string; result: T; at: number };
