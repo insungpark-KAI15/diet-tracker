@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoachCard } from "@/components/CoachCard";
-import { DraftTable, ParseCheckNote } from "@/components/DraftTable";
+import { DraftTable, ParseCheckNote, SharedMealNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
-import { draftsFromParse, toItem, type DraftItem } from "@/lib/draft";
+import { draftsFromParse, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { postJson, resizeImage } from "@/lib/image";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
 import { addDays, loadEntries, loadGoal, saveEntries, saveGoal, todayStr } from "@/lib/storage";
@@ -25,6 +25,8 @@ export default function Home() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
   const [parseCheck, setParseCheck] = useState<ParseCheck | null>(null);
+  // 사진이 여러 명 상차림일 때: AI 추정 인원, 현재 나눈 인원
+  const [share, setShare] = useState<{ estimated: number; people: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -58,14 +60,19 @@ export default function Home() {
     if (loading) return; // Enter 연타로 중복 요청 방지
     setError("");
     setDraft(null);
+    setShare(null);
     if (!text.trim() && !photo) return setError("먹은 음식을 입력하거나 사진을 올려 주세요.");
     setLoading(true);
     try {
-      const data = await postJson<{ items: FoodItem[]; check?: ParseCheck }>("/api/parse", {
+      const data = await postJson<{ items: FoodItem[]; people?: number; check?: ParseCheck }>("/api/parse", {
         text: text.trim() || undefined,
         image: photo ?? undefined,
       });
-      setDraft(draftsFromParse(data.items, data.check));
+      const drafts = draftsFromParse(data.items, data.check);
+      const people = data.people ?? 1;
+      // 여러 명 상차림이면 기본으로 1인분만 기록 (인원은 안내 상자에서 바꿀 수 있음)
+      setDraft(people > 1 ? reshare(drafts, 1, people) : drafts);
+      setShare(people > 1 ? { estimated: people, people } : null);
       setParseCheck(data.check ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "분석 실패");
@@ -103,6 +110,7 @@ export default function Home() {
     setEntries(next);
     saveEntries(next);
     setDraft(null);
+    setShare(null);
     setText("");
     setPhoto(null);
   }
@@ -284,6 +292,16 @@ export default function Home() {
 
             {draft && (
               <div className="space-y-2">
+                {share && (
+                  <SharedMealNote
+                    estimated={share.estimated}
+                    people={share.people}
+                    onChange={(n) => {
+                      setDraft((d) => d && reshare(d, share.people, n));
+                      setShare({ ...share, people: n });
+                    }}
+                  />
+                )}
                 <DraftTable items={draft} onChange={setDraft} />
                 {parseCheck && <ParseCheckNote check={parseCheck} />}
                 <div className="flex items-center justify-between">

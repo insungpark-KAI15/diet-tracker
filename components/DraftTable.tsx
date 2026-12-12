@@ -86,6 +86,44 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
   );
 }
 
+// 여러 명이 함께 먹는 상차림: 추정 인원으로 1인분을 나눴다고 알리고, 인원을 바꿀 수 있게 함
+export function SharedMealNote({
+  estimated,
+  people,
+  onChange,
+}: {
+  estimated: number;
+  people: number;
+  onChange: (n: number) => void;
+}) {
+  const options = [...new Set([1, 2, 3, 4, 5, 6, estimated])].sort((a, b) => a - b);
+  return (
+    <div className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+      <div>
+        👥 여러 명이 함께 먹는 상차림으로 보여요 (사진 속 약 {estimated}인분).{" "}
+        {people > 1 ? `${people}명으로 나눈 1인분을 기록해요.` : "나누지 않고 전체를 기록해요."}
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1">
+        <span>몇 명이 드셨나요?</span>
+        {options.map((n) => (
+          <button
+            key={n}
+            onClick={() => onChange(n)}
+            aria-pressed={n === people}
+            className={`rounded border px-2 py-0.5 ${
+              n === people
+                ? "border-sky-600 bg-sky-600 text-white"
+                : "border-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900"
+            }`}
+          >
+            {n === 1 ? "혼자 다 먹음" : `${n}명`}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // 영양값 출처 표시: 식약처 DB에서 계산(초록) / AI 추정(회색). 직접 고쳤거나 예전 기록이면 표시 안 함
 export function SourceBadge({ source }: { source?: FoodSource }) {
   if (!source) return null;
