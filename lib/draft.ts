@@ -61,6 +61,8 @@ export function withQuantity(it: DraftItem, q: number): DraftItem {
   };
 }
 
+// 영양값을 직접 고치면 더 이상 DB·AI 값이 아니므로 출처를 지움 (중량만 고치면 유지)
 export function withNutrient(it: DraftItem, k: Scaled, v: number): DraftItem {
-  return { ...it, [k]: v, per: it.quantity > 0 ? { ...it.per, [k]: v / it.quantity } : it.per };
+  const source = k === "grams" ? it.source : undefined;
+  return { ...it, [k]: v, source, per: it.quantity > 0 ? { ...it.per, [k]: v / it.quantity } : it.per };
 }

@@ -15,8 +15,29 @@ export const foodItemSchema = z.object({
 });
 
 // LLM이 돌려주는 형식. 합계는 서버에서 계산하므로 받지 않음.
+// db_query는 식약처 DB 검색용으로만 쓰고 저장하지 않음
 export const parseResultSchema = z.object({
-  items: z.array(foodItemSchema).describe("인식한 음식 목록. 음식이 아니면 빈 배열"),
+  items: z
+    .array(
+      foodItemSchema.extend({
+        db_query: z
+          .array(z.string())
+          .describe(
+            "식약처 식품영양성분 DB에서 찾을 이름 1~3개. DB 표기 방식으로 (예: 달걀_삶은것, 닭고기_가슴, 쌀밥, 김치찌개)",
+          ),
+      }),
+    )
+    .describe("인식한 음식 목록. 음식이 아니면 빈 배열"),
+});
+
+// DB 매칭 고르기: 음식마다 후보 code 하나 또는 빈 문자열
+export const groundPickSchema = z.object({
+  picks: z.array(
+    z.object({
+      index: z.number().int(),
+      code: z.string().describe("고른 후보의 code. 맞는 후보가 없으면 빈 문자열"),
+    }),
+  ),
 });
 
 export const coachResultSchema = z.object({
@@ -44,7 +65,9 @@ export const planMealSchema = z.object({
 });
 
 export const planResultSchema = z.object({
-  focus: z.string().describe("오늘 식단을 보고 내일 신경 쓸 점 한두 문장 (예: 오늘 단백질이 부족해서 내일은 단백질 위주로)"),
+  focus: z
+    .string()
+    .describe("오늘 식단을 보고 내일 신경 쓸 점 한두 문장 (예: 오늘 단백질이 부족해서 내일은 단백질 위주로)"),
   meals: z.array(planMealSchema).describe("아침, 점심, 저녁 순서. 필요하면 간식 추가"),
 });
 
@@ -56,10 +79,16 @@ export const nextMealSchema = z.object({
 });
 export type NextMealAlt = z.infer<typeof nextMealSchema>;
 
-export type FoodItem = z.infer<typeof foodItemSchema>;
+// 영양값 출처: 식약처 DB 항목에서 계산했으면 db, 아니면 AI 추정 (예전 기록에는 없음)
+export type FoodSource = { type: "db"; code: string; name: string; brand?: string; merged?: number } | { type: "ai" };
+export type FoodItem = z.infer<typeof foodItemSchema> & { source?: FoodSource };
 // 음식 분석 검사에서 발견한 문제 (item: 해당 음식 이름, 없으면 누락 등 전체 문제)
 export type FoodIssue = { item?: string; message: string };
-export type ParseCheck = { attempts: number; issues: FoodIssue[]; log: { attempt: number; count: number; issues: string[] }[] };
+export type ParseCheck = {
+  attempts: number;
+  issues: FoodIssue[];
+  log: { attempt: number; count: number; db?: number; issues: string[] }[];
+};
 export type CoachResult = z.infer<typeof coachResultSchema> & {
   // "다른 추천"으로 바꾼 기록: 거절한 추천(다시 안 나오게), 되돌리기용 이전 추천
   nextRejected?: string[];
@@ -135,7 +164,9 @@ export function formatDayReport(date: string, goal: number, meals: DayMeals) {
   const lines = meals.map(
     (m) =>
       `[${m.meal}] ` +
-      m.items.map((i) => `${i.name} ${Math.round(i.quantity * 10) / 10}${i.unit}(${Math.round(i.calories)}kcal)`).join(", "),
+      m.items
+        .map((i) => `${i.name} ${Math.round(i.quantity * 10) / 10}${i.unit}(${Math.round(i.calories)}kcal)`)
+        .join(", "),
   );
   return `날짜: ${date}
 목표: ${goal} kcal
@@ -146,7 +177,11 @@ ${lines.join("\n")}`;
 
 // 내일 추천: LangGraph 생성→검증 루프 결과와 스트리밍 이벤트
 // 내일 추천은 식이섬유·나트륨·당류까지 검사 (예전 캐시에는 없을 수 있음)
-export type PlanTotal = Nutrition & { fiber_g?: number; sodium_mg?: number; sugar_g?: number };
+export type PlanTotal = Nutrition & {
+  fiber_g?: number;
+  sodium_mg?: number;
+  sugar_g?: number;
+};
 export type CheckLog = { attempt: number; total: PlanTotal; issues: string[] };
 export type PlanResponse = PlanResult & {
   total: PlanTotal;
@@ -165,7 +200,13 @@ export type SwapResponse = {
 };
 export type PlanEvent =
   | { type: "generated"; attempt: number }
-  | { type: "validated"; attempt: number; total: PlanTotal; issues: string[]; willRetry: boolean }
+  | {
+      type: "validated";
+      attempt: number;
+      total: PlanTotal;
+      issues: string[];
+      willRetry: boolean;
+    }
   | { type: "done"; result: PlanResponse }
   | { type: "error"; error: string };
 

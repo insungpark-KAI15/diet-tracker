@@ -1,15 +1,19 @@
 import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { foodByCode, scaleFood, searchFoods } from "./foodDb";
 import { structuredModel } from "./llm";
-import { parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
+import { groundPickSchema, parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
 
 /*
  * 음식 분석 그래프
  *
- *   START → analyze → check ─┬─ 문제 없음 / 음식 아님 / 최대 시도 → END
- *              ▲             │
- *              └─ 영양정보 ──┘  누락·이상값을 짚어 주고 다시 분석
- *                 부족
+ *   START → analyze → ground → check ─┬─ 문제 없음 / 음식 아님 / 최대 시도 → END
+ *              ▲                       │
+ *              └──── 영양정보 부족 ────┘  누락·이상값을 짚어 주고 다시 분석
+ *
+ *   analyze: LLM이 음식·양(g)을 정하고 영양값을 추정 (+ 식약처 DB 검색어)
+ *   ground : 식약처 DB에서 후보를 코드로 찾고, LLM이 맞는 후보를 고르면
+ *            영양값을 DB 값(100g당) × 중량으로 다시 계산. 못 고르면 AI 추정값 유지
  */
 
 export const MAX_PARSE_ATTEMPTS = 2;
@@ -19,6 +23,7 @@ const RULES = `당신은 한국 식단 영양 분석가입니다.
 - 숫자는 음식마다 자연스러운 기본 단위의 개수입니다. 예: 간장=큰술, 계란/특란=개, 밥=공기(210g), 버터=조각(10g), 김치=접시, 우유=컵(200ml), 라면=봉지, 바나나=개.
 - 각 항목의 영양값(grams, calories, carbs_g, protein_g, fat_g)은 quantity를 모두 곱한 총량입니다. 한국 식품 영양 DB 기준의 현실적인 값을 씁니다.
 - 칼로리는 탄수화물×4 + 단백질×4 + 지방×9와 대략 맞아야 합니다(술은 예외).
+- db_query에는 식약처 식품영양성분 DB에서 찾을 이름을 DB 표기로 적습니다. 예: 계란 → 달걀_삶은것, 닭가슴살 → 닭고기_가슴_구운것, 공기밥 → 쌀밥. 브랜드·가게를 말했으면 업체명도 넣습니다(예: 스타벅스 카페 라떼).
 - 음식이 아닌 입력은 items를 빈 배열로 둡니다.`;
 
 const TEXT_PROMPT = `${RULES}
@@ -46,17 +51,29 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
     for (const token of text.split(/\s+/).filter(Boolean)) {
       const t = norm(token);
       if (!originals.some((o) => o.includes(t) || t.includes(o))) {
-        issues.push({ message: `입력한 '${token}'의 영양정보가 결과에 없습니다. 빠뜨리지 말고 추가하세요.` });
+        issues.push({
+          message: `입력한 '${token}'의 영양정보가 결과에 없습니다. 빠뜨리지 말고 추가하세요.`,
+        });
       }
     }
   }
 
   for (const it of items) {
     const label = `${it.name}(${it.original})`;
+    // DB에서 계산한 값은 공식 분석값이라 0kcal·탄단지 환산 차이를 문제 삼지 않음
+    const fromDb = it.source?.type === "db";
     if (it.quantity <= 0) issues.push({ item: it.name, message: `${label}의 수량이 0입니다.` });
-    if (it.grams <= 0) issues.push({ item: it.name, message: `${label}의 중량(g)이 비어 있습니다.` });
+    if (it.grams <= 0)
+      issues.push({
+        item: it.name,
+        message: `${label}의 중량(g)이 비어 있습니다.`,
+      });
+    if (fromDb) continue;
     if (it.calories <= 0 && !ZERO_KCAL.test(it.name)) {
-      issues.push({ item: it.name, message: `${label}의 칼로리가 0입니다. 실제 영양값을 넣으세요.` });
+      issues.push({
+        item: it.name,
+        message: `${label}의 칼로리가 0입니다. 실제 영양값을 넣으세요.`,
+      });
       continue;
     }
     if (it.grams > 0 && it.calories / it.grams > 9.5) {
@@ -78,14 +95,23 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
   return issues;
 }
 
-export type ParseLog = { attempt: number; count: number; issues: string[] };
+export type ParseLog = {
+  attempt: number;
+  count: number;
+  db?: number;
+  issues: string[];
+};
 
 const ParseState = Annotation.Root({
   input: Annotation<ParseInput>,
   items: Annotation<FoodItem[] | null>,
+  queries: Annotation<string[][]>, // 항목별 DB 검색어 (analyze → ground)
   attempt: Annotation<number>,
   issues: Annotation<FoodIssue[]>,
-  log: Annotation<ParseLog[]>({ reducer: (a, b) => a.concat(b), default: () => [] }),
+  log: Annotation<ParseLog[]>({
+    reducer: (a, b) => a.concat(b),
+    default: () => [],
+  }),
 });
 type State = typeof ParseState.State;
 
@@ -96,7 +122,10 @@ function baseMessages({ text, image }: ParseInput): BaseMessage[] {
     new HumanMessage({
       content: [
         { type: "image_url", image_url: { url: image } },
-        { type: "text", text: text ? `메모: ${text}` : "이 식사의 영양을 분석해 주세요." },
+        {
+          type: "text",
+          text: text ? `메모: ${text}` : "이 식사의 영양을 분석해 주세요.",
+        },
       ],
     }),
   ];
@@ -112,14 +141,68 @@ async function analyze(state: State): Promise<Partial<State>> {
 ${state.issues.map((i) => `- ${i.message}`).join("\n")}
 
 이전 결과:
-${JSON.stringify(state.items)}
+${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
 
 문제가 있는 항목을 고치거나 빠진 음식을 추가해서, 전체 목록을 다시 주세요. 문제없는 항목은 그대로 두세요.`,
       ),
     );
   }
   const { items } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
-  return { items, attempt: state.attempt + 1 };
+  return {
+    items: items.map((it) => ({ ...it, db_query: undefined, source: { type: "ai" as const } })),
+    queries: items.map((it) => it.db_query ?? []),
+    attempt: state.attempt + 1,
+  };
+}
+
+// ── 노드 2: 식약처 DB 근거 붙이기
+const CANDIDATES = 6;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+async function ground(state: State): Promise<Partial<State>> {
+  const items = state.items ?? [];
+  const cands = items.map((it, i) => searchFoods([...(state.queries?.[i] ?? []), it.name], CANDIDATES));
+  if (!cands.some((c) => c.length)) return {};
+
+  const list = items
+    .map((it, i) => {
+      const lines = cands[i].map(
+        (f) =>
+          `  - code=${f.code} | ${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100g당 ${f.kcal ?? "?"}kcal`,
+      );
+      return `[${i}] ${it.name} (입력: ${it.original}, ${it.grams}g)\n${lines.join("\n") || "  (후보 없음)"}`;
+    })
+    .join("\n");
+  const { picks } = await structuredModel(groundPickSchema, "pick_food_db").invoke([
+    new SystemMessage(`음식마다 식약처 식품영양성분 DB 후보 중 같은 음식을 하나 고르세요.
+- 조리 상태(생것/삶은것/구운것)와 종류가 맞아야 합니다. 비슷하지만 다른 음식이면 고르지 말고 빈 문자열을 주세요.
+- 사용자가 브랜드나 가게를 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
+- 모든 음식에 대해 index와 code를 주세요.`),
+    new HumanMessage(list),
+  ]);
+
+  const next = items.map((it, i) => {
+    const code = picks.find((p) => p.index === i)?.code;
+    const food = code && cands[i].some((c) => c.code === code) ? foodByCode(code) : undefined;
+    if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
+    const v = scaleFood(food, it.grams);
+    return {
+      ...it,
+      // 업체 메뉴는 탄수화물·지방이 비어 있는 경우가 많아, 빈 성분만 AI 추정값을 유지
+      calories: Math.round(v.calories ?? it.calories),
+      carbs_g: r1(v.carbs_g ?? it.carbs_g),
+      protein_g: r1(v.protein_g ?? it.protein_g),
+      fat_g: r1(v.fat_g ?? it.fat_g),
+      source: {
+        type: "db" as const,
+        code: food.code,
+        name: food.name,
+        ...(food.brand ? { brand: food.brand } : {}),
+        ...(food.merged ? { merged: food.merged } : {}),
+      },
+    };
+  });
+  return { items: next };
 }
 
 // ── 노드 2: 영양정보 검사 (코드로 계산)
@@ -129,7 +212,18 @@ const makeCheck =
   (state: State): Partial<State> => {
     const items = state.items ?? [];
     const issues = items.length ? checker(items, state.input.image ? undefined : state.input.text) : [];
-    return { issues, log: [{ attempt: state.attempt, count: items.length, issues: issues.map((i) => i.message) }] };
+    const db = items.filter((i) => i.source?.type === "db").length;
+    return {
+      issues,
+      log: [
+        {
+          attempt: state.attempt,
+          count: items.length,
+          db,
+          issues: issues.map((i) => i.message),
+        },
+      ],
+    };
   };
 
 // ── 분기: 문제 없거나, 음식이 아니거나(빈 결과), 시도를 다 쓰면 종료
@@ -137,13 +231,15 @@ function route(state: State) {
   return state.issues.length === 0 || state.attempt >= MAX_PARSE_ATTEMPTS ? END : "analyze";
 }
 
-// checker는 테스트에서 검사 규칙을 바꿔 끼울 수 있게 인자로 받음
-export function buildParseGraph(checker: Checker = checkFoodItems) {
+// checker·grounder는 테스트에서 바꿔 끼울 수 있게 인자로 받음
+export function buildParseGraph(checker: Checker = checkFoodItems, grounder: typeof ground = ground) {
   return new StateGraph(ParseState)
     .addNode("analyze", analyze)
+    .addNode("ground", grounder)
     .addNode("check", makeCheck(checker))
     .addEdge(START, "analyze")
-    .addEdge("analyze", "check")
+    .addEdge("analyze", "ground")
+    .addEdge("ground", "check")
     .addConditionalEdges("check", route, ["analyze", END])
     .compile();
 }
@@ -151,6 +247,17 @@ export function buildParseGraph(checker: Checker = checkFoodItems) {
 export const parseGraph = buildParseGraph();
 
 export async function runParseGraph(input: ParseInput, graph = parseGraph) {
-  const final = await graph.invoke({ input, items: null, attempt: 0, issues: [] });
-  return { items: final.items ?? [], issues: final.issues, attempts: final.attempt, log: final.log };
+  const final = await graph.invoke({
+    input,
+    items: null,
+    queries: [],
+    attempt: 0,
+    issues: [],
+  });
+  return {
+    items: final.items ?? [],
+    issues: final.issues,
+    attempts: final.attempt,
+    log: final.log,
+  };
 }
