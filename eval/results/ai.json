@@ -1,0 +1,1090 @@
+{
+  "mode": "ai",
+  "ranAt": "2026-12-12T04:42:41.361Z",
+  "sets": {
+    "A": {
+      "items": 33,
+      "missing": 0,
+      "extra": 0,
+      "mape": 20,
+      "medianApe": 15.8,
+      "within10": 33.3,
+      "within20": 57.6,
+      "gramsMape": 0,
+      "proteinMae": 2.9,
+      "dbRate": 0,
+      "dbAccuracy": null,
+      "avgMs": 1664,
+      "avgAttempts": 1,
+      "errors": 0
+    },
+    "B": {
+      "items": 19,
+      "missing": 0,
+      "extra": 0,
+      "mape": 17.3,
+      "medianApe": 13.5,
+      "within10": 31.6,
+      "within20": 68.4,
+      "gramsMape": 2.1,
+      "proteinMae": 1.6,
+      "dbRate": 0,
+      "dbAccuracy": null,
+      "avgMs": 1786,
+      "avgAttempts": 1,
+      "errors": 0
+    },
+    "전체": {
+      "items": 52,
+      "missing": 0,
+      "extra": 0,
+      "mape": 19,
+      "medianApe": 14.8,
+      "within10": 32.7,
+      "within20": 61.5,
+      "gramsMape": 0.8,
+      "proteinMae": 2.4,
+      "dbRate": 0,
+      "dbAccuracy": null,
+      "avgMs": 1709,
+      "avgAttempts": 1,
+      "errors": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "set": "A",
+      "input": "쌀밥 210g",
+      "ms": 1135,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "쌀밥",
+          "food": "쌀밥",
+          "truthKcal": 284,
+          "predKcal": 315,
+          "ape": 0.10915492957746478,
+          "truthGrams": 210,
+          "predGrams": 210,
+          "proteinErr": 0.09999999999999964,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A02",
+      "set": "A",
+      "input": "현미밥 200g",
+      "ms": 1506,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "현미밥",
+          "food": "현미밥",
+          "truthKcal": 260,
+          "predKcal": 296,
+          "ape": 0.13846153846153847,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 1.0999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A03",
+      "set": "A",
+      "input": "비빔밥 450g",
+      "ms": 1714,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "비빔밥",
+          "food": "비빔밥",
+          "truthKcal": 678,
+          "predKcal": 620,
+          "ape": 0.0855457227138643,
+          "truthGrams": 450,
+          "predGrams": 450,
+          "proteinErr": 0.8999999999999986,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A04",
+      "set": "A",
+      "input": "김치볶음밥 350g",
+      "ms": 1119,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "김치볶음밥",
+          "food": "볶음밥_김치",
+          "truthKcal": 585,
+          "predKcal": 560,
+          "ape": 0.042735042735042736,
+          "truthGrams": 350,
+          "predGrams": 350,
+          "proteinErr": 2.6000000000000014,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A05",
+      "set": "A",
+      "input": "김치찌개 400g",
+      "ms": 1000,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "truthKcal": 160,
+          "predKcal": 240,
+          "ape": 0.5,
+          "truthGrams": 400,
+          "predGrams": 400,
+          "proteinErr": 6,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A06",
+      "set": "A",
+      "input": "된장찌개 300g",
+      "ms": 1043,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "된장찌개",
+          "food": "된장찌개",
+          "truthKcal": 138,
+          "predKcal": 150,
+          "ape": 0.08695652173913043,
+          "truthGrams": 300,
+          "predGrams": 300,
+          "proteinErr": 1.5,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A07",
+      "set": "A",
+      "input": "미역국 300g",
+      "ms": 1589,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "미역국",
+          "food": "미역국",
+          "truthKcal": 28,
+          "predKcal": 54,
+          "ape": 0.9285714285714286,
+          "truthGrams": 300,
+          "predGrams": 300,
+          "proteinErr": 1.2000000000000002,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A08",
+      "set": "A",
+      "input": "떡볶이 250g",
+      "ms": 1585,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "떡볶이",
+          "food": "떡볶이",
+          "truthKcal": 503,
+          "predKcal": 400,
+          "ape": 0.2047713717693837,
+          "truthGrams": 250,
+          "predGrams": 250,
+          "proteinErr": 0.8000000000000007,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A09",
+      "set": "A",
+      "input": "짜장면 600g",
+      "ms": 2899,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "짜장면",
+          "food": "짜장면",
+          "truthKcal": 710,
+          "predKcal": 800,
+          "ape": 0.1267605633802817,
+          "truthGrams": 600,
+          "predGrams": 600,
+          "proteinErr": 3.6999999999999993,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A10",
+      "set": "A",
+      "input": "짬뽕 800g",
+      "ms": 1594,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "짬뽕",
+          "food": "짬뽕",
+          "truthKcal": 563,
+          "predKcal": 680,
+          "ape": 0.20781527531083482,
+          "truthGrams": 800,
+          "predGrams": 800,
+          "proteinErr": 7.399999999999999,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A11",
+      "set": "A",
+      "input": "물냉면 700g",
+      "ms": 1791,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "물냉면",
+          "food": "냉면_물냉면",
+          "truthKcal": 506,
+          "predKcal": 560,
+          "ape": 0.1067193675889328,
+          "truthGrams": 700,
+          "predGrams": 700,
+          "proteinErr": 0.3000000000000007,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A12",
+      "set": "A",
+      "input": "잔치국수 600g",
+      "ms": 1501,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "잔치국수",
+          "food": "잔치국수",
+          "truthKcal": 386,
+          "predKcal": 600,
+          "ape": 0.5544041450777202,
+          "truthGrams": 600,
+          "predGrams": 600,
+          "proteinErr": 7.4,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A13",
+      "set": "A",
+      "input": "소불고기 200g",
+      "ms": 1209,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "소불고기",
+          "food": "소불고기",
+          "truthKcal": 395,
+          "predKcal": 320,
+          "ape": 0.189873417721519,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 6,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A14",
+      "set": "A",
+      "input": "제육볶음 200g",
+      "ms": 1073,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "제육볶음",
+          "food": "제육볶음",
+          "truthKcal": 285,
+          "predKcal": 330,
+          "ape": 0.15789473684210525,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 4.600000000000001,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A15",
+      "set": "A",
+      "input": "삼겹살구이 150g",
+      "ms": 1496,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "삼겹살",
+          "food": "삼겹살구이",
+          "truthKcal": 701,
+          "predKcal": 495,
+          "ape": 0.29386590584878747,
+          "truthGrams": 150,
+          "predGrams": 150,
+          "proteinErr": 6.799999999999997,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A16",
+      "set": "A",
+      "input": "돈가스 200g",
+      "ms": 1652,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "돈가스",
+          "food": "돈가스",
+          "truthKcal": 385,
+          "predKcal": 520,
+          "ape": 0.35064935064935066,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 2.8000000000000007,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A17",
+      "set": "A",
+      "input": "잡채 150g",
+      "ms": 993,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "잡채",
+          "food": "잡채",
+          "truthKcal": 219,
+          "predKcal": 210,
+          "ape": 0.0410958904109589,
+          "truthGrams": 150,
+          "predGrams": 150,
+          "proteinErr": 3.0999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A18",
+      "set": "A",
+      "input": "두부조림 100g",
+      "ms": 1469,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "두부조림",
+          "food": "두부조림",
+          "truthKcal": 140,
+          "predKcal": 115,
+          "ape": 0.17857142857142858,
+          "truthGrams": 100,
+          "predGrams": 100,
+          "proteinErr": 1.5,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A19",
+      "set": "A",
+      "input": "구운 닭가슴살 150g",
+      "ms": 1410,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "닭가슴살",
+          "food": "닭고기_가슴(껍질 제거)_구운것(팬)",
+          "truthKcal": 246,
+          "predKcal": 247,
+          "ape": 0.0040650406504065045,
+          "truthGrams": 150,
+          "predGrams": 150,
+          "proteinErr": 7.200000000000003,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A20",
+      "set": "A",
+      "input": "찐고구마 200g",
+      "ms": 1136,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "truthKcal": 326,
+          "predKcal": 260,
+          "ape": 0.20245398773006135,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0.19999999999999973,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A21",
+      "set": "A",
+      "input": "피자 250g",
+      "ms": 1425,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "피자",
+          "food": "피자",
+          "truthKcal": 547,
+          "predKcal": 665,
+          "ape": 0.21572212065813529,
+          "truthGrams": 250,
+          "predGrams": 250,
+          "proteinErr": 0.8999999999999986,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A22",
+      "set": "A",
+      "input": "햄버거 220g",
+      "ms": 1433,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "햄버거",
+          "food": "햄버거",
+          "truthKcal": 551,
+          "predKcal": 530,
+          "ape": 0.038112522686025406,
+          "truthGrams": 220,
+          "predGrams": 220,
+          "proteinErr": 4.899999999999999,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A23",
+      "set": "A",
+      "input": "쌀밥 210g 김치찌개 400g 배추김치 50g",
+      "ms": 4865,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "쌀밥",
+          "food": "쌀밥",
+          "truthKcal": 284,
+          "predKcal": 310,
+          "ape": 0.09154929577464789,
+          "truthGrams": 210,
+          "predGrams": 210,
+          "proteinErr": 0.5999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "truthKcal": 160,
+          "predKcal": 220,
+          "ape": 0.375,
+          "truthGrams": 400,
+          "predGrams": 400,
+          "proteinErr": 6,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "배추김치",
+          "food": "배추김치",
+          "truthKcal": 19,
+          "predKcal": 15,
+          "ape": 0.21052631578947367,
+          "truthGrams": 50,
+          "predGrams": 50,
+          "proteinErr": 0.10000000000000009,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A24",
+      "set": "A",
+      "input": "식빵 70g 우유 200g 바나나 100g",
+      "ms": 2371,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "식빵",
+          "food": "식빵",
+          "truthKcal": 185,
+          "predKcal": 195,
+          "ape": 0.05405405405405406,
+          "truthGrams": 70,
+          "predGrams": 70,
+          "proteinErr": 0.2999999999999998,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "우유",
+          "food": "우유",
+          "truthKcal": 134,
+          "predKcal": 130,
+          "ape": 0.029850746268656716,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0.39999999999999947,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "바나나",
+          "food": "바나나_생것",
+          "truthKcal": 77,
+          "predKcal": 93,
+          "ape": 0.2077922077922078,
+          "truthGrams": 100,
+          "predGrams": 100,
+          "proteinErr": 0.10000000000000009,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A25",
+      "set": "A",
+      "input": "현미밥 200g 제육볶음 200g 잡채 100g",
+      "ms": 2316,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "현미밥",
+          "food": "현미밥",
+          "truthKcal": 260,
+          "predKcal": 296,
+          "ape": 0.13846153846153847,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 1.0999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "제육볶음",
+          "food": "제육볶음",
+          "truthKcal": 285,
+          "predKcal": 380,
+          "ape": 0.3333333333333333,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0.6000000000000014,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "잡채",
+          "food": "잡채",
+          "truthKcal": 146,
+          "predKcal": 150,
+          "ape": 0.0273972602739726,
+          "truthGrams": 100,
+          "predGrams": 100,
+          "proteinErr": 1.7000000000000002,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "A26",
+      "set": "A",
+      "input": "샌드위치 200g 카페라떼 355g",
+      "ms": 1946,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "샌드위치",
+          "food": "샌드위치",
+          "truthKcal": 412,
+          "predKcal": 450,
+          "ape": 0.09223300970873786,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 9.5,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "카페라떼",
+          "food": "카페라떼",
+          "truthKcal": 135,
+          "predKcal": 170,
+          "ape": 0.25925925925925924,
+          "truthGrams": 355,
+          "predGrams": 355,
+          "proteinErr": 3,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B01",
+      "set": "B",
+      "input": "밥1",
+      "ms": 1517,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "밥",
+          "food": "쌀밥",
+          "truthKcal": 284,
+          "predKcal": 315,
+          "ape": 0.10915492957746478,
+          "truthGrams": 210,
+          "predGrams": 210,
+          "proteinErr": 0.2999999999999998,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B02",
+      "set": "B",
+      "input": "바나나1",
+      "ms": 2069,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "바나나",
+          "food": "바나나_생것",
+          "truthKcal": 77,
+          "predKcal": 105,
+          "ape": 0.36363636363636365,
+          "truthGrams": 100,
+          "predGrams": 120,
+          "proteinErr": 0.19999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B03",
+      "set": "B",
+      "input": "사과1",
+      "ms": 1403,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "사과",
+          "food": "사과_생것",
+          "truthKcal": 114,
+          "predKcal": 104,
+          "ape": 0.08771929824561403,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B04",
+      "set": "B",
+      "input": "삶은계란2",
+      "ms": 1514,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "계란",
+          "food": "달걀_삶은것",
+          "truthKcal": 148,
+          "predKcal": 150,
+          "ape": 0.013513513513513514,
+          "truthGrams": 100,
+          "predGrams": 100,
+          "proteinErr": 0.5999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B05",
+      "set": "B",
+      "input": "우유1",
+      "ms": 1534,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "우유",
+          "food": "우유",
+          "truthKcal": 134,
+          "predKcal": 130,
+          "ape": 0.029850746268656716,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0.39999999999999947,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B06",
+      "set": "B",
+      "input": "김치찌개1",
+      "ms": 1029,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "truthKcal": 140,
+          "predKcal": 190,
+          "ape": 0.35714285714285715,
+          "truthGrams": 350,
+          "predGrams": 350,
+          "proteinErr": 5.300000000000001,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B07",
+      "set": "B",
+      "input": "라면1",
+      "ms": 1488,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "라면",
+          "food": "라면",
+          "truthKcal": 605,
+          "predKcal": 500,
+          "ape": 0.17355371900826447,
+          "truthGrams": 550,
+          "predGrams": 550,
+          "proteinErr": 3.4000000000000004,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B08",
+      "set": "B",
+      "input": "김밥1",
+      "ms": 1499,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "김밥",
+          "food": "김밥",
+          "truthKcal": 370,
+          "predKcal": 420,
+          "ape": 0.13513513513513514,
+          "truthGrams": 230,
+          "predGrams": 230,
+          "proteinErr": 2.1999999999999993,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B09",
+      "set": "B",
+      "input": "짜장면1",
+      "ms": 1404,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "짜장면",
+          "food": "짜장면",
+          "truthKcal": 710,
+          "predKcal": 800,
+          "ape": 0.1267605633802817,
+          "truthGrams": 600,
+          "predGrams": 600,
+          "proteinErr": 3.6999999999999993,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B10",
+      "set": "B",
+      "input": "떡볶이1",
+      "ms": 2312,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "떡볶이",
+          "food": "떡볶이",
+          "truthKcal": 603,
+          "predKcal": 450,
+          "ape": 0.2537313432835821,
+          "truthGrams": 300,
+          "predGrams": 300,
+          "proteinErr": 1.6999999999999993,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B11",
+      "set": "B",
+      "input": "아메리카노1",
+      "ms": 1901,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "아메리카노",
+          "food": "커피_아메리카노",
+          "truthKcal": 12,
+          "predKcal": 10,
+          "ape": 0.16666666666666666,
+          "truthGrams": 355,
+          "predGrams": 355,
+          "proteinErr": 0.19999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B12",
+      "set": "B",
+      "input": "식빵2",
+      "ms": 1982,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "식빵",
+          "food": "식빵",
+          "truthKcal": 185,
+          "predKcal": 186,
+          "ape": 0.005405405405405406,
+          "truthGrams": 70,
+          "predGrams": 70,
+          "proteinErr": 0.5,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B13",
+      "set": "B",
+      "input": "고구마1",
+      "ms": 2156,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "truthKcal": 245,
+          "predKcal": 200,
+          "ape": 0.1836734693877551,
+          "truthGrams": 150,
+          "predGrams": 150,
+          "proteinErr": 0.3999999999999999,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B14",
+      "set": "B",
+      "input": "밥1 김치찌개1 김치1",
+      "ms": 2746,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "밥",
+          "food": "쌀밥",
+          "truthKcal": 284,
+          "predKcal": 313,
+          "ape": 0.10211267605633803,
+          "truthGrams": 210,
+          "predGrams": 210,
+          "proteinErr": 0.09999999999999964,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "truthKcal": 140,
+          "predKcal": 210,
+          "ape": 0.5,
+          "truthGrams": 350,
+          "predGrams": 350,
+          "proteinErr": 5.300000000000001,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "김치1",
+          "food": "배추김치",
+          "truthKcal": 19,
+          "predKcal": 11,
+          "ape": 0.42105263157894735,
+          "truthGrams": 50,
+          "predGrams": 40,
+          "proteinErr": 0.19999999999999996,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    },
+    {
+      "id": "B15",
+      "set": "B",
+      "input": "닭가슴살1 고구마1 우유1",
+      "ms": 2241,
+      "attempts": 1,
+      "items": [
+        {
+          "token": "닭가슴살",
+          "food": "닭고기_가슴(껍질 제거)_구운것(팬)",
+          "truthKcal": 164,
+          "predKcal": 165,
+          "ape": 0.006097560975609756,
+          "truthGrams": 100,
+          "predGrams": 100,
+          "proteinErr": 4.5,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "truthKcal": 245,
+          "predKcal": 190,
+          "ape": 0.22448979591836735,
+          "truthGrams": 150,
+          "predGrams": 150,
+          "proteinErr": 0.3999999999999999,
+          "source": "ai",
+          "dbCorrect": null
+        },
+        {
+          "token": "우유",
+          "food": "우유",
+          "truthKcal": 134,
+          "predKcal": 130,
+          "ape": 0.029850746268656716,
+          "truthGrams": 200,
+          "predGrams": 200,
+          "proteinErr": 0.39999999999999947,
+          "source": "ai",
+          "dbCorrect": null
+        }
+      ],
+      "extra": 0
+    }
+  ]
+}

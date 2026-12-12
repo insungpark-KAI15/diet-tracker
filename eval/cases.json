@@ -1,0 +1,555 @@
+{
+  "about": "음식 분석 평가 세트. 정답 영양값은 식약처 식품영양성분 DB(data/foods.json)의 100g당 값 × 정답 중량으로 실행 시 계산합니다. A: 중량을 적은 입력(음식 매칭·계산 정확도), B: 일상 표현(분량 추정 포함). B의 중량은 일반적인 1회 분량 참고값입니다. accept: 같은 음식이 DB에 다른 이름으로도 있을 때 함께 정답으로 인정하는 항목 이름.",
+  "cases": [
+    {
+      "id": "A01",
+      "set": "A",
+      "input": "쌀밥 210g",
+      "expect": [
+        {
+          "token": "쌀밥",
+          "food": "쌀밥",
+          "grams": 210
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "set": "A",
+      "input": "현미밥 200g",
+      "expect": [
+        {
+          "token": "현미밥",
+          "food": "현미밥",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "set": "A",
+      "input": "비빔밥 450g",
+      "expect": [
+        {
+          "token": "비빔밥",
+          "food": "비빔밥",
+          "grams": 450
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "set": "A",
+      "input": "김치볶음밥 350g",
+      "expect": [
+        {
+          "token": "김치볶음밥",
+          "food": "볶음밥_김치",
+          "grams": 350
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "set": "A",
+      "input": "김치찌개 400g",
+      "expect": [
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "grams": 400
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "set": "A",
+      "input": "된장찌개 300g",
+      "expect": [
+        {
+          "token": "된장찌개",
+          "food": "된장찌개",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "set": "A",
+      "input": "미역국 300g",
+      "expect": [
+        {
+          "token": "미역국",
+          "food": "미역국",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "set": "A",
+      "input": "떡볶이 250g",
+      "expect": [
+        {
+          "token": "떡볶이",
+          "food": "떡볶이",
+          "grams": 250
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "set": "A",
+      "input": "짜장면 600g",
+      "expect": [
+        {
+          "token": "짜장면",
+          "food": "짜장면",
+          "grams": 600
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "set": "A",
+      "input": "짬뽕 800g",
+      "expect": [
+        {
+          "token": "짬뽕",
+          "food": "짬뽕",
+          "grams": 800
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "set": "A",
+      "input": "물냉면 700g",
+      "expect": [
+        {
+          "token": "물냉면",
+          "food": "냉면_물냉면",
+          "grams": 700,
+          "accept": [
+            "물냉면"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "set": "A",
+      "input": "잔치국수 600g",
+      "expect": [
+        {
+          "token": "잔치국수",
+          "food": "잔치국수",
+          "grams": 600
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "set": "A",
+      "input": "소불고기 200g",
+      "expect": [
+        {
+          "token": "소불고기",
+          "food": "소불고기",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "set": "A",
+      "input": "제육볶음 200g",
+      "expect": [
+        {
+          "token": "제육볶음",
+          "food": "제육볶음",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "set": "A",
+      "input": "삼겹살구이 150g",
+      "expect": [
+        {
+          "token": "삼겹살",
+          "food": "삼겹살구이",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "set": "A",
+      "input": "돈가스 200g",
+      "expect": [
+        {
+          "token": "돈가스",
+          "food": "돈가스",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "A17",
+      "set": "A",
+      "input": "잡채 150g",
+      "expect": [
+        {
+          "token": "잡채",
+          "food": "잡채",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "set": "A",
+      "input": "두부조림 100g",
+      "expect": [
+        {
+          "token": "두부조림",
+          "food": "두부조림",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "set": "A",
+      "input": "구운 닭가슴살 150g",
+      "expect": [
+        {
+          "token": "닭가슴살",
+          "food": "닭고기_가슴(껍질 제거)_구운것(팬)",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "set": "A",
+      "input": "찐고구마 200g",
+      "expect": [
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "set": "A",
+      "input": "피자 250g",
+      "expect": [
+        {
+          "token": "피자",
+          "food": "피자",
+          "grams": 250
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "set": "A",
+      "input": "햄버거 220g",
+      "expect": [
+        {
+          "token": "햄버거",
+          "food": "햄버거",
+          "grams": 220
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "set": "A",
+      "input": "쌀밥 210g 김치찌개 400g 배추김치 50g",
+      "expect": [
+        {
+          "token": "쌀밥",
+          "food": "쌀밥",
+          "grams": 210
+        },
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "grams": 400
+        },
+        {
+          "token": "배추김치",
+          "food": "배추김치",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "set": "A",
+      "input": "식빵 70g 우유 200g 바나나 100g",
+      "expect": [
+        {
+          "token": "식빵",
+          "food": "식빵",
+          "grams": 70
+        },
+        {
+          "token": "우유",
+          "food": "우유",
+          "grams": 200
+        },
+        {
+          "token": "바나나",
+          "food": "바나나_생것",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "A25",
+      "set": "A",
+      "input": "현미밥 200g 제육볶음 200g 잡채 100g",
+      "expect": [
+        {
+          "token": "현미밥",
+          "food": "현미밥",
+          "grams": 200
+        },
+        {
+          "token": "제육볶음",
+          "food": "제육볶음",
+          "grams": 200
+        },
+        {
+          "token": "잡채",
+          "food": "잡채",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "set": "A",
+      "input": "샌드위치 200g 카페라떼 355g",
+      "expect": [
+        {
+          "token": "샌드위치",
+          "food": "샌드위치",
+          "grams": 200
+        },
+        {
+          "token": "카페라떼",
+          "food": "카페라떼",
+          "grams": 355
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "set": "B",
+      "input": "밥1",
+      "expect": [
+        {
+          "token": "밥",
+          "food": "쌀밥",
+          "grams": 210
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "set": "B",
+      "input": "바나나1",
+      "expect": [
+        {
+          "token": "바나나",
+          "food": "바나나_생것",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "set": "B",
+      "input": "사과1",
+      "expect": [
+        {
+          "token": "사과",
+          "food": "사과_생것",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "set": "B",
+      "input": "삶은계란2",
+      "expect": [
+        {
+          "token": "계란",
+          "food": "달걀_삶은것",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "set": "B",
+      "input": "우유1",
+      "expect": [
+        {
+          "token": "우유",
+          "food": "우유",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "set": "B",
+      "input": "김치찌개1",
+      "expect": [
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "grams": 350
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "set": "B",
+      "input": "라면1",
+      "expect": [
+        {
+          "token": "라면",
+          "food": "라면",
+          "grams": 550
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "set": "B",
+      "input": "김밥1",
+      "expect": [
+        {
+          "token": "김밥",
+          "food": "김밥",
+          "grams": 230
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "set": "B",
+      "input": "짜장면1",
+      "expect": [
+        {
+          "token": "짜장면",
+          "food": "짜장면",
+          "grams": 600
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "set": "B",
+      "input": "떡볶이1",
+      "expect": [
+        {
+          "token": "떡볶이",
+          "food": "떡볶이",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "set": "B",
+      "input": "아메리카노1",
+      "expect": [
+        {
+          "token": "아메리카노",
+          "food": "커피_아메리카노",
+          "grams": 355
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "set": "B",
+      "input": "식빵2",
+      "expect": [
+        {
+          "token": "식빵",
+          "food": "식빵",
+          "grams": 70
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "set": "B",
+      "input": "고구마1",
+      "expect": [
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "set": "B",
+      "input": "밥1 김치찌개1 김치1",
+      "expect": [
+        {
+          "token": "밥",
+          "food": "쌀밥",
+          "grams": 210
+        },
+        {
+          "token": "김치찌개",
+          "food": "김치찌개",
+          "grams": 350
+        },
+        {
+          "token": "김치1",
+          "food": "배추김치",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "set": "B",
+      "input": "닭가슴살1 고구마1 우유1",
+      "expect": [
+        {
+          "token": "닭가슴살",
+          "food": "닭고기_가슴(껍질 제거)_구운것(팬)",
+          "grams": 100
+        },
+        {
+          "token": "고구마",
+          "food": "고구마_찐것",
+          "grams": 150
+        },
+        {
+          "token": "우유",
+          "food": "우유",
+          "grams": 200
+        }
+      ]
+    }
+  ]
+}

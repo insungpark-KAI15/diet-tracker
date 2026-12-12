@@ -93,8 +93,10 @@ lib/
   schema.ts             zod 스키마, 영양 합계 계산
   storage.ts            브라우저 저장소 (날짜별 기록·캐시)
   foodDb.ts             식약처 DB 로드·후보 검색·중량 환산
+  eval/metrics.ts       평가 채점 (짝짓기·오차·요약)
 data/foods.json         식약처 식품영양성분 DB (scripts/build-food-db.mts 로 생성)
-scripts/                검증 규칙·그래프 테스트
+scripts/                검증 규칙·그래프 테스트, eval-parse.mts 평가 실행
+eval/                   평가 세트(cases.json)·결과·리포트
 proxy.ts                SITE_PASSWORD 가 있으면 Basic Auth
 ```
 
@@ -120,11 +122,35 @@ npm run dev            # http://localhost:3000
 npx tsx scripts/test-food-check.mts
 npx tsx scripts/test-swap-check.mts
 npx tsx scripts/test-next-check.mts
+npx tsx scripts/test-eval-metrics.mts   # 평가 채점 함수
 
 # 그래프 루프 통합 테스트 (ANTHROPIC_API_KEY 필요, 토큰 사용)
 npx tsx scripts/test-parse-loop.mts
 npx tsx --env-file=.env.local scripts/test-ground.mts   # 식약처 DB 매칭 결과 확인
 npx tsx scripts/test-plan-loop.mts
+```
+
+## 평가
+
+음식 분석 정확도를 숫자로 재는 평가 세트가 있습니다 (`eval/cases.json`, 41건·52개 항목). 정답은 **식약처 DB의 100g당 값 × 정답 중량**이고, 같은 입력을 *DB 근거(현재 앱)* 와 *AI 추정만(DB 단계 생략)* 두 방식으로 돌려 비교합니다.
+
+| 지표 (전체 52개 항목) | DB 근거 | AI 추정만 |
+| --- | ---: | ---: |
+| 칼로리 평균 오차 (MAPE) | **1.1%** | 19.0% |
+| ±10% 이내 | **94.2%** | 32.7% |
+| ±20% 이내 | **98.1%** | 61.5% |
+| 단백질 평균 오차 | **0.2g** | 2.4g |
+| DB 매칭 정확도 | 100% | - |
+| 평균 응답 시간 | 3.7s | 1.7s |
+
+- **A세트(26건)** 는 "김치찌개 400g"처럼 중량을 주고 *음식을 맞게 찾고 계산하는지* 를, **B세트(15건)** 는 "라면1"처럼 일상 표현으로 *분량 추정* 까지 봅니다.
+- 평가로 찾은 버그: "라면1"을 건면 중량(120g)으로 잡고 조리된 라면의 100g당 값을 곱해 **78% 과소 계산** → "조리 후 먹는 상태 중량" 규칙을 추가해 해결 (B세트 MAPE 9.6% → 2.1%).
+- **해석 주의:** 정답이 앱이 쓰는 DB와 같은 출처라서, DB 근거 방식의 낮은 오차는 "맞는 항목을 찾아 바르게 계산한다"는 뜻이지 실제 음식의 칼로리 정확도를 보장하는 것은 아닙니다. AI 추정만 방식의 19% 오차는 LLM 값이 공식 DB와 얼마나 다른지를 보여 줍니다. B세트의 정답 중량은 일반적인 1회 분량 참고값이며, 일부(밥 1공기 210g, 라면 1봉지 550g)는 프롬프트 예시와 같아 분량 추정이 실제보다 좋게 나올 수 있습니다.
+- 실행하면 `eval/results/*.json`(케이스별 결과)과 `eval/REPORT.md`(표와 오차 큰 항목)가 갱신됩니다.
+
+```bash
+npx tsx --env-file=.env.local scripts/eval-parse.mts            # 두 방식 모두 (약 200회 호출)
+npx tsx --env-file=.env.local scripts/eval-parse.mts --mode db --set B --limit 5
 ```
 
 ## 데이터 출처
@@ -137,6 +163,7 @@ DB에 맞는 음식이 있으면 영양값은 DB 기준이지만, **중량(g)은
 
 - [x] **공공 영양 DB 근거:** 식약처 식품영양성분 DB를 검색해 매칭하고, 숫자는 DB에서 계산
 - [ ] **가공식품 DB:** 바코드·제품명으로 가공식품 매칭
-- [ ] **평가 세트:** 정답이 있는 음식 데이터로 칼로리 오차율·매칭 정확도를 측정하고 CI에서 자동 실행
+- [x] **평가 세트:** 정답이 있는 음식 데이터로 칼로리 오차율·매칭 정확도 측정 (`scripts/eval-parse.mts`)
+- [ ] **평가 확대·자동화:** 실제 영양성분표가 있는 외부 정답 추가, 사진 입력 평가, CI 자동 실행
 - [ ] **서버 저장소와 로그인:** 여러 기기 동기화
 - [ ] **운영 보호:** 사용자별 요청 제한, LLM 비용 상한, 호출별 토큰·지연 기록
