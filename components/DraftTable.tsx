@@ -1,7 +1,7 @@
 "use client";
 
 import { emptyDraft, withNutrient, withQuantity, type DraftItem } from "@/lib/draft";
-import type { ParseCheck } from "@/lib/schema";
+import type { FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
 
 // 음식 목록 편집 표 — 새 기록 입력과 저장된 기록 편집에서 함께 사용
@@ -34,6 +34,7 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                       ⚠️
                     </span>
                   )}
+                  <SourceBadge source={it.source} />
                   <input
                     value={it.name}
                     placeholder="음식 이름"
@@ -42,7 +43,11 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                   />
                 </td>
                 <td>
-                  <NumInput value={it.quantity} onChange={(q) => update(i, (x) => withQuantity(x, q))} className="w-14" />
+                  <NumInput
+                    value={it.quantity}
+                    onChange={(q) => update(i, (x) => withQuantity(x, q))}
+                    className="w-14"
+                  />
                 </td>
                 <td>
                   <input
@@ -53,7 +58,11 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                 </td>
                 {(["calories", "carbs_g", "protein_g", "fat_g"] as const).map((k) => (
                   <td key={k}>
-                    <NumInput value={it[k]} onChange={(v) => update(i, (x) => withNutrient(x, k, v))} className="w-14" />
+                    <NumInput
+                      value={it[k]}
+                      onChange={(v) => update(i, (x) => withNutrient(x, k, v))}
+                      className="w-14"
+                    />
                   </td>
                 ))}
                 <td>
@@ -77,35 +86,71 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
   );
 }
 
+// 영양값 출처 표시: 식약처 DB에서 계산(초록) / AI 추정(회색). 직접 고쳤거나 예전 기록이면 표시 안 함
+export function SourceBadge({ source }: { source?: FoodSource }) {
+  if (!source) return null;
+  const db = source.type === "db";
+  return (
+    <span
+      title={
+        db
+          ? `식약처 식품영양성분 DB: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
+          : "DB에서 맞는 음식을 못 찾아 AI가 추정한 값"
+      }
+      className={`mr-1 cursor-help rounded px-1 text-[10px] ${
+        db
+          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
+          : "bg-gray-100 text-gray-500 dark:bg-gray-800"
+      }`}
+    >
+      {db ? "DB" : "AI"}
+    </span>
+  );
+}
+
 // 음식 분석 그래프(분석 → 영양정보 검사 → 재분석) 결과 안내
 export function ParseCheckNote({ check }: { check: ParseCheck }) {
   const retried = check.attempts > 1;
   const general = check.issues.filter((i) => !i.item); // 특정 항목이 아닌 문제 (예: 입력한 음식 누락)
-  if (!retried && check.issues.length === 0) return null;
+  const last = check.log.at(-1);
+  const grounded =
+    last?.db !== undefined && last.count > 0 ? (
+      <div className="text-xs text-gray-500">
+        🔎 {last.count}개 중 {last.db}개는 식약처 식품영양성분 DB 값으로 계산했어요 (DB 배지에 마우스를 올리면 근거
+        항목이 보여요)
+      </div>
+    ) : null;
+  if (!retried && check.issues.length === 0) return grounded;
   return (
-    <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-      {retried && (
-        <div>
-          🔁 영양정보가 부족해서 {check.attempts - 1}번 다시 분석했어요
-          {check.issues.length === 0 ? " — 모두 보완됨 ✅" : ""}
-        </div>
-      )}
-      {check.issues.length > 0 && <div>⚠️ 표시된 항목은 영양값을 직접 확인해 주세요. (아이콘에 마우스를 올리면 이유가 보여요)</div>}
-      {general.map((g, i) => (
-        <div key={i}>• {g.message}</div>
-      ))}
-      {retried && (
-        <details className="mt-1">
-          <summary className="cursor-pointer select-none text-amber-700/80">검사 과정 보기</summary>
-          <ul className="mt-1 space-y-0.5">
-            {check.log.map((l) => (
-              <li key={l.attempt}>
-                {l.attempt}차: {l.count}개 음식 · {l.issues.length ? l.issues.join(" / ") : "문제 없음"}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-    </div>
+    <>
+      {grounded}
+      <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        {retried && (
+          <div>
+            🔁 영양정보가 부족해서 {check.attempts - 1}번 다시 분석했어요
+            {check.issues.length === 0 ? " — 모두 보완됨 ✅" : ""}
+          </div>
+        )}
+        {check.issues.length > 0 && (
+          <div>⚠️ 표시된 항목은 영양값을 직접 확인해 주세요. (아이콘에 마우스를 올리면 이유가 보여요)</div>
+        )}
+        {general.map((g, i) => (
+          <div key={i}>• {g.message}</div>
+        ))}
+        {retried && (
+          <details className="mt-1">
+            <summary className="cursor-pointer select-none text-amber-700/80">검사 과정 보기</summary>
+            <ul className="mt-1 space-y-0.5">
+              {check.log.map((l) => (
+                <li key={l.attempt}>
+                  {l.attempt}차: {l.count}개 음식
+                  {l.db !== undefined ? ` (DB ${l.db}개)` : ""} · {l.issues.length ? l.issues.join(" / ") : "문제 없음"}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </>
   );
 }

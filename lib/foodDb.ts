@@ -1,0 +1,134 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+/*
+ * 식약처 식품영양성분 DB (data/foods.json, scripts/build-food-db.mts 로 생성)
+ * 서버에서만 씁니다. 영양값은 base(보통 100g)당 값입니다.
+ */
+
+export type Food = {
+  code: string;
+  kind: "음식" | "원재료";
+  name: string;
+  category: string;
+  group: string;
+  brand: string;
+  base: number;
+  serving: number | null;
+  weight: number | null;
+  kcal: number | null;
+  protein: number | null;
+  fat: number | null;
+  carbs: number | null;
+  sugar: number | null;
+  fiber: number | null;
+  sodium: number | null;
+  merged?: number; // 같은 이름 자료를 몇 개 평균했는지 (1개면 없음)
+};
+
+type Indexed = { food: Food; key: string; head: string; grams: Set<string> };
+
+let cache: { source: string; foods: Food[]; index: Indexed[]; byCode: Map<string, Food> } | null = null;
+
+// 띄어쓰기·구분자·괄호 기호를 없애 비교용 문자열로 만듭니다. 예) "김치찌개_삼겹살" → "김치찌개삼겹살"
+export const normalize = (s: string) => s.toLowerCase().replace(/[\s_ㆍ·,()[\]{}'"`-]/g, "");
+
+const bigrams = (s: string) => {
+  const out = new Set<string>();
+  if (s.length === 1) out.add(s);
+  for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2));
+  return out;
+};
+
+const NUTRIENTS = ["kcal", "protein", "fat", "carbs", "sugar", "fiber", "sodium"] as const;
+
+/*
+ * 같은 이름·같은 업체 자료가 출처(조사 차수)별로 여러 개 있고 값이 2~3배씩 다릅니다.
+ * (예: 쌀밥 120·166·120kcal/100g, 김치찌개 19·61kcal/100g)
+ * 어느 것을 고르느냐에 따라 결과가 흔들리지 않도록 100g당 값을 평균해 하나로 합칩니다.
+ */
+function mergeSameName(foods: Food[]): Food[] {
+  const groups = new Map<string, Food[]>();
+  for (const f of foods) {
+    const k = `${f.name}|${f.brand}`;
+    groups.set(k, [...(groups.get(k) ?? []), f]);
+  }
+  return [...groups.values()].map((g) => {
+    if (g.length === 1) return g[0];
+    const per100 = (f: Food, x: number | null) => (x === null ? null : (x * 100) / (f.base || 100));
+    const avg = Object.fromEntries(
+      NUTRIENTS.map((n) => {
+        const vals = g.map((f) => per100(f, f[n])).filter((v): v is number => v !== null);
+        return [n, vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100 : null];
+      }),
+    );
+    return { ...g[0], ...avg, base: 100, merged: g.length };
+  });
+}
+
+function load() {
+  if (cache) return cache;
+  const file = path.join(process.cwd(), "data", "foods.json");
+  const db = JSON.parse(readFileSync(file, "utf8")) as { source: string; foods: Food[] };
+  const foods = mergeSameName(db.foods);
+  const index = foods.map((food) => {
+    const key = normalize(food.name);
+    // 업체명도 검색되게 조각에 포함 (예: "스타벅스 카페라떼")
+    const grams = bigrams(key);
+    if (food.brand) for (const g of bigrams(normalize(food.brand))) grams.add(g);
+    return { food, key, head: normalize(food.name.split("_")[0]), grams };
+  });
+  cache = { source: db.source, foods, index, byCode: new Map(foods.map((f) => [f.code, f])) };
+  return cache;
+}
+
+export const foodSource = () => load().source;
+export const foodByCode = (code: string) => load().byCode.get(code);
+
+/**
+ * 이름으로 후보를 찾습니다. 2글자 조각(bigram)의 겹침(Dice 계수)에
+ * "이름 첫 부분이 정확히 같음" 가산점, 업체 메뉴 감점을 더합니다.
+ * 같은 이름이 여러 출처로 있으면 점수가 같으니 앞의 것 하나만 남기지 않고 모두 후보로 둡니다.
+ */
+export function searchFoods(queries: string[], k = 8): (Food & { score: number })[] {
+  const { index } = load();
+  const qs = [...new Set(queries.map(normalize).filter(Boolean))];
+  if (!qs.length) return [];
+  const best = new Map<string, number>();
+  for (const q of qs) {
+    const qg = bigrams(q);
+    for (const it of index) {
+      let shared = 0;
+      for (const g of qg) if (it.grams.has(g)) shared++;
+      if (!shared) continue;
+      let score = (2 * shared) / (qg.size + it.grams.size);
+      if (it.head === q || it.key === q) score += 0.35;
+      else if (it.key.startsWith(q)) score += 0.15;
+      // 업체 메뉴: 검색어에 업체명이 있으면 가산, 없으면 감점 (일반 항목 우선)
+      if (it.food.brand) score += q.includes(normalize(it.food.brand)) ? 0.25 : -0.15;
+      if (score > (best.get(it.food.code) ?? 0)) best.set(it.food.code, score);
+    }
+  }
+  return [...best.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([code, score]) => ({
+      ...load().byCode.get(code)!,
+      score: Math.round(score * 100) / 100,
+    }));
+}
+
+/** DB 값(base g당)을 실제 먹은 중량으로 환산합니다. 값이 없는 성분은 null. */
+export function scaleFood(food: Food, grams: number) {
+  const f = grams / (food.base || 100);
+  const v = (x: number | null) => (x === null ? null : Math.round(x * f * 10) / 10);
+  return {
+    calories: v(food.kcal),
+    carbs_g: v(food.carbs),
+    protein_g: v(food.protein),
+    fat_g: v(food.fat),
+    sugar_g: v(food.sugar),
+    fiber_g: v(food.fiber),
+    sodium_mg: v(food.sodium),
+  };
+}
