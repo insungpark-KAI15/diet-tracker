@@ -24,6 +24,7 @@ export type Food = {
   fiber: number | null;
   sodium: number | null;
   merged?: number; // 같은 이름 자료를 몇 개 평균했는지 (1개면 없음)
+  portion?: number; // 1인분 참고 중량(g). 없으면 모름
 };
 
 type Indexed = { food: Food; key: string; head: string; grams: Set<string> };
@@ -47,6 +48,23 @@ const NUTRIENTS = ["kcal", "protein", "fat", "carbs", "sugar", "fiber", "sodium"
  * (예: 쌀밥 120·166·120kcal/100g, 김치찌개 19·61kcal/100g)
  * 어느 것을 고르느냐에 따라 결과가 흔들리지 않도록 100g당 값을 평균해 하나로 합칩니다.
  */
+/*
+ * 1인분 참고 중량: FOOD_SIZE(식품중량)는 자료 출처(코드 앞 2자리)마다 뜻이 다릅니다.
+ *   D1 가정식(분석) · D4 외식(재료량 기반) · D7 산업체급식 → 성인 1인분  (이 순서로 우선)
+ *   D2 프랜차이즈 → 메뉴 1개 (톨 355ml 등)
+ *   D3 외식(분석)은 대부분 분석 기준 100g, D5·D6 초·중고 급식은 어린이 분량이라 쓰지 않음
+ * 원재료(R)에는 중량이 없습니다. 정확히 100g인 값은 기준량일 가능성이 커서 쓰지 않습니다.
+ */
+const PORTION_PRIORITY = ["D1", "D4", "D7", "D2"];
+function portionOf(group: Food[]): number | undefined {
+  for (const p of PORTION_PRIORITY) {
+    // 정확히 100g은 1인분이 아니라 분석 기준량인 경우가 많아 제외
+    const f = group.find((x) => x.code.startsWith(p) && x.weight && x.weight > 0 && x.weight !== 100);
+    if (f) return Math.round(f.weight!);
+  }
+  return undefined;
+}
+
 function mergeSameName(foods: Food[]): Food[] {
   const groups = new Map<string, Food[]>();
   for (const f of foods) {
@@ -54,7 +72,8 @@ function mergeSameName(foods: Food[]): Food[] {
     groups.set(k, [...(groups.get(k) ?? []), f]);
   }
   return [...groups.values()].map((g) => {
-    if (g.length === 1) return g[0];
+    const portion = portionOf(g);
+    if (g.length === 1) return portion ? { ...g[0], portion } : g[0];
     const per100 = (f: Food, x: number | null) => (x === null ? null : (x * 100) / (f.base || 100));
     const avg = Object.fromEntries(
       NUTRIENTS.map((n) => {
@@ -62,7 +81,7 @@ function mergeSameName(foods: Food[]): Food[] {
         return [n, vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100 : null];
       }),
     );
-    return { ...g[0], ...avg, base: 100, merged: g.length };
+    return { ...g[0], ...avg, base: 100, merged: g.length, ...(portion ? { portion } : {}) };
   });
 }
 
@@ -85,8 +104,7 @@ function load() {
 export const foodSource = () => load().source;
 export const foodByCode = (code: string) => load().byCode.get(code);
 /** 이름이 정확히 같은 항목 (같은 이름 자료는 평균 병합된 것). 평가 정답 계산용 */
-export const foodByName = (name: string, brand = "") =>
-  load().foods.find((f) => f.name === name && f.brand === brand);
+export const foodByName = (name: string, brand = "") => load().foods.find((f) => f.name === name && f.brand === brand);
 
 /**
  * 이름으로 후보를 찾습니다. 2글자 조각(bigram)의 겹침(Dice 계수)에

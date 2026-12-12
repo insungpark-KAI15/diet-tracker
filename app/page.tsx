@@ -6,7 +6,8 @@ import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote } from "@/compo
 import { EntryCard } from "@/components/EntryCard";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
-import { draftsFromParse, reshare, toItem, type DraftItem } from "@/lib/draft";
+import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
+import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
 import { addDays, loadEntries, loadGoal, saveEntries, saveGoal, todayStr } from "@/lib/storage";
@@ -53,13 +54,20 @@ export default function Home() {
     const names = entries.filter((e) => e.date >= from && e.date <= date).flatMap((e) => e.items.map((i) => i.name));
     return [...new Set(names)].slice(0, 50);
   }, [entries, date]);
+  // 자주 먹은 음식 (최근 30일, 많이 먹은 순) — 누르면 AI 없이 바로 추가
+  const frequent = useMemo(
+    () => frequentFoods(entries, { from: today ? addDays(today, -30) : "", limit: 8 }),
+    [entries, today],
+  );
   const dayTotal = useMemo(() => sumNutrition(dayEntries.flatMap((e) => e.items)), [dayEntries]);
   const isToday = date === today;
 
   async function analyze() {
     if (loading) return; // Enter 연타로 중복 요청 방지
     setError("");
-    setDraft(null);
+    // 직접 입력·자주 먹은 음식으로 넣은 줄은 남기고, 이전 분석 결과만 새 결과로 바꿈
+    const kept = (draft ?? []).filter((d) => d.keep);
+    setDraft(kept.length ? kept : null);
     setShare(null);
     if (!text.trim() && !photo) return setError("먹은 음식을 입력하거나 사진을 올려 주세요.");
     setLoading(true);
@@ -71,7 +79,7 @@ export default function Home() {
       const drafts = draftsFromParse(data.items, data.check);
       const people = data.people ?? 1;
       // 여러 명 상차림이면 기본으로 1인분만 기록 (인원은 안내 상자에서 바꿀 수 있음)
-      setDraft(people > 1 ? reshare(drafts, 1, people) : drafts);
+      setDraft([...kept, ...(people > 1 ? reshare(drafts, 1, people) : drafts)]);
       // AI가 1명으로 봤어도 사진에 음식이 많으면 인원을 물어봄 (기본은 혼자, 나누지 않음)
       const many = !!photo && data.items.length >= MANY_DISHES;
       setShare(people > 1 || many ? { estimated: people, people } : null);
@@ -86,7 +94,7 @@ export default function Home() {
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
     setError("");
-    setDraft(null);
+    setDraft((d) => (d?.some((x) => x.keep) ? d.filter((x) => x.keep) : null));
     try {
       setPhoto(await resizeImage(file));
     } catch (e) {
@@ -104,7 +112,7 @@ export default function Home() {
       id: crypto.randomUUID(),
       date,
       meal,
-      input: text.trim() || (photo ? "📷 사진" : ""),
+      input: text.trim() || (photo ? "📷 사진" : items.map((i) => i.name).join(", ")),
       items: items.map(toItem),
       createdAt: Date.now(),
     };
@@ -290,6 +298,28 @@ export default function Home() {
                 {loading ? "분석 중…" : "분석"}
               </button>
             </div>
+            {frequent.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1 text-xs">
+                <span className="text-gray-500">⭐ 자주 먹은 음식</span>
+                {frequent.map((f) => (
+                  <button
+                    key={f.name}
+                    onClick={() => {
+                      // 새 목록을 시작하면 이전 분석의 안내는 지움
+                      if (!draft) {
+                        setParseCheck(null);
+                        setShare(null);
+                      }
+                      setDraft((d) => [...(d ?? []), keepDraft(f.item)]);
+                    }}
+                    title={`${f.item.quantity}${f.item.unit} · ${Math.round(f.item.calories)}kcal · 최근 30일 ${f.count}번`}
+                    className="rounded-full border px-2 py-0.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    {f.name} <span className="text-gray-400">{Math.round(f.item.calories)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             {error && <p className="text-sm text-red-600">{error}</p>}
 
             {draft && (
