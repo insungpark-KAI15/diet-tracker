@@ -1,0 +1,111 @@
+"use client";
+
+import { emptyDraft, withNutrient, withQuantity, type DraftItem } from "@/lib/draft";
+import type { ParseCheck } from "@/lib/schema";
+import { NumInput } from "./NumInput";
+
+// 음식 목록 편집 표 — 새 기록 입력과 저장된 기록 편집에서 함께 사용
+export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void }) {
+  const update = (i: number, patch: (it: DraftItem) => DraftItem) =>
+    onChange(items.map((it, j) => (j === i ? patch(it) : it)));
+
+  return (
+    <div className="space-y-1">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-gray-500">
+            <tr>
+              <th className="text-left">음식</th>
+              <th>수량</th>
+              <th>단위</th>
+              <th>kcal</th>
+              <th>탄</th>
+              <th>단</th>
+              <th>지</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((it, i) => (
+              <tr key={i} className={it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}>
+                <td className="whitespace-nowrap">
+                  {it.warn && (
+                    <span title={it.warn} className="mr-0.5 cursor-help" aria-label="영양정보 확인 필요">
+                      ⚠️
+                    </span>
+                  )}
+                  <input
+                    value={it.name}
+                    placeholder="음식 이름"
+                    onChange={(e) => update(i, (x) => ({ ...x, name: e.target.value }))}
+                    className="w-28 rounded border px-1"
+                  />
+                </td>
+                <td>
+                  <NumInput value={it.quantity} onChange={(q) => update(i, (x) => withQuantity(x, q))} className="w-14" />
+                </td>
+                <td>
+                  <input
+                    value={it.unit}
+                    onChange={(e) => update(i, (x) => ({ ...x, unit: e.target.value }))}
+                    className="w-14 rounded border px-1 text-right"
+                  />
+                </td>
+                {(["calories", "carbs_g", "protein_g", "fat_g"] as const).map((k) => (
+                  <td key={k}>
+                    <NumInput value={it[k]} onChange={(v) => update(i, (x) => withNutrient(x, k, v))} className="w-14" />
+                  </td>
+                ))}
+                <td>
+                  <button
+                    onClick={() => onChange(items.filter((_, j) => j !== i))}
+                    className="text-red-500"
+                    aria-label={`${it.name || "항목"} 빼기`}
+                  >
+                    ✕
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button onClick={() => onChange([...items, emptyDraft()])} className="text-xs text-gray-500 hover:underline">
+        + 직접 입력 줄 추가
+      </button>
+    </div>
+  );
+}
+
+// 음식 분석 그래프(분석 → 영양정보 검사 → 재분석) 결과 안내
+export function ParseCheckNote({ check }: { check: ParseCheck }) {
+  const retried = check.attempts > 1;
+  const general = check.issues.filter((i) => !i.item); // 특정 항목이 아닌 문제 (예: 입력한 음식 누락)
+  if (!retried && check.issues.length === 0) return null;
+  return (
+    <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+      {retried && (
+        <div>
+          🔁 영양정보가 부족해서 {check.attempts - 1}번 다시 분석했어요
+          {check.issues.length === 0 ? " — 모두 보완됨 ✅" : ""}
+        </div>
+      )}
+      {check.issues.length > 0 && <div>⚠️ 표시된 항목은 영양값을 직접 확인해 주세요. (아이콘에 마우스를 올리면 이유가 보여요)</div>}
+      {general.map((g, i) => (
+        <div key={i}>• {g.message}</div>
+      ))}
+      {retried && (
+        <details className="mt-1">
+          <summary className="cursor-pointer select-none text-amber-700/80">검사 과정 보기</summary>
+          <ul className="mt-1 space-y-0.5">
+            {check.log.map((l) => (
+              <li key={l.attempt}>
+                {l.attempt}차: {l.count}개 음식 · {l.issues.length ? l.issues.join(" / ") : "문제 없음"}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

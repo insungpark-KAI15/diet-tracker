@@ -1,0 +1,85 @@
+import { z } from "zod";
+import { missingKeyResponse } from "@/lib/llm";
+import { initialState, MAX_ATTEMPTS, planGraph } from "@/lib/planGraph";
+import {
+  dayMealsSchema,
+  formatDayReport,
+  type CheckLog,
+  type PlanEvent,
+  type PlanResult,
+  type PlanTotal,
+} from "@/lib/schema";
+
+// 생성→검증 루프가 최대 3번 돌 수 있어서 넉넉하게
+export const maxDuration = 120;
+
+const requestSchema = z.object({
+  date: z.string().max(10),
+  goal: z.number().positive().max(10000),
+  meals: dayMealsSchema,
+  recentFoods: z.array(z.string().max(60)).max(50).default([]),
+});
+
+// 진행 상황은 NDJSON(한 줄에 JSON 하나)으로 스트리밍 — 이벤트 형식은 PlanEvent
+export async function POST(req: Request) {
+  const body = requestSchema.safeParse(await req.json().catch(() => ({})));
+  if (!body.success) {
+    return Response.json({ error: body.error.issues[0]?.message ?? "잘못된 요청입니다." }, { status: 400 });
+  }
+  const missing = missingKeyResponse();
+  if (missing) return missing;
+
+  const { date, goal, meals, recentFoods } = body.data;
+  const report = `${formatDayReport(date, goal, meals)}
+최근 먹은 음식: ${recentFoods.join(", ") || "없음"}
+내일 목표: ${goal} kcal`;
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (e: PlanEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+      let plan: PlanResult | null = null;
+      let total: PlanTotal | null = null;
+      const log: CheckLog[] = [];
+      try {
+        // streamMode "updates": 노드가 끝날 때마다 { 노드이름: 바뀐 상태 } 를 받음
+        for await (const update of await planGraph.stream(initialState(report, goal), {
+          streamMode: "updates",
+          signal: req.signal,
+        })) {
+          if (update.generate) {
+            plan = update.generate.plan ?? plan;
+            send({ type: "generated", attempt: update.generate.attempt ?? log.length + 1 });
+          }
+          if (update.validate) {
+            const entry = update.validate.log![0];
+            total = update.validate.total ?? total;
+            log.push(entry);
+            send({
+              type: "validated",
+              attempt: entry.attempt,
+              total: entry.total,
+              issues: entry.issues,
+              willRetry: entry.issues.length > 0 && entry.attempt < MAX_ATTEMPTS,
+            });
+          }
+        }
+        if (!plan || !total) throw new Error("빈 결과");
+        const last = log[log.length - 1];
+        send({
+          type: "done",
+          result: { ...plan, total, check: { attempts: log.length, passed: last.issues.length === 0, log } },
+        });
+      } catch (e) {
+        console.error(e);
+        send({ type: "error", error: "추천 식단을 만들지 못했습니다. 다시 시도해 주세요." });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache" },
+  });
+}

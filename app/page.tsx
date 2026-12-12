@@ -1,47 +1,72 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry } from "@/lib/schema";
-import { loadEntries, loadGoal, saveEntries, saveGoal, todayStr } from "@/lib/storage";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CoachCard } from "@/components/CoachCard";
+import { DraftTable, ParseCheckNote } from "@/components/DraftTable";
+import { EntryCard } from "@/components/EntryCard";
+import { PlanCard } from "@/components/PlanCard";
+import { StatsView } from "@/components/StatsView";
+import { draftsFromParse, toItem, type DraftItem } from "@/lib/draft";
+import { postJson, resizeImage } from "@/lib/image";
+import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
+import { addDays, loadEntries, loadGoal, saveEntries, saveGoal, todayStr } from "@/lib/storage";
 
-const NUM_FIELDS = ["quantity", "calories", "carbs_g", "protein_g", "fat_g"] as const;
+type Tab = "기록" | "통계";
 
 export default function Home() {
+  const [tab, setTab] = useState<Tab>("기록");
   const [entries, setEntries] = useState<MealEntry[]>([]);
   const [goal, setGoal] = useState(2000);
+  const [goalText, setGoalText] = useState("2000");
   const [date, setDate] = useState("");
+  const [today, setToday] = useState("");
   const [meal, setMeal] = useState<Meal>("아침");
   const [text, setText] = useState("");
-  const [draft, setDraft] = useState<FoodItem[] | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [draft, setDraft] = useState<DraftItem[] | null>(null);
+  const [parseCheck, setParseCheck] = useState<ParseCheck | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
+  // localStorage는 브라우저에만 있으므로 마운트 후 1회 로드 (서버 렌더와 hydration 불일치 방지)
   useEffect(() => {
+    const g = loadGoal();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 외부 저장소에서 초기값을 한 번 불러오는 용도
     setEntries(loadEntries());
-    setGoal(loadGoal());
-    setDate(todayStr());
+    setGoal(g);
+    setGoalText(String(g));
+    const t = todayStr();
+    setToday(t);
+    setDate(t);
   }, []);
 
   const dayEntries = useMemo(
     () => entries.filter((e) => e.date === date).sort((a, b) => MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal)),
     [entries, date],
   );
+  // 내일 추천이 메뉴를 반복하지 않도록 최근 3일간 먹은 음식 이름
+  const recentFoods = useMemo(() => {
+    const from = date ? addDays(date, -2) : "";
+    const names = entries.filter((e) => e.date >= from && e.date <= date).flatMap((e) => e.items.map((i) => i.name));
+    return [...new Set(names)].slice(0, 50);
+  }, [entries, date]);
   const dayTotal = useMemo(() => sumNutrition(dayEntries.flatMap((e) => e.items)), [dayEntries]);
+  const isToday = date === today;
 
   async function analyze() {
+    if (loading) return; // Enter 연타로 중복 요청 방지
     setError("");
     setDraft(null);
-    if (!text.trim()) return setError("먹은 음식을 입력해 주세요.");
+    if (!text.trim() && !photo) return setError("먹은 음식을 입력하거나 사진을 올려 주세요.");
     setLoading(true);
     try {
-      const res = await fetch("/api/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+      const data = await postJson<{ items: FoodItem[]; check?: ParseCheck }>("/api/parse", {
+        text: text.trim() || undefined,
+        image: photo ?? undefined,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "분석 실패");
-      setDraft(data.items);
+      setDraft(draftsFromParse(data.items, data.check));
+      setParseCheck(data.check ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "분석 실패");
     } finally {
@@ -49,37 +74,29 @@ export default function Home() {
     }
   }
 
-  function updateDraft(i: number, field: keyof FoodItem, value: string) {
-    if (!draft) return;
-    const next = [...draft];
-    const item = { ...next[i] };
-    if (field === "quantity") {
-      // 수량을 바꾸면 영양값을 비례해서 조정
-      const q = Number(value) || 0;
-      const ratio = item.quantity > 0 ? q / item.quantity : 0;
-      item.grams *= ratio;
-      item.calories *= ratio;
-      item.carbs_g *= ratio;
-      item.protein_g *= ratio;
-      item.fat_g *= ratio;
-      item.quantity = q;
-    } else if ((NUM_FIELDS as readonly string[]).includes(field)) {
-      (item[field] as number) = Number(value) || 0;
-    } else {
-      (item[field] as string) = value;
+  async function pickPhoto(file: File | undefined) {
+    if (!file) return;
+    setError("");
+    setDraft(null);
+    try {
+      setPhoto(await resizeImage(file));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "사진을 열 수 없습니다.");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
     }
-    next[i] = item;
-    setDraft(next);
   }
 
+
   function saveDraft() {
-    if (!draft || draft.length === 0) return;
+    const items = (draft ?? []).filter((it) => it.name.trim());
+    if (items.length === 0) return;
     const entry: MealEntry = {
       id: crypto.randomUUID(),
       date,
       meal,
-      input: text,
-      items: draft,
+      input: text.trim() || (photo ? "📷 사진" : ""),
+      items: items.map(toItem),
       createdAt: Date.now(),
     };
     const next = [...entries, entry];
@@ -87,183 +104,214 @@ export default function Home() {
     saveEntries(next);
     setDraft(null);
     setText("");
+    setPhoto(null);
+  }
+
+  function updateEntry(next: MealEntry) {
+    const list = entries.map((e) => (e.id === next.id ? next : e));
+    setEntries(list);
+    saveEntries(list);
   }
 
   function removeEntry(id: string) {
+    if (!confirm("이 기록을 삭제할까요?")) return;
     const next = entries.filter((e) => e.id !== id);
     setEntries(next);
     saveEntries(next);
   }
 
-  const pct = Math.min(100, Math.round((dayTotal.calories / goal) * 100));
+  const pct = goal > 0 ? Math.min(100, Math.round((dayTotal.calories / goal) * 100)) : 0;
   const macroKcal = dayTotal.carbs_g * 4 + dayTotal.protein_g * 4 + dayTotal.fat_g * 9 || 1;
 
   return (
-    <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-6">
+    <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-5">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">식단 기록</h1>
         <input
           type="date"
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          onChange={(e) => e.target.value && setDate(e.target.value)}
           className="rounded border px-2 py-1"
         />
       </header>
 
-      {/* 하루 요약 */}
-      <section className="rounded-xl border p-4 space-y-3">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="text-sm text-gray-500">오늘 섭취</div>
-            <div className="text-3xl font-bold">
-              {dayTotal.calories.toLocaleString()} <span className="text-base font-normal">/ {goal} kcal</span>
-            </div>
-          </div>
-          <label className="text-sm text-gray-500">
-            목표{" "}
-            <input
-              type="number"
-              value={goal}
-              onChange={(e) => {
-                const g = Number(e.target.value) || 0;
-                setGoal(g);
-                if (g > 0) saveGoal(g);
-              }}
-              className="w-20 rounded border px-1 py-0.5 text-right"
-            />
-          </label>
-        </div>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
-          <div
-            className={`h-full ${dayTotal.calories > goal ? "bg-red-500" : "bg-emerald-500"}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-center text-sm">
-          {[
-            ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4],
-            ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4],
-            ["지방", dayTotal.fat_g, dayTotal.fat_g * 9],
-          ].map(([label, g, kcal]) => (
-            <div key={label as string} className="rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
-              <div className="text-gray-500">{label}</div>
-              <div className="font-semibold">{g as number}g</div>
-              <div className="text-xs text-gray-500">{Math.round(((kcal as number) / macroKcal) * 100)}%</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 입력 */}
-      <section className="rounded-xl border p-4 space-y-3">
-        <div className="flex gap-2">
-          {MEALS.map((m) => (
-            <button
-              key={m}
-              onClick={() => setMeal(m)}
-              className={`rounded-full px-3 py-1 text-sm border ${meal === m ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && analyze()}
-            placeholder="예: 간장1 특란5 버터1 밥1"
-            className="flex-1 rounded border px-3 py-2"
-          />
+      <nav className="grid grid-cols-2 rounded-xl border p-1 text-sm">
+        {(["기록", "통계"] as const).map((t) => (
           <button
-            onClick={analyze}
-            disabled={loading}
-            className="rounded bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+            key={t}
+            onClick={() => setTab(t)}
+            className={`rounded-lg py-1.5 font-medium ${tab === t ? "bg-black text-white dark:bg-white dark:text-black" : "text-gray-500"}`}
           >
-            {loading ? "분석 중…" : "분석"}
+            {t === "기록" ? "📝 기록" : "📊 통계"}
           </button>
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        ))}
+      </nav>
 
-        {draft && (
-          <div className="space-y-2">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-gray-500">
-                  <tr>
-                    <th className="text-left">음식</th>
-                    <th>수량</th>
-                    <th>단위</th>
-                    <th>kcal</th>
-                    <th>탄</th>
-                    <th>단</th>
-                    <th>지</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {draft.map((it, i) => (
-                    <tr key={i}>
-                      <td>
-                        <input value={it.name} onChange={(e) => updateDraft(i, "name", e.target.value)} className="w-28 rounded border px-1" />
-                      </td>
-                      {(["quantity", "unit", "calories", "carbs_g", "protein_g", "fat_g"] as const).map((f) => (
-                        <td key={f}>
-                          <input
-                            value={typeof it[f] === "number" ? Math.round((it[f] as number) * 10) / 10 : it[f]}
-                            onChange={(e) => updateDraft(i, f, e.target.value)}
-                            className="w-14 rounded border px-1 text-right"
-                          />
-                        </td>
-                      ))}
-                      <td>
-                        <button onClick={() => setDraft(draft.filter((_, j) => j !== i))} className="text-red-500">
-                          ✕
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm">합계 {sumNutrition(draft).calories} kcal</span>
-              <button onClick={saveDraft} className="rounded bg-black px-4 py-2 text-white dark:bg-white dark:text-black">
-                {meal}에 저장
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 기록 */}
-      <section className="space-y-3">
-        {dayEntries.length === 0 && <p className="text-center text-sm text-gray-500">이 날의 기록이 없습니다.</p>}
-        {dayEntries.map((e) => {
-          const t = sumNutrition(e.items);
-          return (
-            <div key={e.id} className="rounded-xl border p-4">
-              <div className="flex items-center justify-between">
-                <div className="font-semibold">
-                  {e.meal} <span className="text-sm font-normal text-gray-500">· {t.calories} kcal</span>
+      {tab === "통계" ? (
+        date && (
+          <StatsView
+            entries={entries}
+            goal={goal}
+            endDate={date}
+            onPickDate={(d) => {
+              setDate(d);
+              setTab("기록");
+            }}
+          />
+        )
+      ) : (
+        <>
+          {/* 하루 요약 */}
+          <section className="rounded-xl border p-4 space-y-3">
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-sm text-gray-500">{isToday ? "오늘" : `${date.slice(5).replace("-", "/")}`} 섭취</div>
+                <div className="text-3xl font-bold">
+                  {dayTotal.calories.toLocaleString()} <span className="text-base font-normal">/ {goal} kcal</span>
                 </div>
-                <button onClick={() => removeEntry(e.id)} className="text-sm text-red-500">
-                  삭제
+              </div>
+              <label className="text-sm text-gray-500">
+                목표{" "}
+                <input
+                  inputMode="numeric"
+                  value={goalText}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "");
+                    setGoalText(v);
+                    const g = Number(v);
+                    if (g > 0) {
+                      setGoal(g);
+                      saveGoal(g);
+                    }
+                  }}
+                  onBlur={() => setGoalText(String(goal))}
+                  className="w-20 rounded border px-1 py-0.5 text-right"
+                />
+              </label>
+            </div>
+            <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+              <div
+                className={`h-full ${dayTotal.calories > goal ? "bg-red-500" : "bg-emerald-500"}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="text-right text-xs text-gray-500">
+              {dayTotal.calories > goal
+                ? `목표보다 ${(dayTotal.calories - goal).toLocaleString()} kcal 초과`
+                : `${(goal - dayTotal.calories).toLocaleString()} kcal 남음`}
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center text-sm">
+              {(
+                [
+                  ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4],
+                  ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4],
+                  ["지방", dayTotal.fat_g, dayTotal.fat_g * 9],
+                ] as const
+              ).map(([label, g, kcal]) => (
+                <div key={label} className="rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
+                  <div className="text-gray-500">{label}</div>
+                  <div className="font-semibold">{g}g</div>
+                  <div className="text-xs text-gray-500">{Math.round((kcal / macroKcal) * 100)}%</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 입력 */}
+          <section className="rounded-xl border p-4 space-y-3">
+            <div className="flex gap-2">
+              {MEALS.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMeal(m)}
+                  className={`rounded-full px-3 py-1 text-sm border ${meal === m ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+
+            {photo && (
+              <div className="relative w-fit">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 로컬 data URL 미리보기 */}
+                <img src={photo} alt="올린 식사 사진" className="max-h-48 rounded-lg border" />
+                <button
+                  onClick={() => {
+                    setPhoto(null);
+                    setDraft(null);
+                  }}
+                  className="absolute right-1 top-1 rounded-full bg-black/60 px-2 text-sm text-white"
+                  aria-label="사진 지우기"
+                >
+                  ✕
                 </button>
               </div>
-              <ul className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                {e.items.map((it, i) => (
-                  <li key={i}>
-                    {it.name} {Math.round(it.quantity * 10) / 10}
-                    {it.unit} — {Math.round(it.calories)} kcal (탄 {Math.round(it.carbs_g)} / 단 {Math.round(it.protein_g)} / 지{" "}
-                    {Math.round(it.fat_g)})
-                  </li>
-                ))}
-              </ul>
+            )}
+
+            <div className="flex gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => pickPhoto(e.target.files?.[0])}
+              />
+              <button
+                onClick={() => fileRef.current?.click()}
+                disabled={loading}
+                className="rounded border px-3 py-2 disabled:opacity-50"
+                title="사진으로 기록"
+                aria-label="사진으로 기록"
+              >
+                📷
+              </button>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && analyze()}
+                placeholder={photo ? "메모 (선택): 예) 밥 반공기만 먹음" : "예: 간장1 특란5 버터1 밥1"}
+                className="min-w-0 flex-1 rounded border px-3 py-2"
+              />
+              <button
+                onClick={analyze}
+                disabled={loading}
+                className="rounded bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+              >
+                {loading ? "분석 중…" : "분석"}
+              </button>
             </div>
-          );
-        })}
-      </section>
+            {error && <p className="text-sm text-red-600">{error}</p>}
+
+            {draft && (
+              <div className="space-y-2">
+                <DraftTable items={draft} onChange={setDraft} />
+                {parseCheck && <ParseCheckNote check={parseCheck} />}
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">합계 {sumNutrition(draft).calories} kcal</span>
+                  <button
+                    onClick={saveDraft}
+                    disabled={draft.length === 0}
+                    className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
+                  >
+                    {meal}에 저장
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {date && <CoachCard date={date} goal={goal} dayEntries={dayEntries} />}
+          {date && <PlanCard date={date} goal={goal} dayEntries={dayEntries} recentFoods={recentFoods} />}
+
+          {/* 기록 */}
+          <section className="space-y-3">
+            {dayEntries.length === 0 && <p className="text-center text-sm text-gray-500">이 날의 기록이 없습니다.</p>}
+            {dayEntries.map((e) => (
+              <EntryCard key={e.id} entry={e} onSave={updateEntry} onDelete={() => removeEntry(e.id)} />
+            ))}
+          </section>
+        </>
+      )}
     </main>
   );
 }

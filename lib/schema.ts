@@ -1,35 +1,73 @@
 import { z } from "zod";
 
+const nonneg = () => z.number().nonnegative();
+
 export const foodItemSchema = z.object({
-  name: z.string(), // 표준 음식 이름 (예: 계란(특란))
-  original: z.string(), // 사용자가 입력한 원문 토큰 (예: 특란5)
-  quantity: z.number(),
-  unit: z.string(), // 큰술, 개, 공기, 조각 ...
-  grams: z.number(),
-  calories: z.number(),
-  carbs_g: z.number(),
-  protein_g: z.number(),
-  fat_g: z.number(),
+  name: z.string().describe("표준 음식 이름 (예: 계란(특란))"),
+  original: z.string().describe("입력 원문 토큰 또는 사진에서 본 음식 설명 (예: 특란5)"),
+  quantity: nonneg().describe("기본 단위의 개수"),
+  unit: z.string().describe("단위: 큰술, 개, 공기, 조각, 접시 ..."),
+  grams: nonneg().describe("총 중량(g)"),
+  calories: nonneg().describe("총 열량(kcal)"),
+  carbs_g: nonneg().describe("총 탄수화물(g)"),
+  protein_g: nonneg().describe("총 단백질(g)"),
+  fat_g: nonneg().describe("총 지방(g)"),
 });
 
-export const nutritionSchema = z.object({
-  calories: z.number(),
-  carbs_g: z.number(),
-  protein_g: z.number(),
-  fat_g: z.number(),
-});
-
+// LLM이 돌려주는 형식. 합계는 서버에서 계산하므로 받지 않음.
 export const parseResultSchema = z.object({
-  items: z.array(foodItemSchema),
-  total: nutritionSchema,
+  items: z.array(foodItemSchema).describe("인식한 음식 목록. 음식이 아니면 빈 배열"),
 });
 
-export type FoodItem = z.infer<typeof foodItemSchema>;
-export type Nutrition = z.infer<typeof nutritionSchema>;
-export type ParseResult = z.infer<typeof parseResultSchema>;
+export const coachResultSchema = z.object({
+  summary: z.string().describe("하루 식단 한 줄 총평"),
+  good: z.array(z.string()).describe("잘한 점 1~3개, 각각 한 문장"),
+  improve: z.array(z.string()).describe("개선할 점 1~3개, 각각 한 문장"),
+  nextMeal: z.string().describe("다음 식사 또는 내일을 위한 구체적인 메뉴 추천 한두 문장"),
+});
 
 export const MEALS = ["아침", "점심", "저녁", "간식"] as const;
 export type Meal = (typeof MEALS)[number];
+
+export const planMealSchema = z.object({
+  meal: z.enum(MEALS),
+  menu: z.string().describe("메뉴 이름 (예: 현미밥과 고등어구이 정식)"),
+  items: z.array(z.string()).describe("구성 음식과 양 (예: 현미밥 2/3공기, 고등어구이 1토막)"),
+  calories: nonneg(),
+  carbs_g: nonneg(),
+  protein_g: nonneg(),
+  fat_g: nonneg(),
+  fiber_g: nonneg().describe("식이섬유(g)"),
+  sodium_mg: nonneg().describe("나트륨(mg)"),
+  sugar_g: nonneg().describe("당류(g)"),
+  tip: z.string().describe("이 식사를 고른 이유나 조리·외식 팁 한 문장"),
+});
+
+export const planResultSchema = z.object({
+  focus: z.string().describe("오늘 식단을 보고 내일 신경 쓸 점 한두 문장 (예: 오늘 단백질이 부족해서 내일은 단백질 위주로)"),
+  meals: z.array(planMealSchema).describe("아침, 점심, 저녁 순서. 필요하면 간식 추가"),
+});
+
+// AI 코치 "다음 식사 추천" 교체용
+export const nextMealSchema = z.object({
+  menu: z.string().describe("추천 메뉴 이름만 짧게 (예: 두부김치와 현미밥)"),
+  kcal: nonneg().describe("추천 메뉴의 대략적인 총 칼로리"),
+  nextMeal: z.string().describe("다음 식사 추천 한두 문장. 메뉴, 양, 고른 이유를 구체적으로"),
+});
+export type NextMealAlt = z.infer<typeof nextMealSchema>;
+
+export type FoodItem = z.infer<typeof foodItemSchema>;
+// 음식 분석 검사에서 발견한 문제 (item: 해당 음식 이름, 없으면 누락 등 전체 문제)
+export type FoodIssue = { item?: string; message: string };
+export type ParseCheck = { attempts: number; issues: FoodIssue[]; log: { attempt: number; count: number; issues: string[] }[] };
+export type CoachResult = z.infer<typeof coachResultSchema> & {
+  // "다른 추천"으로 바꾼 기록: 거절한 추천(다시 안 나오게), 되돌리기용 이전 추천
+  nextRejected?: string[];
+  nextPrevious?: string;
+};
+export type PlanResult = z.infer<typeof planResultSchema>;
+export type PlanMeal = z.infer<typeof planMealSchema>;
+export type Nutrition = Pick<FoodItem, "calories" | "carbs_g" | "protein_g" | "fat_g">;
 
 export type MealEntry = {
   id: string;
@@ -38,11 +76,12 @@ export type MealEntry = {
   input: string;
   items: FoodItem[];
   createdAt: number;
+  updatedAt?: number; // 편집하면 기록
 };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-export function sumNutrition(items: Pick<FoodItem, keyof Nutrition>[]): Nutrition {
+export function sumNutrition(items: Nutrition[]): Nutrition {
   const t = items.reduce(
     (a, i) => ({
       calories: a.calories + i.calories,
@@ -57,5 +96,86 @@ export function sumNutrition(items: Pick<FoodItem, keyof Nutrition>[]): Nutritio
     carbs_g: r1(t.carbs_g),
     protein_g: r1(t.protein_g),
     fat_g: r1(t.fat_g),
+  };
+}
+
+// AI 코치·내일 추천 API로 보내는 하루 기록 (필요한 필드만, 크기 제한)
+const reportItemSchema = z.object({
+  name: z.string().max(60),
+  quantity: z.number(),
+  unit: z.string().max(20),
+  calories: z.number(),
+  carbs_g: z.number(),
+  protein_g: z.number(),
+  fat_g: z.number(),
+});
+export const dayMealsSchema = z
+  .array(z.object({ meal: z.enum(MEALS), items: z.array(reportItemSchema).max(30) }))
+  .min(1, "기록이 없습니다.")
+  .max(20);
+export type DayMeals = z.infer<typeof dayMealsSchema>;
+
+export function toDayMeals(entries: MealEntry[]): DayMeals {
+  return entries.map((e) => ({
+    meal: e.meal,
+    items: e.items.map(({ name, quantity, unit, calories, carbs_g, protein_g, fat_g }) => ({
+      name,
+      quantity,
+      unit,
+      calories,
+      carbs_g,
+      protein_g,
+      fat_g,
+    })),
+  }));
+}
+
+export function formatDayReport(date: string, goal: number, meals: DayMeals) {
+  const total = sumNutrition(meals.flatMap((m) => m.items));
+  const lines = meals.map(
+    (m) =>
+      `[${m.meal}] ` +
+      m.items.map((i) => `${i.name} ${Math.round(i.quantity * 10) / 10}${i.unit}(${Math.round(i.calories)}kcal)`).join(", "),
+  );
+  return `날짜: ${date}
+목표: ${goal} kcal
+합계: ${total.calories} kcal / 탄수화물 ${total.carbs_g}g · 단백질 ${total.protein_g}g · 지방 ${total.fat_g}g
+기록:
+${lines.join("\n")}`;
+}
+
+// 내일 추천: LangGraph 생성→검증 루프 결과와 스트리밍 이벤트
+// 내일 추천은 식이섬유·나트륨·당류까지 검사 (예전 캐시에는 없을 수 있음)
+export type PlanTotal = Nutrition & { fiber_g?: number; sodium_mg?: number; sugar_g?: number };
+export type CheckLog = { attempt: number; total: PlanTotal; issues: string[] };
+export type PlanResponse = PlanResult & {
+  total: PlanTotal;
+  check?: { attempts: number; passed: boolean; log: CheckLog[] }; // 예전 캐시에는 없음
+  // 끼니를 바꾼 뒤 하루 전체를 다시 검사한 결과
+  swapCheck?: { meal: Meal; issues: string[] };
+  // 끼니별 교체 기록: 거절한 메뉴(다시 추천 안 함), 되돌리기용 이전 메뉴
+  swaps?: Partial<Record<Meal, { rejected: string[]; previous?: PlanMeal }>>;
+};
+export type SwapResponse = {
+  meal: PlanMeal;
+  total: PlanTotal;
+  attempts: number;
+  issues: string[];
+  dayIssues: string[];
+};
+export type PlanEvent =
+  | { type: "generated"; attempt: number }
+  | { type: "validated"; attempt: number; total: PlanTotal; issues: string[]; willRetry: boolean }
+  | { type: "done"; result: PlanResponse }
+  | { type: "error"; error: string };
+
+// 식단 하루 합계 (식이섬유·나트륨·당류 포함)
+export function planTotal(plan: PlanResult): PlanTotal {
+  const sum = (k: "fiber_g" | "sodium_mg" | "sugar_g") => plan.meals.reduce((s, m) => s + (m[k] ?? 0), 0);
+  return {
+    ...sumNutrition(plan.meals),
+    fiber_g: Math.round(sum("fiber_g") * 10) / 10,
+    sodium_mg: Math.round(sum("sodium_mg")),
+    sugar_g: Math.round(sum("sugar_g") * 10) / 10,
   };
 }
