@@ -84,6 +84,9 @@ function load() {
 
 export const foodSource = () => load().source;
 export const foodByCode = (code: string) => load().byCode.get(code);
+/** 이름이 정확히 같은 항목 (같은 이름 자료는 평균 병합된 것). 평가 정답 계산용 */
+export const foodByName = (name: string, brand = "") =>
+  load().foods.find((f) => f.name === name && f.brand === brand);
 
 /**
  * 이름으로 후보를 찾습니다. 2글자 조각(bigram)의 겹침(Dice 계수)에
