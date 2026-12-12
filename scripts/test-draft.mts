@@ -1,7 +1,7 @@
 // 편집 표 계산 단위 테스트 (API 호출 없음)
 // 실행: npx tsx scripts/test-draft.mts
 import assert from "node:assert/strict";
-import { reshare, toDraft, withNutrient } from "../lib/draft";
+import { keepDraft, reshare, toDraft, toItem, withNutrient } from "../lib/draft";
 
 const bibimbap = toDraft({
   name: "비빔밥",
@@ -30,4 +30,8 @@ assert.equal(Math.round(reshare([edited], 3, 1)[0].calories), 1800);
 
 // 같은 인원이면 그대로
 assert.equal(reshare([one], 2, 2)[0], one);
+// 직접 입력·자주 먹은 음식 줄(keep)은 인원 나누기에서 제외, 저장할 때 keep 표시는 빠짐
+const kept = keepDraft({ ...toItem(bibimbap), quantity: 1, grams: 450, calories: 678 });
+assert.equal(reshare([kept], 1, 3)[0].quantity, 1);
+assert.equal("keep" in toItem(kept), false);
 console.log("test-draft: 모두 통과");

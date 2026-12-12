@@ -71,6 +71,19 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
         item: it.name,
         message: `${label}의 중량(g)이 비어 있습니다.`,
       });
+    // 식약처 1인분 참고량과 너무 다르면 중량을 다시 보게 함 (라면 건면 120g × 조리 라면 값 같은 실수)
+    const portion = it.source?.type === "db" ? it.source.portion : undefined;
+    // 사용자가 "짜장면 200g"처럼 중량을 직접 적었으면 그 양을 믿음
+    const explicitGrams = /\d\s*(g|ml|kg|그램)/i.test(it.original);
+    if (portion && !explicitGrams && it.quantity > 0 && it.grams > 0 && servingUnit(it)) {
+      const per = Math.round(it.grams / it.quantity);
+      if (per < portion * PORTION_MIN || per > portion * PORTION_MAX) {
+        issues.push({
+          item: it.name,
+          message: `${label}을 1${it.unit}에 ${per}g으로 잡았는데 식약처 1인분 참고량은 ${portion}g입니다. 실제로 먹는 상태(조리 후) 1${it.unit} 중량이 맞는지 다시 확인하세요.`,
+        });
+      }
+    }
     if (fromDb) continue;
     if (it.calories <= 0 && !ZERO_KCAL.test(it.name)) {
       issues.push({
@@ -97,6 +110,15 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
   }
   return issues;
 }
+
+// 1인분 참고량과 비교할 단위 (만두 "개"처럼 1인분보다 작은 단위는 제외). 업체 메뉴는 잔·개·컵도 1개 = 1메뉴
+const SERVING_UNITS = /인분|그릇|공기|접시|대접|뚝배기|줄|사발/;
+const BRAND_UNITS = /잔|개|컵|인분|그릇|접시|세트/;
+const servingUnit = (it: FoodItem) =>
+  (it.source?.type === "db" && it.source.brand ? BRAND_UNITS : SERVING_UNITS).test(it.unit);
+// 1인분 참고량 대비 허용 범위 (어른·아이, 곱빼기·반 그릇을 감안해 넓게)
+export const PORTION_MIN = 0.45;
+export const PORTION_MAX = 2.2;
 
 export type ParseLog = {
   attempt: number;
@@ -174,7 +196,7 @@ async function ground(state: State): Promise<Partial<State>> {
     .map((it, i) => {
       const lines = cands[i].map(
         (f) =>
-          `  - code=${f.code} | ${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100g당 ${f.kcal ?? "?"}kcal`,
+          `  - code=${f.code} | ${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100g당 ${f.kcal ?? "?"}kcal${f.portion ? ` | 1인분 ${f.portion}g` : ""}`,
       );
       return `[${i}] ${it.name} (입력: ${it.original}, ${it.grams}g)\n${lines.join("\n") || "  (후보 없음)"}`;
     })
@@ -183,7 +205,8 @@ async function ground(state: State): Promise<Partial<State>> {
     new SystemMessage(`음식마다 식약처 식품영양성분 DB 후보 중 같은 음식을 하나 고르세요.
 - 조리 상태(생것/삶은것/구운것)와 종류가 맞아야 합니다. 비슷하지만 다른 음식이면 고르지 말고 빈 문자열을 주세요.
 - 조리 상태를 말하지 않았으면 보통 먹는 상태를 고릅니다 (예: 닭가슴살 → 구운것·삶은것, 계란 → 삶은것). 생으로 먹는 과일·채소는 생것.
-- 후보에 음식 이름과 정확히 같은 항목(예: 미역국 → "미역국")이 있으면 그것을 고릅니다. 다음은 세부 재료가 붙지 않은 기본 항목입니다.
+- 사용자가 말한 부위·종류(예: 닭가슴살 → 가슴, 현미밥 → 현미)가 있으면 그것이 들어간 항목을 고릅니다. 더 넓은 항목(닭가슴살 → 닭고기_구운것)으로 대신하지 않습니다.
+- 후보에 음식 이름과 정확히 같은 항목(예: 미역국 → "미역국")이 있으면 그것을 고릅니다. 그런 항목이 없으면 말하지 않은 재료가 덧붙지 않은 항목을 고릅니다(미역국 → 미역국_소고기 ✗).
 - 기본 항목이 없고 재료·양념 같은 세부 종류만 알 수 없으면, 비우지 말고 가장 흔한 항목을 고릅니다 (예: 장조림 → 소고기 장조림, 취나물 → 취나물무침). 음식 자체가 다를 때만 빈 문자열을 줍니다.
 - 사용자가 브랜드나 가게를 말했으면 그 업체 항목을, 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
 - 모든 음식에 대해 index와 code를 주세요.`),
@@ -208,6 +231,7 @@ async function ground(state: State): Promise<Partial<State>> {
         name: food.name,
         ...(food.brand ? { brand: food.brand } : {}),
         ...(food.merged ? { merged: food.merged } : {}),
+        ...(food.portion ? { portion: food.portion } : {}),
       },
     };
   });

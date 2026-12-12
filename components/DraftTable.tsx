@@ -1,6 +1,6 @@
 "use client";
 
-import { emptyDraft, withNutrient, withQuantity, type DraftItem } from "@/lib/draft";
+import { emptyDraft, unitOptions, withNutrient, withQuantity, withUnit, type DraftItem } from "@/lib/draft";
 import type { FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
 
@@ -50,11 +50,7 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                   />
                 </td>
                 <td>
-                  <input
-                    value={it.unit}
-                    onChange={(e) => update(i, (x) => ({ ...x, unit: e.target.value }))}
-                    className="w-14 rounded border px-1 text-right"
-                  />
+                  <UnitCell it={it} onChange={(next) => update(i, () => next)} />
                 </td>
                 {(["calories", "carbs_g", "protein_g", "fat_g"] as const).map((k) => (
                   <td key={k}>
@@ -83,6 +79,35 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
         + 직접 입력 줄 추가
       </button>
     </div>
+  );
+}
+
+// 단위: 중량을 알면 "그릇 / 1인분 / 100g / g" 중에서 골라 수량을 환산, 모르면(직접 입력 줄) 글자로 입력
+function UnitCell({ it, onChange }: { it: DraftItem; onChange: (it: DraftItem) => void }) {
+  const opts = unitOptions(it);
+  if (opts.length === 0) {
+    return (
+      <input
+        value={it.unit}
+        onChange={(e) => onChange({ ...it, unit: e.target.value })}
+        className="w-14 rounded border px-1 text-right"
+      />
+    );
+  }
+  return (
+    <select
+      value={0}
+      onChange={(e) => onChange(withUnit(it, opts[Number(e.target.value)]))}
+      aria-label={`${it.name || "항목"} 단위`}
+      title="단위를 바꾸면 먹은 양은 그대로 두고 수량만 환산해요"
+      className="w-20 rounded border bg-transparent px-1 text-right"
+    >
+      {opts.map((o, k) => (
+        <option key={o.label} value={k}>
+          {k === 0 ? it.unit : o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 

@@ -85,7 +85,8 @@ export const nextMealSchema = z.object({
 export type NextMealAlt = z.infer<typeof nextMealSchema>;
 
 // 영양값 출처: 식약처 DB 항목에서 계산했으면 db, 아니면 AI 추정 (예전 기록에는 없음)
-export type FoodSource = { type: "db"; code: string; name: string; brand?: string; merged?: number } | { type: "ai" };
+export type FoodSource =
+  { type: "db"; code: string; name: string; brand?: string; merged?: number; portion?: number } | { type: "ai" };
 export type FoodItem = z.infer<typeof foodItemSchema> & { source?: FoodSource };
 // 음식 분석 검사에서 발견한 문제 (item: 해당 음식 이름, 없으면 누락 등 전체 문제)
 export type FoodIssue = { item?: string; message: string };
