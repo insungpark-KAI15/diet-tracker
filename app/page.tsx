@@ -11,7 +11,7 @@ import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/l
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
-import type { Profile } from "@/lib/goal";
+import { macroRange, targetsFor, type Profile } from "@/lib/goal";
 import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
 
 type Tab = "기록" | "통계";
@@ -66,6 +66,9 @@ export default function Home() {
     [entries, today],
   );
   const dayTotal = useMemo(() => sumNutrition(dayEntries.flatMap((e) => e.items)), [dayEntries]);
+  // 목표 칼로리 기준 탄단지 범위(한국인 영양소 섭취기준)와 AI에 넘길 개인 목표
+  const targets = useMemo(() => targetsFor(goal, profile), [goal, profile]);
+  const range = useMemo(() => macroRange(goal), [goal]);
   const isToday = date === today;
 
   async function analyze() {
@@ -248,15 +251,18 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-2 text-center text-sm">
               {(
                 [
-                  ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4],
-                  ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4],
-                  ["지방", dayTotal.fat_g, dayTotal.fat_g * 9],
+                  ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4, `${range.carbs[0]}~${range.carbs[1]}g`],
+                  ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4, `${targets.proteinMinG}~${range.protein[1]}g`],
+                  ["지방", dayTotal.fat_g, dayTotal.fat_g * 9, `${range.fat[0]}~${range.fat[1]}g`],
                 ] as const
-              ).map(([label, g, kcal]) => (
+              ).map(([label, g, kcal, target]) => (
                 <div key={label} className="rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
                   <div className="text-gray-500">{label}</div>
                   <div className="font-semibold">{g}g</div>
                   <div className="text-xs text-gray-500">{Math.round((kcal / macroKcal) * 100)}%</div>
+                  <div className="text-[11px] text-gray-400" title="목표 칼로리 기준 권장 범위 (한국인 영양소 섭취기준)">
+                    목표 {target}
+                  </div>
                 </div>
               ))}
             </div>
@@ -378,8 +384,10 @@ export default function Home() {
             )}
           </section>
 
-          {date && <CoachCard date={date} goal={goal} dayEntries={dayEntries} />}
-          {date && <PlanCard date={date} goal={goal} dayEntries={dayEntries} recentFoods={recentFoods} />}
+          {date && <CoachCard date={date} goal={goal} targets={targets} dayEntries={dayEntries} />}
+          {date && (
+            <PlanCard date={date} goal={goal} targets={targets} dayEntries={dayEntries} recentFoods={recentFoods} />
+          )}
 
           {/* 기록 */}
           <section className="space-y-3">

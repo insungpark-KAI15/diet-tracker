@@ -1,13 +1,15 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { z } from "zod";
+import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
 import { missingKeyResponse, structuredModel } from "@/lib/llm";
 import { coachResultSchema, dayMealsSchema, formatDayReport } from "@/lib/schema";
 
 export const maxDuration = 60;
 
 const PROMPT = `당신은 친근한 한국인 영양 코치입니다. 사용자의 하루 식단 기록과 목표 칼로리를 보고 짧게 피드백합니다.
-- 칼로리 목표 대비 섭취량, 탄수화물·단백질·지방 균형(권장 대략 50:20:30), 식사 시간대 분포를 봅니다.
-- 단백질은 체중 1kg당 약 1g 이상을 권장하지만 체중을 모르면 하루 60g 이상을 기준으로 봅니다.
+- 칼로리 목표 대비 섭취량, 탄수화물·단백질·지방 균형, 식사 시간대 분포를 봅니다.
+- 탄단지는 입력의 "탄단지 목표" 범위(한국인 영양소 섭취기준)와 "단백질 최소"를 기준으로 평가합니다.
+- 목표가 감량이면 포만감·단백질 유지를, 증량이면 끼니를 거르지 않는 것을 중심으로 조언합니다.
 - 하루가 아직 끝나지 않았을 수 있으니(저녁 기록이 없으면) 남은 식사로 채울 방법을 제안합니다.
 - 비난하지 말고 격려하는 말투로, 구체적인 한국 음식 예시를 들어 주세요. 각 문장은 짧게.`;
 
@@ -15,6 +17,7 @@ const requestSchema = z.object({
   date: z.string().max(10),
   goal: z.number().positive().max(10000),
   meals: dayMealsSchema,
+  targets: targetsSchema.optional(),
 });
 
 export async function POST(req: Request) {
@@ -25,10 +28,12 @@ export async function POST(req: Request) {
   const missing = missingKeyResponse();
   if (missing) return missing;
 
-  const { date, goal, meals } = body.data;
+  const { date, goal, meals, targets } = body.data;
   try {
     const model = structuredModel(coachResultSchema, "coach_feedback");
-    const result = await model.invoke([new SystemMessage(PROMPT), new HumanMessage(formatDayReport(date, goal, meals))]);
+    const result = await model.invoke([new SystemMessage(PROMPT), new HumanMessage(
+        `${formatDayReport(date, goal, meals)}\n${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`,
+      )]);
     return Response.json(result);
   } catch (e) {
     console.error(e);

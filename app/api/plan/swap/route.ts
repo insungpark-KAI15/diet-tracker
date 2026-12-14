@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { targetsSchema } from "@/lib/goal";
 import { missingKeyResponse } from "@/lib/llm";
 import { MEALS, planMealSchema } from "@/lib/schema";
 import { runSwap } from "@/lib/swapGraph";
@@ -21,6 +22,7 @@ const requestSchema = z
     rejected: z.array(z.string().max(100)).max(20).default([]),
     reason: z.string().trim().max(200).optional(),
     recentFoods: z.array(z.string().max(60)).max(50).default([]),
+    targets: targetsSchema.optional(),
   })
   .refine((b) => b.plan.meals.some((m) => m.meal === b.meal), "바꿀 끼니가 식단에 없습니다.");
 
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
   const missing = missingKeyResponse();
   if (missing) return missing;
 
-  const { plan, meal, goal, rejected, reason, recentFoods } = body.data;
+  const { plan, meal, goal, rejected, reason, recentFoods, targets } = body.data;
   const current = plan.meals.find((m) => m.meal === meal)!;
   try {
     const result = await runSwap({
@@ -42,6 +44,7 @@ export async function POST(req: Request) {
       rejected: [...new Set([current.menu, ...rejected])],
       reason,
       recentFoods,
+      targets,
     });
     return Response.json(result);
   } catch (e) {

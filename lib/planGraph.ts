@@ -1,5 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { AMDR, DEFAULT_PROTEIN_MIN, type Targets } from "./goal";
 import { structuredModel } from "./llm";
 import { MEALS, planResultSchema, planTotal, type CheckLog, type PlanResult, type PlanTotal } from "./schema";
 
@@ -18,7 +19,8 @@ export const MAX_ATTEMPTS = 3;
 const SYSTEM = `당신은 한국인 영양사입니다. 사용자의 오늘 식단 기록을 보고 내일 하루 식단을 짜 줍니다.
 규칙:
 - 하루 합계 칼로리가 목표의 ±5% 안에 들게 합니다. 끼니별로 대략 아침 25%, 점심 35%, 저녁 30%, 간식 10%를 기준으로 합니다.
-- 오늘 부족하거나 넘친 영양소를 내일 보완합니다. 탄수화물·단백질·지방은 대략 50:20:30, 단백질은 최소 60g을 목표로 합니다.
+- 오늘 부족하거나 넘친 영양소를 내일 보완합니다. 탄수화물·단백질·지방은 입력의 "탄단지 목표" 범위(에너지 비율 탄 50~65%, 단 10~20%, 지 15~30%) 안에 들게 하고, 단백질은 "단백질 최소" 이상으로 합니다.
+- 목표가 감량이면 포만감 있는 단백질·채소 위주로, 증량이면 끼니를 거르지 않고 간식으로 보충하게 짭니다.
 - "최근 먹은 음식" 목록과 겹치지 않게 다양한 메뉴를 고릅니다.
 - 한국 가정식·편의점·외식 중 현실적으로 구하기 쉬운 메뉴를 고르고, 양은 공기/개/g처럼 구체적으로 씁니다.
 - 식이섬유는 하루 25g 이상, 나트륨은 하루 2,300mg 이하, 당류는 목표 칼로리의 20% 이하가 되게 합니다. 국물·젓갈·가공식품은 나트륨을, 채소·통곡물·콩·과일은 식이섬유를 고려하세요.
@@ -27,6 +29,7 @@ const SYSTEM = `당신은 한국인 영양사입니다. 사용자의 오늘 식�
 const PlanState = Annotation.Root({
   report: Annotation<string>, // 오늘 기록 요약 (입력)
   goal: Annotation<number>,
+  targets: Annotation<Targets | undefined>, // 개인 단백질 최소량 (없으면 기본값)
   plan: Annotation<PlanResult | null>,
   total: Annotation<PlanTotal | null>,
   attempt: Annotation<number>,
@@ -61,7 +64,9 @@ ${JSON.stringify(state.plan)}
 // key: 문제 종류 (메뉴 교체 때 "새로 생긴 문제"만 골라내는 데 사용)
 export type PlanIssue = { key: string; message: string };
 
-export function checkPlanKeyed(plan: PlanResult, total: PlanTotal, goal: number): PlanIssue[] {
+const pctRange = ([lo, hi]: readonly [number, number]) => `${lo}~${hi}%`;
+
+export function checkPlanKeyed(plan: PlanResult, total: PlanTotal, goal: number, targets?: Targets): PlanIssue[] {
   const issues: PlanIssue[] = [];
   const add = (key: string, message: string) => issues.push({ key, message });
   const lo = Math.round(goal * 0.95);
@@ -73,14 +78,19 @@ export function checkPlanKeyed(plan: PlanResult, total: PlanTotal, goal: number)
       `하루 합계 ${total.calories}kcal가 목표 ${goal}kcal보다 ${Math.abs(d)}kcal ${d > 0 ? "많습니다" : "적습니다"}. ${lo}~${hi}kcal로 맞추세요.`,
     );
   }
-  if (total.protein_g < 60) add("protein", `단백질이 ${total.protein_g}g입니다. 60g 이상으로 늘리세요.`);
+  const proteinMin = targets?.proteinMinG ?? DEFAULT_PROTEIN_MIN;
+  if (total.protein_g < proteinMin) {
+    add("protein", `단백질이 ${total.protein_g}g입니다. ${proteinMin}g 이상으로 늘리세요.`);
+  }
 
   const kcal = total.carbs_g * 4 + total.protein_g * 4 + total.fat_g * 9 || 1;
   const pct = (g: number, k: number) => Math.round(((g * k) / kcal) * 100);
   const [c, p, f] = [pct(total.carbs_g, 4), pct(total.protein_g, 4), pct(total.fat_g, 9)];
-  if (c < 40 || c > 60) add("carbs_ratio", `탄수화물 비율이 ${c}%입니다. 40~60%로 맞추세요.`);
-  if (p < 15) add("protein_ratio", `단백질 비율이 ${p}%입니다. 15% 이상으로 맞추세요.`);
-  if (f < 20 || f > 35) add("fat_ratio", `지방 비율이 ${f}%입니다. 20~35%로 맞추세요.`);
+  // 한국인 영양소 섭취기준(2025) 에너지적정비율
+  const out = (x: number, [lo, hi]: readonly [number, number]) => x < lo || x > hi;
+  if (out(c, AMDR.carbs)) add("carbs_ratio", `탄수화물 비율이 ${c}%입니다. ${pctRange(AMDR.carbs)}로 맞추세요.`);
+  if (out(p, AMDR.protein)) add("protein_ratio", `단백질 비율이 ${p}%입니다. ${pctRange(AMDR.protein)}로 맞추세요.`);
+  if (out(f, AMDR.fat)) add("fat_ratio", `지방 비율이 ${f}%입니다. ${pctRange(AMDR.fat)}로 맞추세요.`);
 
   // 영양정보 부족: 식이섬유·나트륨·당류
   const sugarMax = Math.round((goal * 0.2) / 4);
@@ -113,8 +123,8 @@ export function checkPlanKeyed(plan: PlanResult, total: PlanTotal, goal: number)
   return issues;
 }
 
-export function checkPlan(plan: PlanResult, total: PlanTotal, goal: number): string[] {
-  return checkPlanKeyed(plan, total, goal).map((i) => i.message);
+export function checkPlan(plan: PlanResult, total: PlanTotal, goal: number, targets?: Targets): string[] {
+  return checkPlanKeyed(plan, total, goal, targets).map((i) => i.message);
 }
 
 type Checker = typeof checkPlan;
@@ -123,7 +133,7 @@ const makeValidate =
   (state: State): Partial<State> => {
     const plan = state.plan!;
     const total = planTotal(plan);
-    const issues = check(plan, total, state.goal);
+    const issues = check(plan, total, state.goal, state.targets);
     return { total, issues, log: [{ attempt: state.attempt, total, issues }] };
   };
 
@@ -145,6 +155,6 @@ export function buildPlanGraph(check: Checker = checkPlan) {
 
 export const planGraph = buildPlanGraph();
 
-export function initialState(report: string, goal: number) {
-  return { report, goal, plan: null, total: null, attempt: 0, issues: [] as string[] };
+export function initialState(report: string, goal: number, targets?: Targets) {
+  return { report, goal, targets, plan: null, total: null, attempt: 0, issues: [] as string[] };
 }

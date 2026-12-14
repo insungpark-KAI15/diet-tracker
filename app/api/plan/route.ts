@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
 import { missingKeyResponse } from "@/lib/llm";
 import { initialState, MAX_ATTEMPTS, planGraph } from "@/lib/planGraph";
 import {
@@ -18,6 +19,7 @@ const requestSchema = z.object({
   goal: z.number().positive().max(10000),
   meals: dayMealsSchema,
   recentFoods: z.array(z.string().max(60)).max(50).default([]),
+  targets: targetsSchema.optional(),
 });
 
 // 진행 상황은 NDJSON(한 줄에 JSON 하나)으로 스트리밍 — 이벤트 형식은 PlanEvent
@@ -29,10 +31,11 @@ export async function POST(req: Request) {
   const missing = missingKeyResponse();
   if (missing) return missing;
 
-  const { date, goal, meals, recentFoods } = body.data;
+  const { date, goal, meals, recentFoods, targets } = body.data;
   const report = `${formatDayReport(date, goal, meals)}
 최근 먹은 음식: ${recentFoods.join(", ") || "없음"}
-내일 목표: ${goal} kcal`;
+내일 목표: ${goal} kcal
+${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
       const log: CheckLog[] = [];
       try {
         // streamMode "updates": 노드가 끝날 때마다 { 노드이름: 바뀐 상태 } 를 받음
-        for await (const update of await planGraph.stream(initialState(report, goal), {
+        for await (const update of await planGraph.stream(initialState(report, goal, targets), {
           streamMode: "updates",
           signal: req.signal,
         })) {

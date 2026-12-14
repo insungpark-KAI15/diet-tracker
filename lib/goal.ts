@@ -5,6 +5,8 @@
 //   출처: 2020 한국인 에너지필요추정량 설정 및 앞으로의 과제, J Nutr Health 2021;54(6):573 (Table 1, 2)
 // 탄단지 비율: 2025 KDRIs 에너지적정비율 — 탄수화물 50–65%, 단백질 10–20%, 지방 15–30%
 
+import { z } from "zod";
+
 export type Sex = "male" | "female";
 export type Activity = 0 | 1 | 2 | 3; // 비활동적, 저활동적, 활동적, 매우 활동적
 export type Aim = "lose" | "keep" | "gain";
@@ -109,3 +111,28 @@ export const DEFAULT_PROFILE: Profile = {
   activity: 1,
   aim: "keep",
 };
+
+// ── AI 코치·내일 식단에 넘기는 개인 목표
+// 비율은 공통(AMDR), 개인별로 다른 건 단백질 최소량과 감량/유지/증량
+export const targetsSchema = z.object({
+  proteinMinG: z.number().min(0).max(400),
+  aim: z.enum(["lose", "keep", "gain"]).optional(),
+});
+export type Targets = z.infer<typeof targetsSchema>;
+
+// 체중을 모를 때 단백질 최소 기준 (기존 앱 규칙)
+export const DEFAULT_PROTEIN_MIN = 60;
+
+/** 단백질 최소 = 체중 1kg당 1g, 단 목표 칼로리의 10~20% 범위 안으로 */
+export function targetsFor(goal: number, profile: Profile | null): Targets {
+  if (!profile) return { proteinMinG: DEFAULT_PROTEIN_MIN };
+  const [lo, hi] = macroRange(goal).protein;
+  return { proteinMinG: Math.min(hi, Math.max(lo, Math.round(profile.weightKg))), aim: profile.aim };
+}
+
+/** 프롬프트용 한 줄 요약 */
+export function targetsText(goal: number, t: Targets) {
+  const m = macroRange(goal);
+  const aim = t.aim ? ` · 목표: ${AIMS[t.aim].label}` : "";
+  return `탄단지 목표(한국인 영양소 섭취기준 에너지적정비율): 탄수화물 ${m.carbs[0]}~${m.carbs[1]}g(${AMDR.carbs[0]}~${AMDR.carbs[1]}%) · 단백질 최소 ${t.proteinMinG}g, 최대 ${m.protein[1]}g(${AMDR.protein[0]}~${AMDR.protein[1]}%) · 지방 ${m.fat[0]}~${m.fat[1]}g(${AMDR.fat[0]}~${AMDR.fat[1]}%)${aim}`;
+}
