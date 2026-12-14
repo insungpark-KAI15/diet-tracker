@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Targets } from "@/lib/goal";
 import { postJson } from "@/lib/image";
 import { toDayMeals, type CoachResult, type MealEntry, type NextMealAlt } from "@/lib/schema";
 import { SwapControls } from "./SwapControls";
@@ -8,11 +9,21 @@ import { useCachedAi } from "./useCachedAi";
 
 const NEXT_REASONS = ["더 간단하게", "외식으로", "배달로", "편의점에서", "가볍게"];
 
-export function CoachCard({ date, goal, dayEntries }: { date: string; goal: number; dayEntries: MealEntry[] }) {
+export function CoachCard({
+  date,
+  goal,
+  targets,
+  dayEntries,
+}: {
+  date: string;
+  goal: number;
+  targets: Targets;
+  dayEntries: MealEntry[];
+}) {
   // 기록이나 목표가 바뀌면 sig가 달라져서 "다시 받기"를 안내
-  const sig = `${goal}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
+  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
   const { result: r, stale, loading, error, request, update } = useCachedAi<CoachResult>("coach", "/api/coach", date, sig);
-  const ask = () => request({ date, goal, meals: toDayMeals(dayEntries) });
+  const ask = () => request({ date, goal, meals: toDayMeals(dayEntries), targets });
 
   // "다음 식사 추천"만 다른 메뉴로 교체 (서버: 제안 → 검사 → 재제안 LangGraph)
   const [swapOpen, setSwapOpen] = useState(false);

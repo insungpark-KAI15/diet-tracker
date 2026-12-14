@@ -1,5 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import type { Targets } from "./goal";
 import { structuredModel } from "./llm";
 import { checkPlanKeyed, planTotal, type PlanIssue } from "./planGraph";
 import { planMealSchema, type Meal, type PlanMeal, type PlanResult } from "./schema";
@@ -29,6 +30,7 @@ export type SwapInput = {
   rejected: string[]; // 이 끼니에서 이미 거절한 메뉴들 (현재 메뉴 포함)
   reason?: string;
   recentFoods: string[];
+  targets?: Targets;
 };
 
 const SwapState = Annotation.Root({
@@ -92,7 +94,7 @@ export function checkSwap(input: SwapInput, baseline: PlanIssue[], cand: PlanMea
   // 교체 후 하루 전체 검사에서 "새로 생긴" 문제만 (원래부터 있던 문제는 한 끼로 못 고칠 수 있음)
   const next = replaced(input.plan, input.meal, cand);
   const had = new Set(baseline.map((b) => b.key));
-  for (const i of checkPlanKeyed(next, planTotal(next), input.goal)) if (!had.has(i.key)) issues.push(i.message);
+  for (const i of checkPlanKeyed(next, planTotal(next), input.goal, input.targets)) if (!had.has(i.key)) issues.push(i.message);
   return issues;
 }
 
@@ -113,7 +115,7 @@ export const swapGraph = new StateGraph(SwapState)
   .compile();
 
 export async function runSwap(input: SwapInput) {
-  const baseline = checkPlanKeyed(input.plan, planTotal(input.plan), input.goal);
+  const baseline = checkPlanKeyed(input.plan, planTotal(input.plan), input.goal, input.targets);
   const final = await swapGraph.invoke({ input, baseline, candidate: null, attempt: 0, issues: [] });
   const meal = final.candidate!;
   const plan = replaced(input.plan, input.meal, meal);
@@ -123,6 +125,6 @@ export async function runSwap(input: SwapInput) {
     total,
     attempts: final.attempt,
     issues: final.issues, // 최대 시도 후에도 남은 교체 문제
-    dayIssues: checkPlanKeyed(plan, total, input.goal).map((i) => i.message), // 교체 후 하루 전체 상태
+    dayIssues: checkPlanKeyed(plan, total, input.goal, input.targets).map((i) => i.message), // 교체 후 하루 전체 상태
   };
 }

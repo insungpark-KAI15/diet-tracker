@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Targets } from "@/lib/goal";
 import { postJson } from "@/lib/image";
 import {
   MEALS,
@@ -24,15 +25,17 @@ type Step = { text: string; state: "run" | "ok" | "fail" };
 export function PlanCard({
   date,
   goal,
+  targets,
   dayEntries,
   recentFoods,
 }: {
   date: string;
   goal: number;
+  targets: Targets;
   dayEntries: MealEntry[];
   recentFoods: string[];
 }) {
-  const sig = `${goal}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
+  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
   const { result: plan, stale, loading, error, request, update } = useCachedAi<PlanResponse>(
     "plan",
     "/api/plan",
@@ -57,6 +60,7 @@ export function PlanCard({
         rejected: prev?.rejected ?? [],
         reason: reason.trim() || undefined,
         recentFoods,
+        targets,
       });
       const current = plan.meals.find((m) => m.meal === meal)!;
       update({
@@ -94,7 +98,7 @@ export function PlanCard({
 
   // 서버의 생성→검증 루프 이벤트를 받아 단계별로 표시
   const ask = () => {
-    const body = { date, goal, meals: toDayMeals(dayEntries), recentFoods };
+    const body = { date, goal, meals: toDayMeals(dayEntries), recentFoods, targets };
     return request(body, async () => {
       setSteps([{ text: "1차 식단 짜는 중…", state: "run" }]);
       const res = await fetch("/api/plan", {
