@@ -7,11 +7,12 @@ import type { FoodItem } from "../schema";
 
 export type Truth = {
   token: string; // 입력에 들어 있는 낱말. 결과 항목의 original/name과 짝짓는 데 씀
+  aliases?: string[]; // 짝짓기에 함께 쓸 다른 이름 (사진 평가: "공기밥" ↔ "쌀밥")
   food: string; // 정답 DB 항목 이름
   accept?: string[]; // 같은 음식의 다른 DB 이름 (함께 정답 처리)
   grams: number;
   calories: number;
-  protein_g: number;
+  protein_g: number; // 모르면 NaN → 단백질 오차 집계에서 빠짐
 };
 
 export type ItemScore = {
@@ -31,14 +32,15 @@ export type ItemScore = {
 const norm = (s: string) => s.replace(/\s+/g, "");
 
 /** 정답 항목마다 결과 항목 하나를 짝지음. 원문(original)에 토큰이 들어 있으면 우선, 다음은 이름 */
-export function align(truths: Pick<Truth, "token">[], items: Pick<FoodItem, "name" | "original">[]) {
+export function align(truths: Pick<Truth, "token" | "aliases">[], items: Pick<FoodItem, "name" | "original">[]) {
   const used = new Set<number>();
   return truths.map((t) => {
-    const tok = norm(t.token);
+    const toks = [t.token, ...(t.aliases ?? [])].map(norm).filter(Boolean);
     const tests = [
-      (it: (typeof items)[number]) => norm(it.original) === tok,
-      (it: (typeof items)[number]) => norm(it.original).includes(tok),
-      (it: (typeof items)[number]) => norm(it.name).includes(tok) || tok.includes(norm(it.name)),
+      (it: (typeof items)[number]) => toks.some((tok) => norm(it.original) === tok),
+      (it: (typeof items)[number]) => toks.some((tok) => norm(it.original).includes(tok)),
+      (it: (typeof items)[number]) =>
+        toks.some((tok) => norm(it.name).includes(tok) || (norm(it.name) !== "" && tok.includes(norm(it.name)))),
     ];
     for (const test of tests) {
       const j = items.findIndex((it, k) => !used.has(k) && test(it));
@@ -122,7 +124,7 @@ export function summarize(scores: ItemScore[], extra = 0): Summary {
     within10: pct(mean(scores.map((s) => (s.ape <= 0.1 ? 1 : 0)))),
     within20: pct(mean(scores.map((s) => (s.ape <= 0.2 ? 1 : 0)))),
     gramsMape: pct(mean(found.map((s) => Math.abs((s.predGrams ?? 0) - s.truthGrams) / s.truthGrams))),
-    proteinMae: Math.round(mean(found.map((s) => s.proteinErr ?? 0)) * 10) / 10,
+    proteinMae: Math.round(mean(found.map((s) => s.proteinErr ?? NaN).filter((x) => Number.isFinite(x))) * 10) / 10,
     dbRate: pct(found.length ? db.length / found.length : 0),
     dbAccuracy: db.length ? pct(db.filter((s) => s.dbCorrect).length / db.length) : null,
   };

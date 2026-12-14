@@ -101,9 +101,10 @@ lib/
   recent.ts             자주 먹은 음식
   goal.ts               목표 칼로리 계산 (KDRIs 에너지필요추정량·에너지적정비율)
   eval/metrics.ts       평가 채점 (짝짓기·오차·요약)
+  eval/photo.ts         사진 평가 채점 (한 상 합계·인원)
 data/foods.json         식약처 식품영양성분 DB (scripts/build-food-db.mts 로 생성)
-scripts/                검증 규칙·그래프 테스트, eval-parse.mts 평가 실행
-eval/                   평가 세트(cases.json)·결과·리포트
+scripts/                검증 규칙·그래프 테스트, eval-parse.mts·eval-photo.mts 평가 실행
+eval/                   평가 세트(cases.json)·결과·리포트, photo/ 사진 평가 안내 (데이터는 로컬)
 proxy.ts                SITE_PASSWORD 가 있으면 Basic Auth
 ```
 
@@ -133,6 +134,7 @@ npx tsx scripts/test-eval-metrics.mts   # 평가 채점 함수
 npx tsx scripts/test-draft.mts          # 편집 표 계산 (상차림 인원 나누기)
 npx tsx scripts/test-portion-recent.mts # 분량 단위 환산, 자주 먹은 음식
 npx tsx scripts/test-goal.mts           # 목표 칼로리 계산
+npx tsx scripts/test-photo-eval.mts     # 사진 평가 채점
 
 # 그래프 루프 통합 테스트 (ANTHROPIC_API_KEY 필요, 토큰 사용)
 npx tsx scripts/test-parse-loop.mts
@@ -164,6 +166,15 @@ npx tsx --env-file=.env.local scripts/eval-parse.mts            # 두 방식 모
 npx tsx --env-file=.env.local scripts/eval-parse.mts --mode db --set B --limit 5
 ```
 
+### 사진 평가
+
+사진 입력은 주방 저울로 잰 실제 중량을 정답으로 따로 평가합니다 (`scripts/eval-photo.mts`). 한 상 칼로리 오차, 음식별 오차, 놓친·더 잡은 음식, DB 매칭 정확도, 상차림 인원 정확도를 봅니다. 사진·정답은 저작권과 개인정보 때문에 저장소에 올리지 않고 로컬 폴더에만 둡니다. 찍는 법과 정답 형식은 [`eval/photo/README.md`](eval/photo/README.md)에 있습니다.
+
+```bash
+npx tsx scripts/eval-photo.mts --dir eval/photo/self --init                 # 사진마다 빈 정답 만들기
+npx tsx --env-file=.env.local scripts/eval-photo.mts --dir eval/photo/self  # 평가 실행
+```
+
 ## 데이터 출처
 
 식품의약품안전처 「전국통합식품영양성분정보 표준데이터」 — 음식(15100070), 원재료성식품(15100065), 공공데이터포털 data.go.kr. 다시 받으려면 `npx tsx scripts/build-food-db.mts`.
@@ -180,6 +191,7 @@ DB에 맞는 음식이 있으면 영양값은 DB 기준이지만, **중량(g)은
 - [x] **공공 영양 DB 근거:** 식약처 식품영양성분 DB를 검색해 매칭하고, 숫자는 DB에서 계산
 - [ ] **가공식품 DB:** 바코드·제품명으로 가공식품 매칭
 - [x] **평가 세트:** 정답이 있는 음식 데이터로 칼로리 오차율·매칭 정확도 측정 (`scripts/eval-parse.mts`)
-- [ ] **평가 확대·자동화:** 실제 영양성분표가 있는 외부 정답 추가, 사진 입력 평가, CI 자동 실행
+- [x] **사진 평가 틀:** 실제 중량 정답으로 사진 입력을 채점하는 스크립트 (`scripts/eval-photo.mts`)
+- [ ] **평가 확대·자동화:** 직접 찍은 사진 세트 수집, CI 자동 실행 (AI Hub 데이터는 해외 API 전송 불가 답변을 받아 제외)
 - [ ] **서버 저장소와 로그인:** 여러 기기 동기화
 - [ ] **운영 보호:** 사용자별 요청 제한, LLM 비용 상한, 호출별 토큰·지연 기록

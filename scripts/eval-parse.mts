@@ -7,9 +7,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { foodByName, scaleFood } from "../lib/foodDb";
 import { scoreCase, summarize, type ItemScore, type Summary, type Truth } from "../lib/eval/metrics";
+import { pool } from "../lib/eval/pool";
 import { buildParseGraph, checkFoodItems, parseGraph, runParseGraph } from "../lib/parseGraph";
 
-type Case = { id: string; set: "A" | "B"; input: string; expect: { token: string; food: string; grams: number; accept?: string[] }[] };
+type Case = {
+  id: string;
+  set: "A" | "B";
+  input: string;
+  expect: { token: string; food: string; grams: number; accept?: string[] }[];
+};
 type Mode = "db" | "ai";
 
 const arg = (name: string) => {
@@ -60,21 +66,6 @@ async function runCase(c: Case, mode: Mode): Promise<CaseResult> {
     const s = scoreCase(truths, []);
     return { id: c.id, set: c.set, input: c.input, ms: Date.now() - t, attempts: 0, ...s, error: String(e) };
   }
-}
-
-async function pool<T, R>(xs: T[], n: number, fn: (x: T) => Promise<R>) {
-  const out: R[] = new Array(xs.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(n, xs.length) }, async () => {
-      while (next < xs.length) {
-        const i = next++;
-        out[i] = await fn(xs[i]);
-        process.stdout.write(".");
-      }
-    }),
-  );
-  return out;
 }
 
 type ModeReport = {
