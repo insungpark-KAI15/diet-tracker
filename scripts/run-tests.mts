@@ -1,0 +1,39 @@
+// API 키 없이 도는 테스트 전부 실행 (CI·로컬 공용). 하나라도 실패하면 종료 코드 1
+// 실행: npm test
+// Claude를 실제로 부르는 통합 테스트(test-parse-loop, test-plan-loop, test-ground)와 평가(eval-*)는 제외
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+
+const TESTS = [
+  "test-graphs-offline", // 그래프 분기 (고정 응답)
+  "test-goal",
+  "test-photo-eval",
+  "test-eval-metrics",
+  "test-draft",
+  "test-portion-recent",
+  "test-voice",
+  // 아래는 검사 결과를 출력만 함 (오류 없이 도는지 확인)
+  "test-food-check",
+  "test-swap-check",
+  "test-next-check",
+];
+
+const env = { ...process.env, ANTHROPIC_API_KEY: "" }; // 실수로 실제 API를 부르지 않게
+const failed: string[] = [];
+for (const name of TESTS) {
+  const file = path.join("scripts", `${name}.mts`);
+  const t = Date.now();
+  const r = spawnSync(process.execPath, ["--import", "tsx", file], { env, encoding: "utf8" });
+  const ok = r.status === 0;
+  console.log(`${ok ? "✓" : "✗"} ${name} (${Date.now() - t}ms)`);
+  if (!ok) {
+    failed.push(name);
+    console.log((r.stdout + r.stderr).trim().split("\n").slice(-30).join("\n"));
+  }
+}
+console.log(
+  failed.length
+    ? `\n실패 ${failed.length}/${TESTS.length}: ${failed.join(", ")}`
+    : `\n통과 ${TESTS.length}/${TESTS.length}`,
+);
+process.exit(failed.length ? 1 : 0);
