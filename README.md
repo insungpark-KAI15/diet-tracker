@@ -95,7 +95,7 @@ app/
 components/             카드·표·입력 컴포넌트, useCachedAi 훅
 lib/
   *Graph.ts             LangGraph 그래프와 검증 규칙
-  llm.ts                Claude 모델 + 구조화 출력 헬퍼
+  llm.ts                Claude 모델 + 구조화 출력 헬퍼 (테스트용 고정 응답 주입)
   voice.ts              음성 입력 결과 다듬기
   schema.ts             zod 스키마, 영양 합계 계산
   storage.ts            브라우저 저장소 (날짜별 기록·캐시)
@@ -108,6 +108,7 @@ data/foods.json         식약처 식품영양성분 DB (scripts/build-food-db.m
 scripts/                검증 규칙·그래프 테스트, eval-parse.mts·eval-photo.mts 평가 실행
 eval/                   평가 세트(cases.json)·결과·리포트, photo/ 사진 평가 안내 (데이터는 로컬)
 proxy.ts                SITE_PASSWORD 가 있으면 Basic Auth
+.github/workflows/ci.yml  PR마다 타입·린트·테스트·빌드
 ```
 
 ## 시작하기
@@ -128,21 +129,25 @@ npm run dev            # http://localhost:3000
 ## 테스트
 
 ```bash
-# 검증 규칙 단위 테스트 (API 호출 없음)
-npx tsx scripts/test-food-check.mts
-npx tsx scripts/test-swap-check.mts
-npx tsx scripts/test-next-check.mts
-npx tsx scripts/test-eval-metrics.mts   # 평가 채점 함수
-npx tsx scripts/test-draft.mts          # 편집 표 계산 (상차림 인원 나누기)
-npx tsx scripts/test-portion-recent.mts # 분량 단위 환산, 자주 먹은 음식
-npx tsx scripts/test-goal.mts           # 목표 칼로리 계산
-npx tsx scripts/test-photo-eval.mts     # 사진 평가 채점
-npx tsx scripts/test-voice.mts          # 음성 입력 다듬기
+npm test   # API 키 없이 도는 테스트 전부 (scripts/run-tests.mts)
+```
 
-# 그래프 루프 통합 테스트 (ANTHROPIC_API_KEY 필요, 토큰 사용)
-npx tsx scripts/test-parse-loop.mts
+| 종류 | 파일 | 내용 |
+| --- | --- | --- |
+| 그래프 분기 | `test-graphs-offline.mts` | Claude 대신 **고정 응답**을 넣어 재분석·재생성 분기, 최대 시도 후 종료, 피드백 전달, DB 근거 계산, 인원 제한을 확인 (9개 시나리오) |
+| 단위 | `test-goal` `test-photo-eval` `test-eval-metrics` `test-draft` `test-portion-recent` `test-voice` | 목표 칼로리·개인 목표, 사진 평가 채점, 평가 채점, 편집 표, 분량 환산, 음성 입력 다듬기 |
+| 출력 확인 | `test-food-check` `test-swap-check` `test-next-check` | 검사 규칙 결과를 출력 |
+
+고정 응답은 `lib/llm.ts`의 `setFakeLLM()`으로 넣습니다. 응답도 실제와 같은 zod 스키마로 검증하므로 스키마가 바뀌면 테스트가 깨집니다.
+
+GitHub Actions(`.github/workflows/ci.yml`)가 PR과 main 푸시마다 타입 검사 → 린트 → `npm test` → 빌드를 돌립니다. API 키가 필요 없어 비용이 들지 않습니다.
+
+실제 Claude를 부르는 통합 테스트와 평가는 직접 실행합니다 (토큰 사용).
+
+```bash
+npx tsx --env-file=.env.local scripts/test-parse-loop.mts
 npx tsx --env-file=.env.local scripts/test-ground.mts   # 식약처 DB 매칭 결과 확인
-npx tsx scripts/test-plan-loop.mts
+npx tsx --env-file=.env.local scripts/test-plan-loop.mts
 ```
 
 ## 평가
