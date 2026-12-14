@@ -7,9 +7,11 @@ import { EntryCard } from "@/components/EntryCard";
 import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
+import { VoiceButton } from "@/components/VoiceButton";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
+import { mergeTranscript } from "@/lib/voice";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
 import { macroRange, targetsFor, type Profile } from "@/lib/goal";
 import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
@@ -28,6 +30,9 @@ export default function Home() {
   const [today, setToday] = useState("");
   const [meal, setMeal] = useState<Meal>("아침");
   const [text, setText] = useState("");
+  // 음성 입력: 말하는 중간 결과, 오류 안내
+  const [heard, setHeard] = useState("");
+  const [voiceError, setVoiceError] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
   const [parseCheck, setParseCheck] = useState<ParseCheck | null>(null);
@@ -316,6 +321,12 @@ export default function Home() {
               >
                 📷
               </button>
+              <VoiceButton
+                disabled={loading}
+                onText={(said) => setText((t) => mergeTranscript(t, said))}
+                onInterim={setHeard}
+                onError={setVoiceError}
+              />
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -331,6 +342,8 @@ export default function Home() {
                 {loading ? "분석 중…" : "분석"}
               </button>
             </div>
+            {heard && <div className="text-sm text-gray-500">🎤 {heard}…</div>}
+            {voiceError && <div className="text-sm text-amber-600">{voiceError}</div>}
             {frequent.length > 0 && (
               <div className="flex flex-wrap items-center gap-1 text-xs">
                 <span className="text-gray-500">⭐ 자주 먹은 음식</span>
