@@ -47,3 +47,6 @@ check_key.bat
 *_log.txt
 push_to_github.bat
 docs/screenshots/
+
+# 사진 평가 데이터 (사진·정답·결과는 로컬에만)
+/eval/photo/*/
