@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import type { Targets } from "./goal";
 import { structuredModel } from "./llm";
+import { tracedNode } from "./trace";
 import { checkPlanKeyed, planTotal, type PlanIssue } from "./planGraph";
 import { planMealSchema, type Meal, type PlanMeal, type PlanResult } from "./schema";
 
@@ -107,8 +108,8 @@ function route(state: State) {
 }
 
 export const swapGraph = new StateGraph(SwapState)
-  .addNode("propose", propose)
-  .addNode("check", check)
+  .addNode("propose", tracedNode("propose", propose))
+  .addNode("check", tracedNode("check", check))
   .addEdge(START, "propose")
   .addEdge("propose", "check")
   .addConditionalEdges("check", route, ["propose", END])

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
 import { missingKeyResponse } from "@/lib/llm";
 import { initialState, MAX_ATTEMPTS, planGraph } from "@/lib/planGraph";
+import { traced } from "@/lib/trace";
 import {
   dayMealsSchema,
   formatDayReport,
@@ -41,37 +42,44 @@ ${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`;
   const stream = new ReadableStream({
     async start(controller) {
       const send = (e: PlanEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
-      let plan: PlanResult | null = null;
-      let total: PlanTotal | null = null;
       const log: CheckLog[] = [];
       try {
-        // streamMode "updates": 노드가 끝날 때마다 { 노드이름: 바뀐 상태 } 를 받음
-        for await (const update of await planGraph.stream(initialState(report, goal, targets), {
-          streamMode: "updates",
-          signal: req.signal,
-        })) {
-          if (update.generate) {
-            plan = update.generate.plan ?? plan;
-            send({ type: "generated", attempt: update.generate.attempt ?? log.length + 1 });
+        const { result, trace } = await traced("plan", async () => {
+          let plan: PlanResult | null = null;
+          let total: PlanTotal | null = null;
+          // streamMode "updates": 노드가 끝날 때마다 { 노드이름: 바뀐 상태 } 를 받음
+          for await (const update of await planGraph.stream(initialState(report, goal, targets), {
+            streamMode: "updates",
+            signal: req.signal,
+          })) {
+            if (update.generate) {
+              plan = update.generate.plan ?? plan;
+              send({ type: "generated", attempt: update.generate.attempt ?? log.length + 1 });
+            }
+            if (update.validate) {
+              const entry = update.validate.log![0];
+              total = update.validate.total ?? total;
+              log.push(entry);
+              send({
+                type: "validated",
+                attempt: entry.attempt,
+                total: entry.total,
+                issues: entry.issues,
+                willRetry: entry.issues.length > 0 && entry.attempt < MAX_ATTEMPTS,
+              });
+            }
           }
-          if (update.validate) {
-            const entry = update.validate.log![0];
-            total = update.validate.total ?? total;
-            log.push(entry);
-            send({
-              type: "validated",
-              attempt: entry.attempt,
-              total: entry.total,
-              issues: entry.issues,
-              willRetry: entry.issues.length > 0 && entry.attempt < MAX_ATTEMPTS,
-            });
-          }
-        }
-        if (!plan || !total) throw new Error("빈 결과");
+          if (!plan || !total) throw new Error("빈 결과");
+          return { plan, total };
+        });
         const last = log[log.length - 1];
         send({
           type: "done",
-          result: { ...plan, total, check: { attempts: log.length, passed: last.issues.length === 0, log } },
+          result: {
+            ...result.plan,
+            total: result.total,
+            check: { attempts: log.length, passed: last.issues.length === 0, log, trace },
+          },
         });
       } catch (e) {
         console.error(e);

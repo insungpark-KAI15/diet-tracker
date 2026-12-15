@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { AMDR, DEFAULT_PROTEIN_MIN, type Targets } from "./goal";
 import { structuredModel } from "./llm";
+import { tracedNode } from "./trace";
 import { MEALS, planResultSchema, planTotal, type CheckLog, type PlanResult, type PlanTotal } from "./schema";
 
 export { planTotal };
@@ -145,8 +146,8 @@ function route(state: State) {
 // check는 테스트에서 검증 규칙을 바꿔 끼울 수 있게 인자로 받음
 export function buildPlanGraph(check: Checker = checkPlan) {
   return new StateGraph(PlanState)
-    .addNode("generate", generate)
-    .addNode("validate", makeValidate(check))
+    .addNode("generate", tracedNode("generate", generate))
+    .addNode("validate", tracedNode("validate", makeValidate(check)))
     .addEdge(START, "generate")
     .addEdge("generate", "validate")
     .addConditionalEdges("validate", route, ["generate", END])

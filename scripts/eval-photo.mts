@@ -21,8 +21,10 @@ import {
   type PhotoScore,
   type PhotoSummary,
 } from "../lib/eval/photo";
+import { COST_ROWS, costStats, tracedCase } from "../lib/eval/cost";
 import { pool } from "../lib/eval/pool";
 import { buildParseGraph, checkFoodItems, parseGraph, runParseGraph } from "../lib/parseGraph";
+import { summaryOf, type Span, type TraceSummary } from "../lib/trace";
 
 type Mode = "db" | "ai";
 const arg = (name: string) => {
@@ -95,28 +97,28 @@ type CaseResult = PhotoScore & {
   attempts: number;
   pred: { name: string; grams: number; calories: number; source: string }[];
   error?: string;
+  trace?: TraceSummary;
+  spans?: Span[];
 };
 
 async function runCase(c: PhotoCase, mode: Mode): Promise<CaseResult> {
   const truths = photoTruths(c, lookup);
-  const t = Date.now();
-  try {
-    const r = await runParseGraph({ image: dataUrl(c.image) }, graphs[mode]);
-    return {
-      id: c.id,
-      ms: Date.now() - t,
-      attempts: r.attempts,
-      pred: r.items.map((i) => ({
-        name: i.name,
-        grams: i.grams,
-        calories: i.calories,
-        source: i.source?.type === "db" ? `DB: ${i.source.name}` : "AI",
-      })),
-      ...scorePhoto(c, truths, r.items, r.people),
-    };
-  } catch (e) {
-    return { id: c.id, ms: Date.now() - t, attempts: 0, pred: [], ...scorePhoto(c, truths, [], 1), error: String(e) };
-  }
+  const r = await tracedCase(`eval-photo:${mode}:${c.id}`, () =>
+    runParseGraph({ image: dataUrl(c.image) }, graphs[mode]),
+  );
+  const base = { id: c.id, ms: r.trace?.ms ?? 0, ...(r.trace && { trace: summaryOf(r.trace), spans: r.trace.spans }) };
+  if ("error" in r) return { ...base, attempts: 0, pred: [], ...scorePhoto(c, truths, [], 1), error: r.error };
+  return {
+    ...base,
+    attempts: r.result.attempts,
+    pred: r.result.items.map((i) => ({
+      name: i.name,
+      grams: i.grams,
+      calories: i.calories,
+      source: i.source?.type === "db" ? `DB: ${i.source.name}` : "AI",
+    })),
+    ...scorePhoto(c, truths, r.result.items, r.result.people),
+  };
 }
 
 const MODE_LABEL: Record<Mode, string> = { db: "DB 근거", ai: "AI 추정만" };
@@ -136,6 +138,9 @@ function markdown(runs: { mode: Mode; summary: PhotoSummary; results: CaseResult
     `| 지표 | ${runs.map((r) => MODE_LABEL[r.mode]).join(" | ")} |`,
     `| --- | ${runs.map(() => "---:").join(" | ")} |`,
     ...rows.map(([label, f]) => `| ${label} | ${runs.map((r) => f(r.summary)).join(" | ")} |`),
+    ...COST_ROWS.map(
+      ([label, f]) => `| ${label} | ${runs.map((r) => f(costStats(r.results.map((c) => c.trace)))).join(" | ")} |`,
+    ),
   ];
   const detail = runs.map(
     (r) => `## 케이스별 — ${MODE_LABEL[r.mode]}
@@ -159,6 +164,7 @@ ${[...r.results]
 
 - 실행: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · 사진 ${runs[0].summary.cases}장 (음식 ${runs[0].summary.item.items}개)
 - 정답: 실제 중량 + 칼로리(직접 값 또는 식약처 DB × 중량). 한 상 전체 기준
+- 시간·토큰·비용: 자체 트레이스 기준 (claude-sonnet-5-5 단가로 추정). 케이스별 기록은 \`results/<mode>.json\`의 \`spans\`
 
 ${table.join("\n")}
 

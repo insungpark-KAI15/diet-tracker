@@ -18,6 +18,7 @@ import { addDays, weekday } from "@/lib/storage";
 import { readNdjson } from "@/lib/stream";
 import { PlanMealRow } from "./PlanMealRow";
 import { useCachedAi } from "./useCachedAi";
+import { traceText } from "@/lib/traceFormat";
 
 // LangGraph 진행 상황 한 줄
 type Step = { text: string; state: "run" | "ok" | "fail" };
@@ -240,7 +241,7 @@ function CheckBadge({ check }: { check: NonNullable<PlanResponse["check"]> }) {
       </summary>
       <ul className="mt-2 space-y-1 text-gray-600 dark:text-gray-300">
         <li className="text-gray-500">
-          기준: 목표 ±5% · 단백질 60g↑ · 탄단지 비율 · 식이섬유 25g↑ · 나트륨 2,300mg↓ · 당류 · 끼니별 칼로리 계산
+          기준: 목표 ±5% · 단백질 최소량↑ · 탄단지 비율 · 식이섬유 25g↑ · 나트륨 2,300mg↓ · 당류 · 끼니별 칼로리 계산
         </li>
         {check.log.map((l) => (
           <li key={l.attempt}>
@@ -248,6 +249,7 @@ function CheckBadge({ check }: { check: NonNullable<PlanResponse["check"]> }) {
           </li>
         ))}
         {!check.passed && last && <li className="text-amber-700">최대 시도 후에도 남은 문제가 있어 마지막 안을 보여드려요.</li>}
+        {check.trace && <li className="text-gray-400">{traceText(check.trace)}</li>}
       </ul>
     </details>
   );

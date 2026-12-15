@@ -3,6 +3,7 @@
 import { emptyDraft, unitOptions, withNutrient, withQuantity, withUnit, type DraftItem } from "@/lib/draft";
 import type { FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
+import { traceText } from "@/lib/traceFormat";
 
 // 음식 목록 편집 표 — 새 기록 입력과 저장된 기록 편집에서 함께 사용
 export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void }) {
@@ -190,10 +191,16 @@ export function ParseCheckNote({ check }: { check: ParseCheck }) {
         항목이 보여요)
       </div>
     ) : null;
-  if (!retried && check.issues.length === 0) return grounded;
-  return (
+  const meta = (
     <>
       {grounded}
+      {check.trace && <div className="text-xs text-gray-400">{traceText(check.trace)}</div>}
+    </>
+  );
+  if (!retried && check.issues.length === 0) return meta;
+  return (
+    <>
+      {meta}
       <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
         {retried && (
           <div>

@@ -3,6 +3,7 @@ import { targetsSchema } from "@/lib/goal";
 import { missingKeyResponse } from "@/lib/llm";
 import { MEALS, planMealSchema } from "@/lib/schema";
 import { runSwap } from "@/lib/swapGraph";
+import { traced } from "@/lib/trace";
 
 // 제안 → 검사 → (미달이면) 재제안, 최대 2번
 export const maxDuration = 90;
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   const { plan, meal, goal, rejected, reason, recentFoods, targets } = body.data;
   const current = plan.meals.find((m) => m.meal === meal)!;
   try {
-    const result = await runSwap({
+    const { result, trace } = await traced("swap", () => runSwap({
       plan,
       meal,
       goal,
@@ -45,8 +46,8 @@ export async function POST(req: Request) {
       reason,
       recentFoods,
       targets,
-    });
-    return Response.json(result);
+    }));
+    return Response.json({ ...result, trace });
   } catch (e) {
     console.error(e);
     return Response.json({ error: "다른 메뉴를 찾지 못했습니다. 다시 시도해 주세요." }, { status: 502 });

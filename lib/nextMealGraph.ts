@@ -1,6 +1,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { structuredModel } from "./llm";
+import { tracedNode } from "./trace";
 import { nextMealSchema, type NextMealAlt } from "./schema";
 
 /*
@@ -78,8 +79,8 @@ function route(state: S) {
 }
 
 export const nextMealGraph = new StateGraph(State)
-  .addNode("propose", propose)
-  .addNode("check", check)
+  .addNode("propose", tracedNode("propose", propose))
+  .addNode("check", tracedNode("check", check))
   .addEdge(START, "propose")
   .addEdge("propose", "check")
   .addConditionalEdges("check", route, ["propose", END])
