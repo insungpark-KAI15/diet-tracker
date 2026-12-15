@@ -1,0 +1,59 @@
+// 식약처 DB 근거 붙이기: 음식마다 DB 항목을 하나 고르는 "고르기 방식(Picker)"과 공용 규칙
+//   - fixedPicker: 코드가 후보를 한 번 검색하고 LLM이 한 번에 고름 (고정 파이프라인)
+//   - agentPicker (lib/agents/nutritionAgent.ts): 영양 DB 에이전트가 검색 도구를 직접 써 가며 고름
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { searchFoods, type Food } from "./foodDb";
+import { structuredModel } from "./llm";
+import { groundPickSchema } from "./schema";
+
+export type PickItem = { name: string; original: string; grams: number; queries: string[] };
+/** 음식마다 고른 DB 항목 (못 고르면 undefined → AI 추정값 유지) */
+export type Picker = (items: PickItem[]) => Promise<(Food | undefined)[]>;
+
+export const CANDIDATES = 6;
+
+export const PICK_RULES = `음식마다 식약처 식품영양성분 DB 후보 중 같은 음식을 하나 고르세요.
+- 조리 상태(생것/삶은것/구운것)와 종류가 맞아야 합니다. 비슷하지만 다른 음식이면 고르지 말고 빈 문자열을 주세요.
+- 조리 상태를 말하지 않았으면 보통 먹는 상태를 고릅니다 (예: 닭가슴살 → 구운것·삶은것, 계란 → 삶은것). 생으로 먹는 과일·채소는 생것.
+- 사용자가 말한 부위·종류(예: 닭가슴살 → 가슴, 현미밥 → 현미)가 있으면 그것이 들어간 항목을 고릅니다. 더 넓은 항목(닭가슴살 → 닭고기_구운것)으로 대신하지 않습니다.
+- 후보에 음식 이름과 정확히 같은 항목(예: 미역국 → "미역국")이 있으면 그것을 고릅니다. 그런 항목이 없으면 말하지 않은 재료가 덧붙지 않은 항목을 고릅니다(미역국 → 미역국_소고기 ✗).
+- 기본 항목이 없고 재료·양념 같은 세부 종류만 알 수 없으면, 비우지 말고 가장 흔한 항목을 고릅니다 (예: 장조림 → 소고기 장조림, 취나물 → 취나물무침). 음식 자체가 다를 때만 빈 문자열을 줍니다.
+- 사용자가 브랜드나 가게를 말했으면 그 업체 항목을, 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
+- 모든 음식에 대해 index와 code를 주세요.`;
+
+export const candidateLine = (f: Food) =>
+  `  - code=${f.code} | ${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100g당 ${f.kcal ?? "?"}kcal${f.portion ? ` | 1인분 ${f.portion}g` : ""}`;
+
+export const itemHeader = (it: PickItem, i: number) => `[${i}] ${it.name} (입력: ${it.original}, ${it.grams}g)`;
+
+/** 이름·검색어로 미리 찾은 후보 */
+export const initialCandidates = (items: PickItem[]) =>
+  items.map((it) => searchFoods([...it.queries, it.name], CANDIDATES));
+
+/** 고른 code를 후보 안에서만 받아들임 (없는 code를 지어내도 쓰지 않게) */
+export function resolvePicks(
+  n: number,
+  picks: { index: number; code: string }[],
+  allowed: (i: number) => Map<string, Food> | Food[],
+): (Food | undefined)[] {
+  return Array.from({ length: n }, (_, i) => {
+    const code = picks.find((p) => p.index === i)?.code;
+    if (!code) return undefined;
+    const pool = allowed(i);
+    return pool instanceof Map ? pool.get(code) : pool.find((f) => f.code === code);
+  });
+}
+
+// ── 고정 파이프라인: 코드가 한 번 검색 → LLM(Sonnet)이 한 번에 고름
+export const fixedPicker: Picker = async (items) => {
+  const cands = initialCandidates(items);
+  if (!cands.some((c) => c.length)) return items.map(() => undefined);
+  const list = items
+    .map((it, i) => `${itemHeader(it, i)}\n${cands[i].map(candidateLine).join("\n") || "  (후보 없음)"}`)
+    .join("\n");
+  const { picks } = await structuredModel(groundPickSchema, "pick_food_db").invoke([
+    new SystemMessage(PICK_RULES),
+    new HumanMessage(list),
+  ]);
+  return resolvePicks(items.length, picks, (i) => cands[i]);
+};

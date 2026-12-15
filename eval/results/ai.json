@@ -1,54 +1,87 @@
 {
   "mode": "ai",
-  "ranAt": "2026-12-12T06:09:11.365Z",
+  "ranAt": "2026-12-15T11:49:38.943Z",
   "sets": {
     "A": {
       "items": 33,
       "missing": 0,
       "extra": 0,
-      "mape": 15.5,
-      "medianApe": 13.8,
-      "within10": 33.3,
-      "within20": 75.8,
+      "mape": 20.9,
+      "medianApe": 13.9,
+      "within10": 36.4,
+      "within20": 66.7,
       "gramsMape": 0,
-      "proteinMae": 2.8,
+      "proteinMae": 3.2,
       "dbRate": 0,
       "dbAccuracy": null,
-      "avgMs": 2306,
+      "avgMs": 3311,
       "avgAttempts": 1,
-      "errors": 0
+      "errors": 0,
+      "cost": {
+        "runs": 26,
+        "avgMs": 3311,
+        "p50Ms": 3224,
+        "p95Ms": 6171,
+        "avgLlmCalls": 1,
+        "avgInputTokens": 2271,
+        "avgOutputTokens": 327,
+        "avgCostUsd": 0.00781,
+        "totalCostUsd": 0.2032
+      }
     },
     "B": {
       "items": 19,
       "missing": 0,
       "extra": 0,
-      "mape": 18.2,
-      "medianApe": 16.7,
-      "within10": 26.3,
-      "within20": 68.4,
-      "gramsMape": 4.1,
+      "mape": 17.1,
+      "medianApe": 12.7,
+      "within10": 36.8,
+      "within20": 73.7,
+      "gramsMape": 3.9,
       "proteinMae": 1.6,
       "dbRate": 0,
       "dbAccuracy": null,
-      "avgMs": 1798,
+      "avgMs": 1976,
       "avgAttempts": 1,
-      "errors": 0
+      "errors": 0,
+      "cost": {
+        "runs": 15,
+        "avgMs": 1976,
+        "p50Ms": 1947,
+        "p95Ms": 2991,
+        "avgLlmCalls": 1,
+        "avgInputTokens": 2267,
+        "avgOutputTokens": 148,
+        "avgCostUsd": 0.00601,
+        "totalCostUsd": 0.0902
+      }
     },
     "전체": {
       "items": 52,
       "missing": 0,
       "extra": 0,
-      "mape": 16.5,
-      "medianApe": 13.9,
-      "within10": 30.8,
-      "within20": 73.1,
-      "gramsMape": 1.5,
-      "proteinMae": 2.4,
+      "mape": 19.5,
+      "medianApe": 13.1,
+      "within10": 36.5,
+      "within20": 69.2,
+      "gramsMape": 1.4,
+      "proteinMae": 2.7,
       "dbRate": 0,
       "dbAccuracy": null,
-      "avgMs": 2120,
+      "avgMs": 2823,
       "avgAttempts": 1,
-      "errors": 0
+      "errors": 0,
+      "cost": {
+        "runs": 41,
+        "avgMs": 2823,
+        "p50Ms": 2665,
+        "p95Ms": 5303,
+        "avgLlmCalls": 1,
+        "avgInputTokens": 2269,
+        "avgOutputTokens": 262,
+        "avgCostUsd": 0.00715,
+        "totalCostUsd": 0.2934
+      }
     }
   },
   "cases": [
@@ -56,15 +89,15 @@
       "id": "A01",
       "set": "A",
       "input": "쌀밥 210g",
-      "ms": 1170,
+      "ms": 2150,
       "attempts": 1,
       "items": [
         {
           "token": "쌀밥",
           "food": "쌀밥",
           "truthKcal": 284,
-          "predKcal": 314,
-          "ape": 0.1056338028169014,
+          "predKcal": 313,
+          "ape": 0.10211267605633803,
           "truthGrams": 210,
           "predGrams": 210,
           "proteinErr": 0.2999999999999998,
@@ -72,43 +105,123 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2150,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 110,
+        "costUsd": 0.005638
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 5,
+          "ms": 2142
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 5,
+          "ms": 2142,
+          "usage": {
+            "input": 2269,
+            "output": 110,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005638
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2149,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2149,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A02",
       "set": "A",
       "input": "현미밥 200g",
-      "ms": 1107,
+      "ms": 1620,
       "attempts": 1,
       "items": [
         {
           "token": "현미밥",
           "food": "현미밥",
           "truthKcal": 260,
-          "predKcal": 296,
-          "ape": 0.13846153846153847,
+          "predKcal": 310,
+          "ape": 0.19230769230769232,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 0.6999999999999993,
+          "proteinErr": 1.0999999999999996,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1620,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 113,
+        "costUsd": 0.005666
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 4,
+          "ms": 1612
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 4,
+          "ms": 1612,
+          "usage": {
+            "input": 2268,
+            "output": 113,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005666
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1618,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1619,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A03",
       "set": "A",
       "input": "비빔밥 450g",
-      "ms": 1485,
+      "ms": 1762,
       "attempts": 1,
       "items": [
         {
           "token": "비빔밥",
           "food": "비빔밥",
           "truthKcal": 678,
-          "predKcal": 630,
-          "ape": 0.07079646017699115,
+          "predKcal": 620,
+          "ape": 0.0855457227138643,
           "truthGrams": 450,
           "predGrams": 450,
           "proteinErr": 0.8999999999999986,
@@ -116,21 +229,61 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1762,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 110,
+        "costUsd": 0.005638
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 4,
+          "ms": 1754
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 4,
+          "ms": 1754,
+          "usage": {
+            "input": 2269,
+            "output": 110,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005638
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1760,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1761,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A04",
       "set": "A",
       "input": "김치볶음밥 350g",
-      "ms": 2700,
+      "ms": 2480,
       "attempts": 1,
       "items": [
         {
           "token": "김치볶음밥",
           "food": "볶음밥_김치",
           "truthKcal": 585,
-          "predKcal": 556,
-          "ape": 0.04957264957264957,
+          "predKcal": 560,
+          "ape": 0.042735042735042736,
           "truthGrams": 350,
           "predGrams": 350,
           "proteinErr": 2.6000000000000014,
@@ -138,109 +291,309 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2480,
+        "llmCalls": 1,
+        "inputTokens": 2271,
+        "outputTokens": 118,
+        "costUsd": 0.005722
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 4,
+          "ms": 2475
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 4,
+          "ms": 2474,
+          "usage": {
+            "input": 2271,
+            "output": 118,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005722
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2479,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2480,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A05",
       "set": "A",
       "input": "김치찌개 400g",
-      "ms": 2401,
+      "ms": 2735,
       "attempts": 1,
       "items": [
         {
           "token": "김치찌개",
           "food": "김치찌개",
           "truthKcal": 160,
-          "predKcal": 185,
-          "ape": 0.15625,
+          "predKcal": 210,
+          "ape": 0.3125,
           "truthGrams": 400,
           "predGrams": 400,
-          "proteinErr": 4,
+          "proteinErr": 6,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2735,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 286,
+        "costUsd": 0.007398
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2732
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2731,
+          "usage": {
+            "input": 2269,
+            "output": 286,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007398
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2734,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2735,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A06",
       "set": "A",
       "input": "된장찌개 300g",
-      "ms": 2941,
+      "ms": 1884,
       "attempts": 1,
       "items": [
         {
           "token": "된장찌개",
           "food": "된장찌개",
           "truthKcal": 138,
-          "predKcal": 155,
-          "ape": 0.12318840579710146,
+          "predKcal": 150,
+          "ape": 0.08695652173913043,
           "truthGrams": 300,
           "predGrams": 300,
-          "proteinErr": 2.5,
+          "proteinErr": 1.5,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1884,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 99,
+        "costUsd": 0.005528
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 1880
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1880,
+          "usage": {
+            "input": 2269,
+            "output": 99,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005528
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1882,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1883,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A07",
       "set": "A",
       "input": "미역국 300g",
-      "ms": 1518,
+      "ms": 2790,
       "attempts": 1,
       "items": [
         {
           "token": "미역국",
           "food": "미역국",
           "truthKcal": 28,
-          "predKcal": 45,
-          "ape": 0.6071428571428571,
+          "predKcal": 85,
+          "ape": 2.0357142857142856,
           "truthGrams": 300,
           "predGrams": 300,
-          "proteinErr": 0.20000000000000018,
+          "proteinErr": 3.2,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2790,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 320,
+        "costUsd": 0.007734
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 2787
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 1,
+          "ms": 2786,
+          "usage": {
+            "input": 2267,
+            "output": 320,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007734
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2789,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2789,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A08",
       "set": "A",
       "input": "떡볶이 250g",
-      "ms": 1432,
+      "ms": 3754,
       "attempts": 1,
       "items": [
         {
           "token": "떡볶이",
           "food": "떡볶이",
           "truthKcal": 503,
-          "predKcal": 425,
-          "ape": 0.1550695825049702,
+          "predKcal": 390,
+          "ape": 0.22465208747514911,
           "truthGrams": 250,
           "predGrams": 250,
-          "proteinErr": 0.8000000000000007,
+          "proteinErr": 1.8000000000000007,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3754,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 320,
+        "costUsd": 0.007738
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 3750
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3749,
+          "usage": {
+            "input": 2269,
+            "output": 320,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007738
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3752,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3753,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A09",
       "set": "A",
       "input": "짜장면 600g",
-      "ms": 2953,
+      "ms": 3381,
       "attempts": 1,
       "items": [
         {
           "token": "짜장면",
           "food": "짜장면",
           "truthKcal": 710,
-          "predKcal": 784,
-          "ape": 0.10422535211267606,
+          "predKcal": 795,
+          "ape": 0.11971830985915492,
           "truthGrams": 600,
           "predGrams": 600,
           "proteinErr": 3.6999999999999993,
@@ -248,21 +601,61 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3381,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 386,
+        "costUsd": 0.008396
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 3376
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3376,
+          "usage": {
+            "input": 2268,
+            "output": 386,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008396
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3379,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3380,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A10",
       "set": "A",
       "input": "짬뽕 800g",
-      "ms": 2699,
+      "ms": 2923,
       "attempts": 1,
       "items": [
         {
           "token": "짬뽕",
           "food": "짬뽕",
           "truthKcal": 563,
-          "predKcal": 624,
-          "ape": 0.108348134991119,
+          "predKcal": 595,
+          "ape": 0.056838365896980464,
           "truthGrams": 800,
           "predGrams": 800,
           "proteinErr": 5.399999999999999,
@@ -270,43 +663,123 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2923,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 310,
+        "costUsd": 0.007638
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2918
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2918,
+          "usage": {
+            "input": 2269,
+            "output": 310,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007638
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2921,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2922,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A11",
       "set": "A",
       "input": "물냉면 700g",
-      "ms": 2377,
+      "ms": 1639,
       "attempts": 1,
       "items": [
         {
           "token": "물냉면",
           "food": "냉면_물냉면",
           "truthKcal": 506,
-          "predKcal": 515,
-          "ape": 0.017786561264822136,
+          "predKcal": 560,
+          "ape": 0.1067193675889328,
           "truthGrams": 700,
           "predGrams": 700,
-          "proteinErr": 0.6999999999999993,
+          "proteinErr": 0.3000000000000007,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1639,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 119,
+        "costUsd": 0.005726
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 1632
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1632,
+          "usage": {
+            "input": 2268,
+            "output": 119,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005726
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1634,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1637,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A12",
       "set": "A",
       "input": "잔치국수 600g",
-      "ms": 3657,
+      "ms": 3921,
       "attempts": 1,
       "items": [
         {
           "token": "잔치국수",
           "food": "잔치국수",
           "truthKcal": 386,
-          "predKcal": 457,
-          "ape": 0.18393782383419688,
+          "predKcal": 475,
+          "ape": 0.23056994818652848,
           "truthGrams": 600,
           "predGrams": 600,
           "proteinErr": 3.4000000000000004,
@@ -314,65 +787,185 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3921,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 307,
+        "costUsd": 0.007608
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 3916
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 3,
+          "ms": 3916,
+          "usage": {
+            "input": 2269,
+            "output": 307,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007608
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3919,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3920,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A13",
       "set": "A",
       "input": "소불고기 200g",
-      "ms": 1506,
+      "ms": 4423,
       "attempts": 1,
       "items": [
         {
           "token": "소불고기",
           "food": "소불고기",
           "truthKcal": 395,
-          "predKcal": 340,
+          "predKcal": 450,
           "ape": 0.13924050632911392,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 6,
+          "proteinErr": 12,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 4423,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 467,
+        "costUsd": 0.009206
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 4418
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 4418,
+          "usage": {
+            "input": 2268,
+            "output": 467,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.009206
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 4421,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 4423,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A14",
       "set": "A",
       "input": "제육볶음 200g",
-      "ms": 1413,
+      "ms": 3629,
       "attempts": 1,
       "items": [
         {
           "token": "제육볶음",
           "food": "제육볶음",
           "truthKcal": 285,
-          "predKcal": 340,
-          "ape": 0.19298245614035087,
+          "predKcal": 360,
+          "ape": 0.2631578947368421,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 4.600000000000001,
+          "proteinErr": 1.3999999999999986,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3629,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 375,
+        "costUsd": 0.008288
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 3626
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3625,
+          "usage": {
+            "input": 2269,
+            "output": 375,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008288
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3628,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3629,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A15",
       "set": "A",
       "input": "삼겹살구이 150g",
-      "ms": 1507,
+      "ms": 3366,
       "attempts": 1,
       "items": [
         {
           "token": "삼겹살",
           "food": "삼겹살구이",
           "truthKcal": 701,
-          "predKcal": 518,
-          "ape": 0.26105563480741795,
+          "predKcal": 480,
+          "ape": 0.3152639087018545,
           "truthGrams": 150,
           "predGrams": 150,
           "proteinErr": 6.799999999999997,
@@ -380,43 +973,123 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3366,
+        "llmCalls": 1,
+        "inputTokens": 2271,
+        "outputTokens": 394,
+        "costUsd": 0.008482
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 3359
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3359,
+          "usage": {
+            "input": 2271,
+            "output": 394,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008482
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3364,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3365,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A16",
       "set": "A",
       "input": "돈가스 200g",
-      "ms": 3740,
+      "ms": 3815,
       "attempts": 1,
       "items": [
         {
           "token": "돈가스",
           "food": "돈가스",
           "truthKcal": 385,
-          "predKcal": 565,
-          "ape": 0.4675324675324675,
+          "predKcal": 570,
+          "ape": 0.4805194805194805,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 8.8,
+          "proteinErr": 12.8,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3815,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 427,
+        "costUsd": 0.008806
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 3812
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3812,
+          "usage": {
+            "input": 2268,
+            "output": 427,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008806
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3814,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3815,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A17",
       "set": "A",
       "input": "잡채 150g",
-      "ms": 1335,
+      "ms": 3883,
       "attempts": 1,
       "items": [
         {
           "token": "잡채",
           "food": "잡채",
           "truthKcal": 219,
-          "predKcal": 225,
-          "ape": 0.0273972602739726,
+          "predKcal": 220,
+          "ape": 0.0045662100456621,
           "truthGrams": 150,
           "predGrams": 150,
           "proteinErr": 2.5999999999999996,
@@ -424,87 +1097,247 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3883,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 354,
+        "costUsd": 0.008074
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 3880
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3879,
+          "usage": {
+            "input": 2267,
+            "output": 354,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008074
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3882,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3882,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A18",
       "set": "A",
       "input": "두부조림 100g",
-      "ms": 1602,
+      "ms": 3224,
       "attempts": 1,
       "items": [
         {
           "token": "두부조림",
           "food": "두부조림",
           "truthKcal": 140,
-          "predKcal": 115,
-          "ape": 0.17857142857142858,
+          "predKcal": 110,
+          "ape": 0.21428571428571427,
           "truthGrams": 100,
           "predGrams": 100,
-          "proteinErr": 1.5,
+          "proteinErr": 2.5,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3224,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 328,
+        "costUsd": 0.007816
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 3219
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 1,
+          "ms": 3219,
+          "usage": {
+            "input": 2268,
+            "output": 328,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007816
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3221,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3223,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A19",
       "set": "A",
       "input": "구운 닭가슴살 150g",
-      "ms": 1669,
+      "ms": 4767,
       "attempts": 1,
       "items": [
         {
           "token": "닭가슴살",
           "food": "닭고기_가슴(껍질 제거)_구운것(팬)",
           "truthKcal": 246,
-          "predKcal": 247,
-          "ape": 0.0040650406504065045,
+          "predKcal": 235,
+          "ape": 0.044715447154471545,
           "truthGrams": 150,
           "predGrams": 150,
-          "proteinErr": 6.700000000000003,
+          "proteinErr": 7.200000000000003,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 4767,
+        "llmCalls": 1,
+        "inputTokens": 2273,
+        "outputTokens": 512,
+        "costUsd": 0.009666
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 4763
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 4763,
+          "usage": {
+            "input": 2273,
+            "output": 512,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.009666
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 4766,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 4766,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A20",
       "set": "A",
       "input": "찐고구마 200g",
-      "ms": 3440,
+      "ms": 2665,
       "attempts": 1,
       "items": [
         {
           "token": "고구마",
           "food": "고구마_찐것",
           "truthKcal": 326,
-          "predKcal": 256,
-          "ape": 0.2147239263803681,
+          "predKcal": 260,
+          "ape": 0.20245398773006135,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 0.3999999999999999,
+          "proteinErr": 0.19999999999999973,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2665,
+        "llmCalls": 1,
+        "inputTokens": 2269,
+        "outputTokens": 117,
+        "costUsd": 0.005708
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2660
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2660,
+          "usage": {
+            "input": 2269,
+            "output": 117,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005708
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2663,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2664,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A21",
       "set": "A",
       "input": "피자 250g",
-      "ms": 1290,
+      "ms": 1368,
       "attempts": 1,
       "items": [
         {
           "token": "피자",
           "food": "피자",
           "truthKcal": 547,
-          "predKcal": 665,
-          "ape": 0.21572212065813529,
+          "predKcal": 650,
+          "ape": 0.1882998171846435,
           "truthGrams": 250,
           "predGrams": 250,
           "proteinErr": 1.8999999999999986,
@@ -512,21 +1345,61 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1368,
+        "llmCalls": 1,
+        "inputTokens": 2266,
+        "outputTokens": 104,
+        "costUsd": 0.005572
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1363
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1362,
+          "usage": {
+            "input": 2266,
+            "output": 104,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005572
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1366,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1367,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A22",
       "set": "A",
       "input": "햄버거 220g",
-      "ms": 3812,
+      "ms": 3411,
       "attempts": 1,
       "items": [
         {
           "token": "햄버거",
           "food": "햄버거",
           "truthKcal": 551,
-          "predKcal": 530,
-          "ape": 0.038112522686025406,
+          "predKcal": 520,
+          "ape": 0.056261343012704176,
           "truthGrams": 220,
           "predGrams": 220,
           "proteinErr": 4.899999999999999,
@@ -534,24 +1407,64 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 3411,
+        "llmCalls": 1,
+        "inputTokens": 2268,
+        "outputTokens": 387,
+        "costUsd": 0.008406
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 3406
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 3406,
+          "usage": {
+            "input": 2268,
+            "output": 387,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.008406
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 3409,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 3411,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A23",
       "set": "A",
       "input": "쌀밥 210g 김치찌개 400g 배추김치 50g",
-      "ms": 5628,
+      "ms": 6698,
       "attempts": 1,
       "items": [
         {
           "token": "쌀밥",
           "food": "쌀밥",
           "truthKcal": 284,
-          "predKcal": 310,
-          "ape": 0.09154929577464789,
+          "predKcal": 305,
+          "ape": 0.07394366197183098,
           "truthGrams": 210,
           "predGrams": 210,
-          "proteinErr": 0.09999999999999964,
+          "proteinErr": 0.39999999999999947,
           "source": "ai",
           "dbCorrect": null
         },
@@ -559,8 +1472,8 @@
           "token": "김치찌개",
           "food": "김치찌개",
           "truthKcal": 160,
-          "predKcal": 220,
-          "ape": 0.375,
+          "predKcal": 203,
+          "ape": 0.26875,
           "truthGrams": 400,
           "predGrams": 400,
           "proteinErr": 6,
@@ -575,29 +1488,69 @@
           "ape": 0.15789473684210525,
           "truthGrams": 50,
           "predGrams": 50,
-          "proteinErr": 0,
+          "proteinErr": 0.19999999999999996,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 6698,
+        "llmCalls": 1,
+        "inputTokens": 2286,
+        "outputTokens": 743,
+        "costUsd": 0.012002
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 6693
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 6693,
+          "usage": {
+            "input": 2286,
+            "output": 743,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.012002
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 6696,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 6697,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A24",
       "set": "A",
       "input": "식빵 70g 우유 200g 바나나 100g",
-      "ms": 2282,
+      "ms": 5303,
       "attempts": 1,
       "items": [
         {
           "token": "식빵",
           "food": "식빵",
           "truthKcal": 185,
-          "predKcal": 195,
-          "ape": 0.05405405405405406,
+          "predKcal": 186,
+          "ape": 0.005405405405405406,
           "truthGrams": 70,
           "predGrams": 70,
-          "proteinErr": 0.20000000000000018,
+          "proteinErr": 0.5,
           "source": "ai",
           "dbCorrect": null
         },
@@ -609,7 +1562,7 @@
           "ape": 0.029850746268656716,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 0.39999999999999947,
+          "proteinErr": 0.2999999999999998,
           "source": "ai",
           "dbCorrect": null
         },
@@ -617,30 +1570,70 @@
           "token": "바나나",
           "food": "바나나_생것",
           "truthKcal": 77,
-          "predKcal": 93,
-          "ape": 0.2077922077922078,
+          "predKcal": 90,
+          "ape": 0.16883116883116883,
           "truthGrams": 100,
           "predGrams": 100,
-          "proteinErr": 0,
+          "proteinErr": 0.10000000000000009,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 5303,
+        "llmCalls": 1,
+        "inputTokens": 2280,
+        "outputTokens": 710,
+        "costUsd": 0.01166
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 5298
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 3,
+          "ms": 5298,
+          "usage": {
+            "input": 2280,
+            "output": 710,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.01166
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 5301,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 5302,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A25",
       "set": "A",
       "input": "현미밥 200g 제육볶음 200g 잡채 100g",
-      "ms": 2447,
+      "ms": 6171,
       "attempts": 1,
       "items": [
         {
           "token": "현미밥",
           "food": "현미밥",
           "truthKcal": 260,
-          "predKcal": 296,
-          "ape": 0.13846153846153847,
+          "predKcal": 298,
+          "ape": 0.14615384615384616,
           "truthGrams": 200,
           "predGrams": 200,
           "proteinErr": 1.0999999999999996,
@@ -651,11 +1644,11 @@
           "token": "제육볶음",
           "food": "제육볶음",
           "truthKcal": 285,
-          "predKcal": 370,
-          "ape": 0.2982456140350877,
+          "predKcal": 378,
+          "ape": 0.3263157894736842,
           "truthGrams": 200,
           "predGrams": 200,
-          "proteinErr": 2.6000000000000014,
+          "proteinErr": 1.3999999999999986,
           "source": "ai",
           "dbCorrect": null
         },
@@ -672,13 +1665,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 6171,
+        "llmCalls": 1,
+        "inputTokens": 2284,
+        "outputTokens": 765,
+        "costUsd": 0.012218
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 6166
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 3,
+          "ms": 6165,
+          "usage": {
+            "input": 2284,
+            "output": 765,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.012218
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 6169,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 6170,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "A26",
       "set": "A",
       "input": "샌드위치 200g 카페라떼 355g",
-      "ms": 1841,
+      "ms": 2334,
       "attempts": 1,
       "items": [
         {
@@ -701,18 +1734,58 @@
           "ape": 0.1111111111111111,
           "truthGrams": 355,
           "predGrams": 355,
-          "proteinErr": 2,
+          "proteinErr": 3,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2334,
+        "llmCalls": 1,
+        "inputTokens": 2278,
+        "outputTokens": 228,
+        "costUsd": 0.006836
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2330
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2329,
+          "usage": {
+            "input": 2278,
+            "output": 228,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.006836
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2333,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2333,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B01",
       "set": "B",
       "input": "밥1",
-      "ms": 1433,
+      "ms": 1172,
       "attempts": 1,
       "items": [
         {
@@ -728,35 +1801,115 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1172,
+        "llmCalls": 1,
+        "inputTokens": 2264,
+        "outputTokens": 105,
+        "costUsd": 0.005578
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1168
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1168,
+          "usage": {
+            "input": 2264,
+            "output": 105,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005578
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1171,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1172,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B02",
       "set": "B",
       "input": "바나나1",
-      "ms": 1447,
+      "ms": 2418,
       "attempts": 1,
       "items": [
         {
           "token": "바나나",
           "food": "바나나_생것",
           "truthKcal": 77,
-          "predKcal": 90,
-          "ape": 0.16883116883116883,
+          "predKcal": 105,
+          "ape": 0.36363636363636365,
           "truthGrams": 100,
-          "predGrams": 100,
-          "proteinErr": 0,
+          "predGrams": 120,
+          "proteinErr": 0.19999999999999996,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2418,
+        "llmCalls": 1,
+        "inputTokens": 2265,
+        "outputTokens": 102,
+        "costUsd": 0.00555
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2413
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2413,
+          "usage": {
+            "input": 2265,
+            "output": 102,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.00555
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2416,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2417,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B03",
       "set": "B",
       "input": "사과1",
-      "ms": 1085,
+      "ms": 1555,
       "attempts": 1,
       "items": [
         {
@@ -772,13 +1925,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1555,
+        "llmCalls": 1,
+        "inputTokens": 2264,
+        "outputTokens": 106,
+        "costUsd": 0.005588
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1551
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1550,
+          "usage": {
+            "input": 2264,
+            "output": 106,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005588
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1554,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1554,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B04",
       "set": "B",
       "input": "삶은계란2",
-      "ms": 1240,
+      "ms": 2354,
       "attempts": 1,
       "items": [
         {
@@ -794,13 +1987,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2354,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 118,
+        "costUsd": 0.005714
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2350
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2350,
+          "usage": {
+            "input": 2267,
+            "output": 118,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005714
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2353,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2353,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B05",
       "set": "B",
       "input": "우유1",
-      "ms": 1555,
+      "ms": 1302,
       "attempts": 1,
       "items": [
         {
@@ -816,35 +2049,115 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1302,
+        "llmCalls": 1,
+        "inputTokens": 2264,
+        "outputTokens": 106,
+        "costUsd": 0.005588
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1298
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1297,
+          "usage": {
+            "input": 2264,
+            "output": 106,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005588
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1300,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1301,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B06",
       "set": "B",
       "input": "김치찌개1",
-      "ms": 1113,
+      "ms": 2086,
       "attempts": 1,
       "items": [
         {
           "token": "김치찌개",
           "food": "김치찌개",
           "truthKcal": 140,
-          "predKcal": 230,
-          "ape": 0.6428571428571429,
+          "predKcal": 210,
+          "ape": 0.5,
           "truthGrams": 350,
-          "predGrams": 400,
-          "proteinErr": 8.3,
+          "predGrams": 350,
+          "proteinErr": 6.300000000000001,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2086,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 111,
+        "costUsd": 0.005644
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 2083
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2082,
+          "usage": {
+            "input": 2267,
+            "output": 111,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005644
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2085,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2086,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B07",
       "set": "B",
       "input": "라면1",
-      "ms": 1544,
+      "ms": 1916,
       "attempts": 1,
       "items": [
         {
@@ -860,13 +2173,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1916,
+        "llmCalls": 1,
+        "inputTokens": 2264,
+        "outputTokens": 98,
+        "costUsd": 0.005508
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1911
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1910,
+          "usage": {
+            "input": 2264,
+            "output": 98,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005508
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1914,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1915,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B08",
       "set": "B",
       "input": "김밥1",
-      "ms": 1350,
+      "ms": 1947,
       "attempts": 1,
       "items": [
         {
@@ -877,40 +2230,120 @@
           "ape": 0.13513513513513514,
           "truthGrams": 230,
           "predGrams": 230,
-          "proteinErr": 2.1999999999999993,
+          "proteinErr": 1.1999999999999993,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1947,
+        "llmCalls": 1,
+        "inputTokens": 2265,
+        "outputTokens": 106,
+        "costUsd": 0.00559
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1942
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1941,
+          "usage": {
+            "input": 2265,
+            "output": 106,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.00559
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1945,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1946,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B09",
       "set": "B",
       "input": "짜장면1",
-      "ms": 1336,
+      "ms": 1304,
       "attempts": 1,
       "items": [
         {
           "token": "짜장면",
           "food": "짜장면",
           "truthKcal": 710,
-          "predKcal": 820,
-          "ape": 0.15492957746478872,
+          "predKcal": 800,
+          "ape": 0.1267605633802817,
           "truthGrams": 600,
           "predGrams": 600,
-          "proteinErr": 1.6999999999999993,
+          "proteinErr": 3.6999999999999993,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1304,
+        "llmCalls": 1,
+        "inputTokens": 2266,
+        "outputTokens": 106,
+        "costUsd": 0.005592
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1300
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1300,
+          "usage": {
+            "input": 2266,
+            "output": 106,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005592
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1303,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1303,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B10",
       "set": "B",
       "input": "떡볶이1",
-      "ms": 1684,
+      "ms": 2006,
       "attempts": 1,
       "items": [
         {
@@ -926,13 +2359,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2006,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 118,
+        "costUsd": 0.005714
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 2002
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2002,
+          "usage": {
+            "input": 2267,
+            "output": 118,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005714
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2005,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2005,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B11",
       "set": "B",
       "input": "아메리카노1",
-      "ms": 1343,
+      "ms": 1184,
       "attempts": 1,
       "items": [
         {
@@ -948,35 +2421,115 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1184,
+        "llmCalls": 1,
+        "inputTokens": 2267,
+        "outputTokens": 107,
+        "costUsd": 0.005604
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 1180
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1180,
+          "usage": {
+            "input": 2267,
+            "output": 107,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.005604
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1182,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1183,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B12",
       "set": "B",
       "input": "식빵2",
-      "ms": 4343,
+      "ms": 2991,
       "attempts": 1,
       "items": [
         {
           "token": "식빵",
           "food": "식빵",
           "truthKcal": 185,
-          "predKcal": 240,
-          "ape": 0.2972972972972973,
+          "predKcal": 193,
+          "ape": 0.043243243243243246,
           "truthGrams": 70,
-          "predGrams": 90,
-          "proteinErr": 1.2000000000000002,
+          "predGrams": 70,
+          "proteinErr": 0.20000000000000018,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2991,
+        "llmCalls": 1,
+        "inputTokens": 2265,
+        "outputTokens": 315,
+        "costUsd": 0.00768
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 2987
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 1,
+          "ms": 2986,
+          "usage": {
+            "input": 2265,
+            "output": 315,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.00768
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2989,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2990,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B13",
       "set": "B",
       "input": "고구마1",
-      "ms": 2254,
+      "ms": 1621,
       "attempts": 1,
       "items": [
         {
@@ -987,29 +2540,69 @@
           "ape": 0.1836734693877551,
           "truthGrams": 150,
           "predGrams": 150,
-          "proteinErr": 0.3999999999999999,
+          "proteinErr": 0.7999999999999998,
           "source": "ai",
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 1621,
+        "llmCalls": 1,
+        "inputTokens": 2265,
+        "outputTokens": 121,
+        "costUsd": 0.00574
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 1617
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 1616,
+          "usage": {
+            "input": 2265,
+            "output": 121,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.00574
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 1619,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 1620,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B14",
       "set": "B",
       "input": "밥1 김치찌개1 김치1",
-      "ms": 2540,
+      "ms": 2921,
       "attempts": 1,
       "items": [
         {
           "token": "밥",
           "food": "쌀밥",
           "truthKcal": 284,
-          "predKcal": 313,
-          "ape": 0.10211267605633803,
+          "predKcal": 315,
+          "ape": 0.10915492957746478,
           "truthGrams": 210,
           "predGrams": 210,
-          "proteinErr": 0.09999999999999964,
+          "proteinErr": 0.39999999999999947,
           "source": "ai",
           "dbCorrect": null
         },
@@ -1017,11 +2610,11 @@
           "token": "김치찌개",
           "food": "김치찌개",
           "truthKcal": 140,
-          "predKcal": 180,
-          "ape": 0.2857142857142857,
+          "predKcal": 210,
+          "ape": 0.5,
           "truthGrams": 350,
-          "predGrams": 300,
-          "proteinErr": 3.3000000000000007,
+          "predGrams": 350,
+          "proteinErr": 5.300000000000001,
           "source": "ai",
           "dbCorrect": null
         },
@@ -1029,8 +2622,8 @@
           "token": "김치1",
           "food": "배추김치",
           "truthKcal": 19,
-          "predKcal": 11,
-          "ape": 0.42105263157894735,
+          "predKcal": 12,
+          "ape": 0.3684210526315789,
           "truthGrams": 50,
           "predGrams": 40,
           "proteinErr": 0.19999999999999996,
@@ -1038,13 +2631,53 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2921,
+        "llmCalls": 1,
+        "inputTokens": 2275,
+        "outputTokens": 283,
+        "costUsd": 0.00738
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 1,
+          "ms": 2918
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2918,
+          "usage": {
+            "input": 2275,
+            "output": 283,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.00738
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2920,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2921,
+          "ms": 0
+        }
+      ]
     },
     {
       "id": "B15",
       "set": "B",
       "input": "닭가슴살1 고구마1 우유1",
-      "ms": 2709,
+      "ms": 2863,
       "attempts": 1,
       "items": [
         {
@@ -1063,11 +2696,11 @@
           "token": "고구마",
           "food": "고구마_찐것",
           "truthKcal": 245,
-          "predKcal": 195,
-          "ape": 0.20408163265306123,
+          "predKcal": 260,
+          "ape": 0.061224489795918366,
           "truthGrams": 150,
-          "predGrams": 150,
-          "proteinErr": 0.5,
+          "predGrams": 200,
+          "proteinErr": 1.4,
           "source": "ai",
           "dbCorrect": null
         },
@@ -1084,7 +2717,47 @@
           "dbCorrect": null
         }
       ],
-      "extra": 0
+      "extra": 0,
+      "trace": {
+        "ms": 2863,
+        "llmCalls": 1,
+        "inputTokens": 2277,
+        "outputTokens": 316,
+        "costUsd": 0.007714
+      },
+      "spans": [
+        {
+          "kind": "node",
+          "name": "analyze",
+          "at": 2,
+          "ms": 2858
+        },
+        {
+          "kind": "llm",
+          "name": "record_nutrition",
+          "at": 2,
+          "ms": 2858,
+          "usage": {
+            "input": 2277,
+            "output": 316,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.007714
+        },
+        {
+          "kind": "node",
+          "name": "ground",
+          "at": 2861,
+          "ms": 0
+        },
+        {
+          "kind": "node",
+          "name": "check",
+          "at": 2862,
+          "ms": 0
+        }
+      ]
     }
   ]
 }

@@ -7,8 +7,10 @@ import { AsyncLocalStorage } from "node:async_hooks";
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number };
 
 export type Span = {
-  kind: "node" | "llm";
+  kind: "node" | "llm" | "tool";
   name: string;
+  /** LLM 호출이면 모델 이름 (비용 계산 기준) */
+  model?: string;
   /** 트레이스 시작부터 몇 ms 뒤에 시작했는지 */
   at: number;
   ms: number;
@@ -34,11 +36,20 @@ export type Trace = TraceSummary & {
   spans: Span[];
 };
 
-// claude-sonnet-5-5 단가 (USD / 100만 토큰). 캐시 쓰기는 5분 캐시 기준 입력의 1.25배
-export const PRICE = { model: "claude-sonnet-5-5", input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 } as const;
+// 모델별 단가 (USD / 100만 토큰). 캐시 쓰기는 5분 캐시 기준 입력의 1.25배, 캐시 읽기는 0.1배
+// Haiku 5.5는 프롬프트 10만 토큰 이하 기준 단가 (이 앱의 요청은 모두 그 이하)
+export const PRICES = {
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+} as const;
+export type ModelId = keyof typeof PRICES;
+export const DEFAULT_MODEL: ModelId = "claude-sonnet-5-5";
+/** 기본 모델 단가 (예전 코드·테스트 호환) */
+export const PRICE = PRICES[DEFAULT_MODEL];
 
 /** usage.input은 캐시 읽기·쓰기를 포함한 전체 입력 토큰 (LangChain usage_metadata 기준) */
-export function costOf(u: Usage): number {
+export function costOf(u: Usage, model: ModelId = DEFAULT_MODEL): number {
+  const PRICE = PRICES[model];
   const plain = Math.max(0, u.input - u.cacheRead - u.cacheWrite);
   const usd =
     (plain * PRICE.input + u.cacheRead * PRICE.cacheRead + u.cacheWrite * PRICE.cacheWrite + u.output * PRICE.output) /
@@ -53,16 +64,22 @@ const now = () => performance.now();
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
 /** 트레이스 안에서 fn을 실행. 트레이스 밖이면 그냥 실행 */
-async function span<T>(kind: Span["kind"], name: string, fn: () => Promise<T>, usageOf?: (r: T) => Usage | undefined) {
+async function span<T>(
+  kind: Span["kind"],
+  name: string,
+  fn: () => Promise<T>,
+  usageOf?: (r: T) => Usage | undefined,
+  model?: ModelId,
+) {
   const rec = store.getStore();
   if (!rec) return fn();
   const start = now();
-  const s: Span = { kind, name, at: Math.round(start - rec.t0), ms: 0 };
+  const s: Span = { kind, name, ...(model ? { model } : {}), at: Math.round(start - rec.t0), ms: 0 };
   rec.spans.push(s); // 시작 순서대로 쌓이게 먼저 넣음
   try {
     const r = await fn();
     const u = usageOf?.(r);
-    if (u) Object.assign(s, { usage: u, costUsd: costOf(u) });
+    if (u) Object.assign(s, { usage: u, costUsd: costOf(u, model) });
     return r;
   } catch (e) {
     s.error = errText(e);
@@ -73,8 +90,18 @@ async function span<T>(kind: Span["kind"], name: string, fn: () => Promise<T>, u
 }
 
 /** LLM 호출 하나를 기록. usageOf로 응답에서 토큰 사용량을 꺼냄 */
-export function traceLlm<T>(name: string, fn: () => Promise<T>, usageOf: (r: T) => Usage | undefined) {
-  return span("llm", name, fn, usageOf);
+export function traceLlm<T>(
+  name: string,
+  fn: () => Promise<T>,
+  usageOf: (r: T) => Usage | undefined,
+  model: ModelId = DEFAULT_MODEL,
+) {
+  return span("llm", name, fn, usageOf, model);
+}
+
+/** 에이전트가 부른 도구 실행 하나를 기록 */
+export function traceTool<T>(name: string, fn: () => Promise<T> | T) {
+  return span("tool", name, async () => fn());
 }
 
 /** LangGraph 노드 함수를 감싸서 노드 실행 시간을 기록 */
