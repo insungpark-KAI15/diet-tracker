@@ -21,6 +21,7 @@ LLM 출력을 그대로 믿지 않는 것이 이 프로젝트의 핵심입니다
 | AI 코치 | 오늘 기록과 목표를 보고 평가·개선점을 알려 주고 다음 식사를 추천합니다. 목표 계산기로 신체 정보를 넣었으면 체중 기준 단백질 최소량과 감량/증량 목표를 반영합니다. |
 | 내일 식단 추천 | 하루 목표 칼로리 ±5%, 탄단지 비율(한국인 영양소 섭취기준 에너지적정비율), 개인 단백질 최소량, 식이섬유 25g 이상, 나트륨 2,300mg 이하, 당 20% 이하 등을 코드로 검증하고, 통과할 때까지 다시 짭니다. 진행 단계가 실시간으로 표시됩니다. |
 | 메뉴 교체 | 추천 메뉴가 마음에 안 들면 끼니 단위로 바꿀 수 있습니다. 칼로리 ±10%를 지키고 하루 기준에 새 문제를 만들지 않는 메뉴만 받아들이며, 되돌리기도 됩니다. |
+| 트레이싱 | 요청마다 그래프 노드·LLM 호출별 걸린 시간, 토큰, 추정 비용을 기록합니다. 서버 로그에 JSON 한 줄로 남고, 화면의 검사 기록 아래에 "⏱ 4.2초 · LLM 2회 · 토큰 4,154 · 약 $0.0103"처럼 요약이 보입니다. 외부 서비스 키 없이 동작합니다. |
 | 기록 관리 | 저장한 기록 편집, 최근 7일·30일 통계 탭, 날짜별 AI 결과 캐시(같은 기록이면 다시 호출하지 않음) |
 
 ## 구조
@@ -84,6 +85,24 @@ flowchart LR
 - **AI:** LangChain JS (`@langchain/anthropic`), LangGraph JS, Claude `claude-sonnet-5-5`, zod 스키마 기반 구조화 출력
 - **배포:** Vercel (서버리스 함수, `proxy.ts`로 선택적 Basic Auth)
 
+### 트레이싱
+
+`lib/trace.ts`가 요청 하나(또는 평가 케이스 하나) 동안의 실행을 기록합니다. `AsyncLocalStorage`로 요청마다 기록을 분리하므로 동시에 들어온 요청이 섞이지 않습니다.
+
+- **노드:** 그래프에 넣는 노드 함수를 `tracedNode()`로 감싸 실행 시간과 실패 여부를 남깁니다.
+- **LLM 호출:** `structuredModel()`이 응답의 `usage_metadata`에서 입력·출력·캐시 토큰을 읽고, claude-sonnet-5-5 단가($2 / $10 per 1M 토큰, 캐시 읽기 $0.10)로 비용을 추정합니다.
+- **남는 곳:** API 라우트는 `traced()`로 감싸 서버 로그(`{"type":"trace",...}`, Vercel 로그에서 검색)와 응답의 `check.trace`·`trace`에 요약을 넣습니다. 실패한 요청도 어느 노드에서 실패했는지 남습니다. `TRACE_LOG=off`로 로그를 끌 수 있습니다.
+- **평가:** `scripts/eval-parse.mts`·`eval-photo.mts`가 케이스마다 트레이스를 남기고, 리포트에 응답 시간(평균·p50·p95)·LLM 호출 수·토큰·비용을 정확도와 함께 싣습니다.
+
+```json
+{"type":"trace","name":"parse:text","ms":3509,"llmCalls":2,"inputTokens":3611,"outputTokens":141,"costUsd":0.008632,"ok":true,
+ "spans":[{"kind":"node","name":"analyze","at":9,"ms":2314},
+          {"kind":"llm","name":"record_nutrition","at":11,"ms":2313,"usage":{"input":2269,"output":110,"cacheRead":0,"cacheWrite":0},"costUsd":0.005638},
+          {"kind":"node","name":"ground","at":2324,"ms":1167},
+          {"kind":"llm","name":"pick_food_db","at":2327,"ms":1164,"usage":{"input":1342,"output":31,"cacheRead":0,"cacheWrite":0},"costUsd":0.002994},
+          {"kind":"node","name":"check","at":3494,"ms":1}]}
+```
+
 ## 폴더 구조
 
 ```
@@ -95,7 +114,8 @@ app/
 components/             카드·표·입력 컴포넌트, useCachedAi 훅
 lib/
   *Graph.ts             LangGraph 그래프와 검증 규칙
-  llm.ts                Claude 모델 + 구조화 출력 헬퍼 (테스트용 고정 응답 주입)
+  llm.ts                Claude 모델 + 구조화 출력 헬퍼 (토큰 사용량 기록, 테스트용 고정 응답 주입)
+  trace.ts              트레이싱: 노드·LLM 호출별 시간·토큰·비용 기록 (traceFormat.ts는 화면용 문구)
   voice.ts              음성 입력 결과 다듬기
   schema.ts             zod 스키마, 영양 합계 계산
   storage.ts            브라우저 저장소 (날짜별 기록·캐시)
@@ -104,6 +124,7 @@ lib/
   goal.ts               목표 칼로리 계산 (KDRIs 에너지필요추정량·에너지적정비율)
   eval/metrics.ts       평가 채점 (짝짓기·오차·요약)
   eval/photo.ts         사진 평가 채점 (한 상 합계·인원)
+  eval/cost.ts          평가용 트레이스 실행과 시간(p50·p95)·토큰·비용 통계
 data/foods.json         식약처 식품영양성분 DB (scripts/build-food-db.mts 로 생성)
 scripts/                검증 규칙·그래프 테스트, eval-parse.mts·eval-photo.mts 평가 실행
 eval/                   평가 세트(cases.json)·결과·리포트, photo/ 사진 평가 안내 (데이터는 로컬)
@@ -125,6 +146,7 @@ npm run dev            # http://localhost:3000
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | 예 | Claude API 키 |
 | `SITE_PASSWORD` | 아니오 | 설정하면 사이트 전체에 Basic Auth (아이디는 아무거나) |
+| `TRACE_LOG` | 아니오 | `off`면 서버 로그에 트레이스를 남기지 않음 |
 
 ## 테스트
 
@@ -135,6 +157,7 @@ npm test   # API 키 없이 도는 테스트 전부 (scripts/run-tests.mts)
 | 종류 | 파일 | 내용 |
 | --- | --- | --- |
 | 그래프 분기 | `test-graphs-offline.mts` | Claude 대신 **고정 응답**을 넣어 재분석·재생성 분기, 최대 시도 후 종료, 피드백 전달, DB 근거 계산, 인원 제한을 확인 (9개 시나리오) |
+| 트레이싱 | `test-trace.mts` | 노드·LLM 호출 기록 순서(재분석 포함), 토큰 합계와 비용 계산, 동시 요청 분리, 실패해도 트레이스가 남는지, 평가 통계(백분위) |
 | 단위 | `test-goal` `test-photo-eval` `test-eval-metrics` `test-draft` `test-portion-recent` `test-voice` | 목표 칼로리·개인 목표, 사진 평가 채점, 평가 채점, 편집 표, 분량 환산, 음성 입력 다듬기 |
 | 출력 확인 | `test-food-check` `test-swap-check` `test-next-check` | 검사 규칙 결과를 출력 |
 
@@ -202,4 +225,5 @@ DB에 맞는 음식이 있으면 영양값은 DB 기준이지만, **중량(g)은
 - [x] **사진 평가 틀:** 실제 중량 정답으로 사진 입력을 채점하는 스크립트 (`scripts/eval-photo.mts`)
 - [ ] **평가 확대·자동화:** 직접 찍은 사진 세트 수집, CI 자동 실행 (AI Hub 데이터는 해외 API 전송 불가 답변을 받아 제외)
 - [ ] **서버 저장소와 로그인:** 여러 기기 동기화
-- [ ] **운영 보호:** 사용자별 요청 제한, LLM 비용 상한, 호출별 토큰·지연 기록
+- [x] **트레이싱:** 노드·LLM 호출별 시간·토큰·추정 비용 기록 (서버 로그, 화면, 평가 리포트)
+- [ ] **운영 보호:** 사용자별 요청 제한, LLM 비용 상한

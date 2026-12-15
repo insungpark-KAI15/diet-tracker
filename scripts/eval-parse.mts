@@ -7,8 +7,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { foodByName, scaleFood } from "../lib/foodDb";
 import { scoreCase, summarize, type ItemScore, type Summary, type Truth } from "../lib/eval/metrics";
+import { COST_ROWS, costStats, tracedCase, type CostStats } from "../lib/eval/cost";
 import { pool } from "../lib/eval/pool";
 import { buildParseGraph, checkFoodItems, parseGraph, runParseGraph } from "../lib/parseGraph";
+import { summaryOf, type Span, type TraceSummary } from "../lib/trace";
 
 type Case = {
   id: string;
@@ -53,25 +55,24 @@ type CaseResult = {
   extra: number;
   items: ItemScore[];
   error?: string;
+  // 트레이스: 요약 + 노드·LLM 호출별 기록
+  trace?: TraceSummary;
+  spans?: Span[];
 };
 
 async function runCase(c: Case, mode: Mode): Promise<CaseResult> {
   const truths = truthsOf(c);
-  const t = Date.now();
-  try {
-    const r = await runParseGraph({ text: c.input }, graphs[mode]);
-    const s = scoreCase(truths, r.items);
-    return { id: c.id, set: c.set, input: c.input, ms: Date.now() - t, attempts: r.attempts, ...s };
-  } catch (e) {
-    const s = scoreCase(truths, []);
-    return { id: c.id, set: c.set, input: c.input, ms: Date.now() - t, attempts: 0, ...s, error: String(e) };
-  }
+  const r = await tracedCase(`eval:${mode}:${c.id}`, () => runParseGraph({ text: c.input }, graphs[mode]));
+  const base = { id: c.id, set: c.set, input: c.input, ms: r.trace?.ms ?? 0 };
+  const trace = r.trace && { trace: summaryOf(r.trace), spans: r.trace.spans };
+  if ("error" in r) return { ...base, attempts: 0, ...scoreCase(truths, []), error: r.error, ...trace };
+  return { ...base, attempts: r.result.attempts, ...scoreCase(truths, r.result.items), ...trace };
 }
 
 type ModeReport = {
   mode: Mode;
   ranAt: string;
-  sets: Record<string, Summary & { avgMs: number; avgAttempts: number; errors: number }>;
+  sets: Record<string, Summary & { avgMs: number; avgAttempts: number; errors: number; cost: CostStats }>;
   cases: CaseResult[];
 };
 
@@ -88,6 +89,7 @@ function report(mode: Mode, results: CaseResult[]): ModeReport {
       avgMs: Math.round(rs.reduce((a, r) => a + r.ms, 0) / rs.length),
       avgAttempts: Math.round((rs.reduce((a, r) => a + r.attempts, 0) / rs.length) * 100) / 100,
       errors: rs.filter((r) => r.error).length,
+      cost: costStats(rs.map((r) => r.trace)),
     };
   }
   return { mode, ranAt: new Date().toISOString(), sets, cases: results };
@@ -106,8 +108,8 @@ function markdown(reports: ModeReport[]) {
     ["DB 근거 비율", (s) => `${s.dbRate}%`],
     ["DB 매칭 정확도", (s) => (s.dbAccuracy === null ? "-" : `${s.dbAccuracy}%`)],
     ["누락 / 초과 항목", (s) => `${s.missing} / ${s.extra}`],
-    ["평균 응답 시간", (s) => `${(s.avgMs / 1000).toFixed(1)}s`],
     ["평균 시도 횟수", (s) => `${s.avgAttempts}`],
+    ...COST_ROWS.map(([label, f]): (typeof rows)[number] => [label, (s) => f(s.cost)]),
   ];
   const sets = ["A", "B", "전체"].filter((s) => reports.some((r) => r.sets[s]));
   const head = `| 지표 | ${sets.flatMap((s) => reports.map((r) => `${s} · ${MODE_LABEL[r.mode]}`)).join(" | ")} |`;
@@ -136,6 +138,7 @@ function markdown(reports: ModeReport[]) {
 - A세트: 중량을 적은 입력 → 음식 매칭과 영양값 계산 정확도
 - B세트: "바나나1" 같은 일상 입력 → 분량 추정까지 포함 (정답 중량은 일반적인 1회 분량 참고값)
 - 실행: \`npx tsx --env-file=.env.local scripts/eval-parse.mts\`
+- 시간·토큰·비용: 자체 트레이스(\`lib/trace.ts\`)로 케이스마다 그래프 노드·LLM 호출을 기록한 값. 비용은 claude-sonnet-5-5 단가($2 / $10 per 1M 토큰) 기준 추정. 케이스별 기록은 \`eval/results/<mode>.json\`의 \`spans\`
 
 ${[head, sep, ...body].join("\n")}
 
@@ -156,7 +159,8 @@ const reports: ModeReport[] = [];
 for (const mode of modes) {
   process.stdout.write(`${MODE_LABEL[mode]} ${cases.length}건 `);
   const r = report(mode, await pool(cases, CONCURRENCY, (c) => runCase(c, mode)));
-  console.log(" 완료", r.sets["전체"]);
+  const { cost, ...acc } = r.sets["전체"];
+  console.log(" 완료", acc, cost);
   writeFileSync(path.join(root, `eval/results/${mode}.json`), JSON.stringify(r, null, 2));
   reports.push(r);
 }

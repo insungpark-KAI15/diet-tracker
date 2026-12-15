@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/m
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { foodByCode, scaleFood, searchFoods } from "./foodDb";
 import { structuredModel } from "./llm";
+import { tracedNode } from "./trace";
 import { groundPickSchema, parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
 
 /*
@@ -267,9 +268,9 @@ function route(state: State) {
 // checker·grounder는 테스트에서 바꿔 끼울 수 있게 인자로 받음
 export function buildParseGraph(checker: Checker = checkFoodItems, grounder: typeof ground = ground) {
   return new StateGraph(ParseState)
-    .addNode("analyze", analyze)
-    .addNode("ground", grounder)
-    .addNode("check", makeCheck(checker))
+    .addNode("analyze", tracedNode("analyze", analyze))
+    .addNode("ground", tracedNode("ground", grounder))
+    .addNode("check", tracedNode("check", makeCheck(checker)))
     .addEdge(START, "analyze")
     .addEdge("analyze", "ground")
     .addEdge("ground", "check")

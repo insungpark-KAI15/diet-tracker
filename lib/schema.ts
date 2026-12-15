@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TraceSummary } from "./trace";
 
 const nonneg = () => z.number().nonnegative();
 
@@ -94,6 +95,7 @@ export type ParseCheck = {
   attempts: number;
   issues: FoodIssue[];
   log: { attempt: number; count: number; db?: number; issues: string[] }[];
+  trace?: TraceSummary; // 걸린 시간·토큰·추정 비용
 };
 export type CoachResult = z.infer<typeof coachResultSchema> & {
   // "다른 추천"으로 바꾼 기록: 거절한 추천(다시 안 나오게), 되돌리기용 이전 추천
@@ -191,7 +193,7 @@ export type PlanTotal = Nutrition & {
 export type CheckLog = { attempt: number; total: PlanTotal; issues: string[] };
 export type PlanResponse = PlanResult & {
   total: PlanTotal;
-  check?: { attempts: number; passed: boolean; log: CheckLog[] }; // 예전 캐시에는 없음
+  check?: { attempts: number; passed: boolean; log: CheckLog[]; trace?: TraceSummary }; // 예전 캐시에는 없음
   // 끼니를 바꾼 뒤 하루 전체를 다시 검사한 결과
   swapCheck?: { meal: Meal; issues: string[] };
   // 끼니별 교체 기록: 거절한 메뉴(다시 추천 안 함), 되돌리기용 이전 메뉴

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
 import { missingKeyResponse, structuredModel } from "@/lib/llm";
 import { coachResultSchema, dayMealsSchema, formatDayReport } from "@/lib/schema";
+import { traced } from "@/lib/trace";
 
 export const maxDuration = 60;
 
@@ -31,10 +32,10 @@ export async function POST(req: Request) {
   const { date, goal, meals, targets } = body.data;
   try {
     const model = structuredModel(coachResultSchema, "coach_feedback");
-    const result = await model.invoke([new SystemMessage(PROMPT), new HumanMessage(
+    const { result, trace } = await traced("coach", () => model.invoke([new SystemMessage(PROMPT), new HumanMessage(
         `${formatDayReport(date, goal, meals)}\n${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`,
-      )]);
-    return Response.json(result);
+      )]));
+    return Response.json({ ...result, trace });
   } catch (e) {
     console.error(e);
     return Response.json({ error: "코멘트를 만들지 못했습니다. 다시 시도해 주세요." }, { status: 502 });
