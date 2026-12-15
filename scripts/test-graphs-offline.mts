@@ -22,6 +22,15 @@ function script(replies: Record<string, Reply[]>) {
       .map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content)))
       .join("\n");
     calls.push({ name, text });
+    // 영양 DB 에이전트(앱 기본)는 pick_food_db 응답을 submit_picks 도구 호출로 감싸서 돌려줌
+    if (name === "nutrition_agent" && replies.pick_food_db) {
+      const list = replies.pick_food_db;
+      const i = Math.min(used[name] ?? 0, list.length - 1);
+      used[name] = (used[name] ?? 0) + 1;
+      const r = list[i];
+      const args = typeof r === "function" ? (r as (m: BaseMessage[]) => unknown)(messages) : r;
+      return { tool_calls: [{ name: "submit_picks", args }] };
+    }
     const list = replies[name];
     if (!list) throw new Error(`고정 응답 없음: ${name}`);
     const i = Math.min(used[name] ?? 0, list.length - 1); // 다 쓰면 마지막 응답 반복

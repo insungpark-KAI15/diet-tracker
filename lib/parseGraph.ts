@@ -1,20 +1,24 @@
 import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
-import { foodByCode, scaleFood, searchFoods } from "./foodDb";
+import { scaleFood } from "./foodDb";
+import { agentPicker } from "./agents/nutritionAgent";
+import { fixedPicker, type Picker } from "./grounding";
 import { structuredModel } from "./llm";
 import { tracedNode } from "./trace";
-import { groundPickSchema, parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
+import { parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
 
 /*
- * 음식 분석 그래프
+ * 음식 분석 그래프 (멀티 에이전트)
  *
  *   START → analyze → ground → check ─┬─ 문제 없음 / 음식 아님 / 최대 시도 → END
  *              ▲                       │
- *              └──── 영양정보 부족 ────┘  누락·이상값을 짚어 주고 다시 분석
+ *              └──── 검수 피드백 ──────┘  누락·이상값을 짚어 주고 다시 분석
  *
- *   analyze: LLM이 음식·양(g)을 정하고 영양값을 추정 (+ 식약처 DB 검색어)
- *   ground : 식약처 DB에서 후보를 코드로 찾고, LLM이 맞는 후보를 고르면
- *            영양값을 DB 값(100g당) × 중량으로 다시 계산. 못 고르면 AI 추정값 유지
+ *   analyze: 분석 에이전트(Sonnet, 사진 가능) — 음식·양(g)을 정하고 영양값 추정 (+ 식약처 DB 검색어)
+ *   ground : 영양 DB 에이전트 — 식약처 DB에서 맞는 항목을 골라 영양값을 DB 값(100g당) × 중량으로 다시 계산.
+ *            고르는 방식은 바꿔 끼울 수 있음 (lib/grounding.ts 고정 파이프라인, lib/agents/nutritionAgent.ts 에이전트)
+ *   check  : 검수 — 코드 규칙으로 누락·불가능한 값을 찾아 분석 에이전트에게 돌려보냄
+ *   흐름 제어(어느 노드로 갈지, 몇 번까지 재시도할지)는 LangGraph가 맡음
  */
 
 export const MAX_PARSE_ATTEMPTS = 2;
@@ -185,58 +189,44 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
 }
 
 // ── 노드 2: 식약처 DB 근거 붙이기
-const CANDIDATES = 6;
+// 음식마다 DB 항목을 고르는 방식(picker)을 바꿔 끼울 수 있음: 고정 파이프라인 / 영양 DB 에이전트
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-async function ground(state: State): Promise<Partial<State>> {
-  const items = state.items ?? [];
-  const cands = items.map((it, i) => searchFoods([...(state.queries?.[i] ?? []), it.name], CANDIDATES));
-  if (!cands.some((c) => c.length)) return {};
-
-  const list = items
-    .map((it, i) => {
-      const lines = cands[i].map(
-        (f) =>
-          `  - code=${f.code} | ${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100g당 ${f.kcal ?? "?"}kcal${f.portion ? ` | 1인분 ${f.portion}g` : ""}`,
-      );
-      return `[${i}] ${it.name} (입력: ${it.original}, ${it.grams}g)\n${lines.join("\n") || "  (후보 없음)"}`;
-    })
-    .join("\n");
-  const { picks } = await structuredModel(groundPickSchema, "pick_food_db").invoke([
-    new SystemMessage(`음식마다 식약처 식품영양성분 DB 후보 중 같은 음식을 하나 고르세요.
-- 조리 상태(생것/삶은것/구운것)와 종류가 맞아야 합니다. 비슷하지만 다른 음식이면 고르지 말고 빈 문자열을 주세요.
-- 조리 상태를 말하지 않았으면 보통 먹는 상태를 고릅니다 (예: 닭가슴살 → 구운것·삶은것, 계란 → 삶은것). 생으로 먹는 과일·채소는 생것.
-- 사용자가 말한 부위·종류(예: 닭가슴살 → 가슴, 현미밥 → 현미)가 있으면 그것이 들어간 항목을 고릅니다. 더 넓은 항목(닭가슴살 → 닭고기_구운것)으로 대신하지 않습니다.
-- 후보에 음식 이름과 정확히 같은 항목(예: 미역국 → "미역국")이 있으면 그것을 고릅니다. 그런 항목이 없으면 말하지 않은 재료가 덧붙지 않은 항목을 고릅니다(미역국 → 미역국_소고기 ✗).
-- 기본 항목이 없고 재료·양념 같은 세부 종류만 알 수 없으면, 비우지 말고 가장 흔한 항목을 고릅니다 (예: 장조림 → 소고기 장조림, 취나물 → 취나물무침). 음식 자체가 다를 때만 빈 문자열을 줍니다.
-- 사용자가 브랜드나 가게를 말했으면 그 업체 항목을, 말하지 않았다면 브랜드 없는 일반 항목을 고릅니다.
-- 모든 음식에 대해 index와 code를 주세요.`),
-    new HumanMessage(list),
-  ]);
-
-  const next = items.map((it, i) => {
-    const code = picks.find((p) => p.index === i)?.code;
-    const food = code && cands[i].some((c) => c.code === code) ? foodByCode(code) : undefined;
-    if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
-    const v = scaleFood(food, it.grams);
-    return {
-      ...it,
-      // 업체 메뉴는 탄수화물·지방이 비어 있는 경우가 많아, 빈 성분만 AI 추정값을 유지
-      calories: Math.round(v.calories ?? it.calories),
-      carbs_g: r1(v.carbs_g ?? it.carbs_g),
-      protein_g: r1(v.protein_g ?? it.protein_g),
-      fat_g: r1(v.fat_g ?? it.fat_g),
-      source: {
-        type: "db" as const,
-        code: food.code,
-        name: food.name,
-        ...(food.brand ? { brand: food.brand } : {}),
-        ...(food.merged ? { merged: food.merged } : {}),
-        ...(food.portion ? { portion: food.portion } : {}),
-      },
-    };
-  });
-  return { items: next };
+export function makeGround(picker: Picker) {
+  return async function ground(state: State): Promise<Partial<State>> {
+    const items = state.items ?? [];
+    if (!items.length) return {};
+    const foods = await picker(
+      items.map((it, i) => ({
+        name: it.name,
+        original: it.original,
+        grams: it.grams,
+        queries: state.queries?.[i] ?? [],
+      })),
+    );
+    const next = items.map((it, i) => {
+      const food = foods[i];
+      if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
+      const v = scaleFood(food, it.grams);
+      return {
+        ...it,
+        // 업체 메뉴는 탄수화물·지방이 비어 있는 경우가 많아, 빈 성분만 AI 추정값을 유지
+        calories: Math.round(v.calories ?? it.calories),
+        carbs_g: r1(v.carbs_g ?? it.carbs_g),
+        protein_g: r1(v.protein_g ?? it.protein_g),
+        fat_g: r1(v.fat_g ?? it.fat_g),
+        source: {
+          type: "db" as const,
+          code: food.code,
+          name: food.name,
+          ...(food.brand ? { brand: food.brand } : {}),
+          ...(food.merged ? { merged: food.merged } : {}),
+          ...(food.portion ? { portion: food.portion } : {}),
+        },
+      };
+    });
+    return { items: next };
+  };
 }
 
 // ── 노드 2: 영양정보 검사 (코드로 계산)
@@ -265,8 +255,15 @@ function route(state: State) {
   return state.issues.length === 0 || state.attempt >= MAX_PARSE_ATTEMPTS ? END : "analyze";
 }
 
+/**
+ * 앱 기본: 영양 DB 에이전트(Haiku). 평가(eval/REPORT.md)에서 DB 매칭 정확도가 고정 파이프라인과 같고
+ * 건당 비용은 약 29% 낮았으며, 검색어가 부실할 때 스스로 다시 검색해 더 많이 찾았음.
+ * PARSE_GROUNDER=fixed 로 고정 파이프라인(Sonnet이 한 번 고름)으로 되돌릴 수 있음
+ */
+export const defaultPicker = (): Picker => (process.env.PARSE_GROUNDER === "fixed" ? fixedPicker : agentPicker());
+
 // checker·grounder는 테스트에서 바꿔 끼울 수 있게 인자로 받음
-export function buildParseGraph(checker: Checker = checkFoodItems, grounder: typeof ground = ground) {
+export function buildParseGraph(checker: Checker = checkFoodItems, grounder = makeGround(defaultPicker())) {
   return new StateGraph(ParseState)
     .addNode("analyze", tracedNode("analyze", analyze))
     .addNode("ground", tracedNode("ground", grounder))

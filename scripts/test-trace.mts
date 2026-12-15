@@ -1,7 +1,7 @@
 // 트레이싱 테스트 — 고정 응답으로 그래프를 돌려 노드·LLM 기록, 토큰·비용 계산, 요청 간 분리를 확인
 // 실행: npx tsx scripts/test-trace.mts
 import assert from "node:assert/strict";
-import { setFakeLLM, structuredModel } from "../lib/llm";
+import { MODELS, setFakeLLM, structuredModel } from "../lib/llm";
 import { runParseGraph } from "../lib/parseGraph";
 import { parseResultSchema } from "../lib/schema";
 import { costOf, PRICE, TracedError, withTrace, type Span } from "../lib/trace";
@@ -32,14 +32,18 @@ assert.equal(costOf({ input: 1000, output: 0, cacheRead: 0, cacheWrite: 1000 }),
 // 2) 음식 분석 그래프 한 번: 노드 순서, LLM 호출이 노드 안에 기록, 토큰 합계
 setFakeLLM((name) => {
   if (name === "record_nutrition") return { items: [item("사과", 200, 104)], people: 1, __usage: usage };
-  if (name === "pick_food_db") return { picks: [], __usage: { ...usage, input: 500, cacheRead: 0 } };
+  if (name === "nutrition_agent")
+    return {
+      tool_calls: [{ name: "submit_picks", args: { picks: [] } }],
+      __usage: { ...usage, input: 500, cacheRead: 0 },
+    };
   throw new Error(`고정 응답 없음: ${name}`);
 });
 const { result, trace } = await withTrace("parse:text", () => runParseGraph({ text: "사과 200g" }));
 assert.equal(result.items.length, 1);
 assert.ok(trace.ok);
 // 검사에서 문제가 나면 재분석까지 그대로 기록됨 (시도마다 같은 순서 반복)
-const once = ["node:analyze", "llm:record_nutrition", "node:ground", "llm:pick_food_db", "node:check"];
+const once = ["node:analyze", "llm:record_nutrition", "node:ground", "llm:nutrition_agent", "node:check"];
 assert.ok(result.attempts >= 1);
 assert.deepEqual(names(trace.spans), Array.from({ length: result.attempts }, () => once).flat());
 const [analyze, llm] = trace.spans;
@@ -53,7 +57,7 @@ assert.equal(trace.inputTokens, 1500 * k);
 assert.equal(trace.outputTokens, 200 * k);
 assert.equal(
   trace.costUsd,
-  Math.round(k * (costOf(usage) + costOf({ ...usage, input: 500, cacheRead: 0 })) * 1e6) / 1e6,
+  Math.round(k * (costOf(usage) + costOf({ ...usage, input: 500, cacheRead: 0 }, MODELS.haiku)) * 1e6) / 1e6,
 );
 assert.ok(trace.spans.every((s) => s.ms >= 0 && !s.error));
 

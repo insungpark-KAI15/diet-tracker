@@ -34,13 +34,39 @@ flowchart LR
     UI -- 오늘 기록 --> C["/api/coach<br/>/api/coach/next"]
     UI -- 기록·목표 --> PL["/api/plan (NDJSON 스트림)<br/>/api/plan/swap"]
     subgraph SERVER["Vercel 서버리스 함수"]
-        P --> G1["parseGraph"]
-        G1 -- 후보 검색 --> DB[("식약처 영양성분 DB<br/>data/foods.json")]
+        P --> G1["parseGraph<br/>(분석 → 영양 DB → 검수)"]
+        G1 -- search_food_db 도구 --> DB[("식약처 영양성분 DB<br/>data/foods.json")]
         C --> G2["nextMealGraph"]
         PL --> G3["planGraph · swapGraph"]
     end
     G1 & G2 & G3 -- 구조화 출력 --> CL["Claude API<br/>claude-sonnet-5-5"]
+    G1 -- 도구 호출 --> CH["Claude API<br/>claude-haiku-5-5"]
 ```
+
+### 멀티 에이전트: 음식 분석
+
+음식 분석은 역할이 다른 에이전트들이 LangGraph 위에서 나눠 맡습니다 (`lib/parseGraph.ts`).
+
+```mermaid
+flowchart LR
+    S((입력<br/>글·사진)) --> A["분석 에이전트<br/>Sonnet 5.5 · 사진 인식<br/>음식·중량·추정값·DB 검색어"]
+    A --> N["영양 DB 에이전트<br/>Haiku 5.5 · 도구 호출<br/>search_food_db → submit_picks"]
+    N <-. 검색 .-> DB[("식약처 DB<br/>22,743건")]
+    N --> R{"검수<br/>(코드 규칙)"}
+    R -- 통과 --> E((결과))
+    R -- "누락·이상값 피드백<br/>(최대 2회)" --> A
+```
+
+| 역할 | 모델 | 하는 일 | 파일 |
+| --- | --- | --- | --- |
+| 분석 에이전트 | Sonnet 5.5 | 글·사진에서 음식, 단위, 먹은 중량을 정하고 영양값을 추정. DB 표기 검색어도 제안 | `lib/parseGraph.ts` analyze |
+| 영양 DB 에이전트 | Haiku 5.5 | 미리 찾은 후보에서 고르고, 맞는 게 없으면 **검색어를 바꿔 직접 다시 검색**(최대 4턴). 고른 code는 실제로 본 후보 안에서만 인정 | `lib/agents/nutritionAgent.ts` |
+| 검수 | 코드 | 누락 음식, 0g·0kcal, 1g당 칼로리 상한, 탄단지 합 불일치, 1인분 참고량 이탈을 찾아 분석 에이전트에게 돌려보냄 | `checkFoodItems` |
+| 조율 | LangGraph | 노드 순서, 재시도 횟수, 상태(음식 목록·검색어·검수 결과) 전달 | `buildParseGraph` |
+
+- **모델을 나눈 이유:** 사진 인식과 분량 판단은 어려워 Sonnet, 후보 고르기는 단순해서 Haiku(입력 단가 1/20)로 충분한지 평가로 확인했습니다. 아래 [평가](#평가)에서 DB 매칭 정확도는 같고 건당 비용은 29% 낮았습니다.
+- **고정 파이프라인과 비교:** 예전 방식(코드가 한 번 검색 → Sonnet이 한 번 고름, `lib/grounding.ts`)은 `PARSE_GROUNDER=fixed`로 되돌릴 수 있습니다. 에이전트는 검색어가 부실할 때 스스로 다시 찾습니다(계란 → 계란빵·계란덮밥만 나오면 `달걀_삶은것`으로 재검색).
+- AI 코치·내일 식단·메뉴 교체·다음 식사는 각자 맡은 그래프(에이전트)가 따로 있습니다.
 
 ### 검증 루프 (LangGraph)
 
@@ -63,8 +89,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["analyze (LLM)<br/>음식·단위·중량 + 추정 영양값<br/>+ DB 표기 검색어"] --> S["후보 검색 (코드)<br/>2글자 조각 유사도<br/>음식마다 6개"]
-    S --> P["후보 고르기 (LLM 1회)<br/>같은 음식·조리 상태만<br/>없으면 빈 값"]
+    A["분석 에이전트<br/>음식·단위·중량 + 추정 영양값<br/>+ DB 표기 검색어"] --> S["후보 검색 (코드)<br/>2글자 조각 유사도<br/>음식마다 6개"]
+    S --> P["영양 DB 에이전트<br/>같은 음식·조리 상태만<br/>없으면 재검색 또는 빈 값"]
     P -- 고름 --> D["DB 100g당 값 × 중량<br/>source: db"]
     P -- 못 고름 --> AI["AI 추정값 유지<br/>source: ai"]
     D & AI --> C{"규칙 검증"}
@@ -92,7 +118,6 @@ flowchart LR
 - **노드:** 그래프에 넣는 노드 함수를 `tracedNode()`로 감싸 실행 시간과 실패 여부를 남깁니다.
 - **LLM 호출:** `structuredModel()`이 응답의 `usage_metadata`에서 입력·출력·캐시 토큰을 읽고, claude-sonnet-5-5 단가($2 / $10 per 1M 토큰, 캐시 읽기 $0.10)로 비용을 추정합니다.
 - **남는 곳:** API 라우트는 `traced()`로 감싸 서버 로그(`{"type":"trace",...}`, Vercel 로그에서 검색)와 응답의 `check.trace`·`trace`에 요약을 넣습니다. 실패한 요청도 어느 노드에서 실패했는지 남습니다. `TRACE_LOG=off`로 로그를 끌 수 있습니다.
-- **평가:** `scripts/eval-parse.mts`·`eval-photo.mts`가 케이스마다 트레이스를 남기고, 리포트에 응답 시간(평균·p50·p95)·LLM 호출 수·토큰·비용을 정확도와 함께 싣습니다.
 
 ```json
 {"type":"trace","name":"parse:text","ms":3509,"llmCalls":2,"inputTokens":3611,"outputTokens":141,"costUsd":0.008632,"ok":true,
@@ -114,7 +139,9 @@ app/
 components/             카드·표·입력 컴포넌트, useCachedAi 훅
 lib/
   *Graph.ts             LangGraph 그래프와 검증 규칙
-  llm.ts                Claude 모델 + 구조화 출력 헬퍼 (토큰 사용량 기록, 테스트용 고정 응답 주입)
+  agents/nutritionAgent.ts  영양 DB 에이전트 (검색 도구 호출 루프)
+  grounding.ts          DB 항목 고르기 공용 규칙, 고정 파이프라인
+  llm.ts                Claude 모델(Sonnet·Haiku) + 구조화 출력·도구 호출 헬퍼 (토큰 기록, 테스트용 고정 응답)
   trace.ts              트레이싱: 노드·LLM 호출별 시간·토큰·비용 기록 (traceFormat.ts는 화면용 문구)
   voice.ts              음성 입력 결과 다듬기
   schema.ts             zod 스키마, 영양 합계 계산
@@ -146,6 +173,7 @@ npm run dev            # http://localhost:3000
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | 예 | Claude API 키 |
 | `SITE_PASSWORD` | 아니오 | 설정하면 사이트 전체에 Basic Auth (아이디는 아무거나) |
+| `PARSE_GROUNDER` | 아니오 | `fixed`면 영양 DB 에이전트 대신 고정 파이프라인 사용 |
 | `TRACE_LOG` | 아니오 | `off`면 서버 로그에 트레이스를 남기지 않음 |
 
 ## 테스트
@@ -157,6 +185,7 @@ npm test   # API 키 없이 도는 테스트 전부 (scripts/run-tests.mts)
 | 종류 | 파일 | 내용 |
 | --- | --- | --- |
 | 그래프 분기 | `test-graphs-offline.mts` | Claude 대신 **고정 응답**을 넣어 재분석·재생성 분기, 최대 시도 후 종료, 피드백 전달, DB 근거 계산, 인원 제한을 확인 (9개 시나리오) |
+| 에이전트 | `test-agent.mts` | 영양 DB 에이전트: 바로 제출, 재검색 후 제출, 지어낸 code 거부, 글로만 답할 때, 턴 제한, 잘못된 제출 형식 재시도, 그래프에 꽂았을 때 (7개 시나리오) |
 | 트레이싱 | `test-trace.mts` | 노드·LLM 호출 기록 순서(재분석 포함), 토큰 합계와 비용 계산, 동시 요청 분리, 실패해도 트레이스가 남는지, 평가 통계(백분위) |
 | 단위 | `test-goal` `test-photo-eval` `test-eval-metrics` `test-draft` `test-portion-recent` `test-voice` | 목표 칼로리·개인 목표, 사진 평가 채점, 평가 채점, 편집 표, 분량 환산, 음성 입력 다듬기 |
 | 출력 확인 | `test-food-check` `test-swap-check` `test-next-check` | 검사 규칙 결과를 출력 |
@@ -175,16 +204,23 @@ npx tsx --env-file=.env.local scripts/test-plan-loop.mts
 
 ## 평가
 
-음식 분석 정확도를 숫자로 재는 평가 세트가 있습니다 (`eval/cases.json`, 41건·52개 항목). 정답은 **식약처 DB의 100g당 값 × 정답 중량**이고, 같은 입력을 *DB 근거(현재 앱)* 와 *AI 추정만(DB 단계 생략)* 두 방식으로 돌려 비교합니다.
+음식 분석 정확도를 숫자로 재는 평가 세트가 있습니다 (`eval/cases.json`, 41건·52개 항목). 정답은 **식약처 DB의 100g당 값 × 정답 중량**이고, 같은 입력을 *AI 추정만(DB 단계 생략)*, *고정 파이프라인*, *영양 DB 에이전트(현재 앱)* 등 여러 방식으로 돌려 비교합니다.
 
-| 지표 (전체 52개 항목) | DB 근거 | AI 추정만 |
-| --- | ---: | ---: |
-| 칼로리 평균 오차 (MAPE) | **1.0%** | 16.5% |
-| ±10% 이내 | **94.2%** | 30.8% |
-| ±20% 이내 | **100%** | 73.1% |
-| 단백질 평균 오차 | **0.2g** | 2.4g |
-| DB 매칭 정확도 | 100% | - |
-| 평균 응답 시간 | 3.2s | 2.1s |
+| 지표 (전체 52개 항목) | AI 추정만 | 고정 파이프라인 | **DB 에이전트 (앱 기본)** |
+| --- | ---: | ---: | ---: |
+| 칼로리 평균 오차 (MAPE) | 19.5% | 1.1% | 1.7% |
+| ±10% 이내 | 36.5% | 94.2% | 90.4% |
+| ±20% 이내 | 69.2% | 98.1% | 98.1% |
+| 단백질 평균 오차 | 2.7g | 0.2g | 0.2g |
+| DB 매칭 정확도 | - | 100% | 100% |
+| 응답 시간 평균 / p95 | 2.8s / 5.3s | 4.2s / 6.7s | 4.0s / 7.8s |
+| LLM 호출 (건당) | 1회 | 2회 (Sonnet 2) | 2회 (Sonnet 1 + Haiku 1) |
+| 비용 (건당) | $0.0072 | $0.0104 | **$0.0074** |
+
+- **DB 근거의 효과:** 칼로리 오차가 19.5% → 1~2%로 줄어듭니다.
+- **고정 파이프라인 → 에이전트:** DB 매칭 정확도는 같고 건당 비용이 29% 낮습니다. 오차가 조금 오른 건 "찐고구마"에 평가가 함께 인정하는 다른 항목(고구마_찐고구마)을 고른 것과, 분석 단계의 중량 추정 흔들림(식빵 70g → 80g) 때문입니다.
+- **검색이 어려운 상황 (검색어 없이 음식 이름만):** 고정 파이프라인은 닭가슴살 2건을 못 찾아 AI 값으로 남겼고(DB 근거 96.2%), 에이전트는 스스로 4번 다시 검색해 1건을 더 찾았습니다(98.1%). 전체 표는 [`eval/REPORT.md`](eval/REPORT.md).
+- 시간·토큰·비용은 트레이스에서 잰 값이고, 케이스별 노드·LLM·도구 호출 기록은 `eval/results/*.json`의 `spans`에 있습니다.
 
 - **A세트(26건)** 는 "김치찌개 400g"처럼 중량을 주고 *음식을 맞게 찾고 계산하는지* 를, **B세트(15건)** 는 "라면1"처럼 일상 표현으로 *분량 추정* 까지 봅니다.
 - 평가로 찾은 버그: "라면1"을 건면 중량(120g)으로 잡고 조리된 라면의 100g당 값을 곱해 **78% 과소 계산** → "조리 후 먹는 상태 중량" 규칙을 추가해 해결 (B세트 MAPE 9.6% → 2.1%).
@@ -193,7 +229,8 @@ npx tsx --env-file=.env.local scripts/test-plan-loop.mts
 - 실행하면 `eval/results/*.json`(케이스별 결과)과 `eval/REPORT.md`(표와 오차 큰 항목)가 갱신됩니다.
 
 ```bash
-npx tsx --env-file=.env.local scripts/eval-parse.mts            # 두 방식 모두 (약 200회 호출)
+npx tsx --env-file=.env.local scripts/eval-parse.mts                       # 고정·에이전트·AI만 (약 $1)
+npx tsx --env-file=.env.local scripts/eval-parse.mts --mode agent,agent-noq  # 방식 골라서
 npx tsx --env-file=.env.local scripts/eval-parse.mts --mode db --set B --limit 5
 ```
 

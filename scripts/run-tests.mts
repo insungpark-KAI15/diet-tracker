@@ -7,6 +7,7 @@ import path from "node:path";
 const TESTS = [
   "test-graphs-offline", // 그래프 분기 (고정 응답)
   "test-trace", // 노드·LLM 트레이스, 토큰·비용
+  "test-agent", // 영양 DB 에이전트 도구 호출 루프
   "test-goal",
   "test-photo-eval",
   "test-eval-metrics",
