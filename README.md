@@ -196,7 +196,7 @@ npm run dev            # http://localhost:3000
 | 환경변수 | 필수 | 설명 |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | 예 | Claude API 키 |
-| `DATABASE_URL` | 문서 Q&A 배포 시 | Neon Postgres 연결 주소. 넣은 뒤 `npx tsx --env-file=.env.local scripts/load-docs.mts`를 한 번 실행 |
+| `DATABASE_URL` | 문서 Q&A 배포 시 | 문서 DB(Neon) 주소. 관리자 주소로 `scripts/load-docs.mts`를 한 번 실행한 뒤 `GRANT SELECT ON doc_chunks TO diet_app`, 배포에는 읽기만 되는 `diet_app` 주소를 넣음 |
 | `SITE_PASSWORD` | 아니오 | 설정하면 사이트 전체에 Basic Auth (아이디는 아무거나) |
 | `PUBLIC_ACCESS` | 아니오 | `on`이면 `SITE_PASSWORD`가 있어도 비밀번호 없이 공개 |
 | `USAGE_DATABASE_URL` | 배포 시 | 하루 사용 한도 저장소. `ADMIN_DATABASE_URL=... npx tsx scripts/setup-limit.mts`로 만듦. Vercel에서 없으면 AI 기능이 멈춤 |
