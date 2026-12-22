@@ -3,7 +3,7 @@ import { AIMessage, type BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { DEFAULT_MODEL, traceLlm, type ModelId, type Usage } from "./trace";
 
-export const MODELS = { sonnet: "claude-sonnet-5-5", haiku: "claude-haiku-5-5" } as const satisfies Record<
+export const MODELS = { sonnet: "claude-sonnet-5-5", haiku: "claude-haiku-5-5", opus: "claude-opus-5-6" } as const satisfies Record<
   string,
   ModelId
 >;
