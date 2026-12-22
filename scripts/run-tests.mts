@@ -9,6 +9,7 @@ const TESTS = [
   "test-trace", // 노드·LLM 트레이스, 토큰·비용
   "test-agent", // 영양 DB 에이전트 도구 호출 루프
   "test-docs", // 영양 문서 Q&A: 검색, 자료 없음, 인용 확인, 평가 실패 시 보류
+  "test-limit", // 하루 사용 한도, 공개 설정
   "test-goal",
   "test-photo-eval",
   "test-eval-metrics",
@@ -21,7 +22,7 @@ const TESTS = [
   "test-next-check",
 ];
 
-const env = { ...process.env, ANTHROPIC_API_KEY: "", DATABASE_URL: "" }; // 실수로 실제 API를 부르지 않게
+const env = { ...process.env, ANTHROPIC_API_KEY: "", DATABASE_URL: "", USAGE_DATABASE_URL: "" }; // 실수로 실제 API를 부르지 않게
 const failed: string[] = [];
 for (const name of TESTS) {
   const file = path.join("scripts", `${name}.mts`);

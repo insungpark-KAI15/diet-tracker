@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { runNextMeal } from "@/lib/nextMealGraph";
 import { dayMealsSchema, formatDayReport, sumNutrition } from "@/lib/schema";
@@ -22,12 +23,15 @@ export async function POST(req: Request) {
   }
   const missing = missingKeyResponse();
   if (missing) return missing;
+  const gate = await openGate(req, "next", body.data);
+  if (gate.blocked) return gate.blocked;
 
   const { date, goal, meals, rejected, reason } = body.data;
   const remaining = goal - sumNutrition(meals.flatMap((m) => m.items)).calories;
   try {
     const { result, trace } = await traced("next-meal", () =>
       runNextMeal({ report: formatDayReport(date, goal, meals), remaining, rejected, reason }),
+      gate.settle,
     );
     return Response.json({ ...result, trace });
   } catch (e) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { runParseGraph } from "@/lib/parseGraph";
 import { sumNutrition } from "@/lib/schema";
@@ -25,10 +26,12 @@ export async function POST(req: Request) {
   }
   const missing = missingKeyResponse();
   if (missing) return missing;
+  const gate = await openGate(req, "parse", body.data);
+  if (gate.blocked) return gate.blocked;
 
   const { text, image } = body.data;
   try {
-    const { result, trace } = await traced(image ? "parse:photo" : "parse:text", () => runParseGraph({ text, image }));
+    const { result, trace } = await traced(image ? "parse:photo" : "parse:text", () => runParseGraph({ text, image }), gate.settle);
     const { items, people, issues, attempts, log } = result;
     if (items.length === 0) {
       const hint = image ? "사진에서 음식을 찾지 못했습니다." : "음식을 인식하지 못했습니다. 예: 간장1 특란5 버터1 밥1";

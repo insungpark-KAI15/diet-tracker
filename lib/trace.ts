@@ -156,15 +156,22 @@ export function logTrace(trace: Trace) {
   console.log(JSON.stringify({ type: "trace", ...trace }));
 }
 
-/** API 라우트용: 트레이스를 남기고 결과와 요약을 돌려줌. 실패하면 원래 에러를 다시 던짐 */
-export async function traced<T>(name: string, fn: () => Promise<T>): Promise<{ result: T; trace: TraceSummary }> {
+/** API 라우트용: 트레이스를 남기고 결과와 요약을 돌려줌. 실패하면 원래 에러를 다시 던짐.
+ * settle은 성공·실패와 상관없이 실제 비용을 한도에 반영할 때 씀 */
+export async function traced<T>(
+  name: string,
+  fn: () => Promise<T>,
+  settle?: (trace: Trace) => Promise<void>,
+): Promise<{ result: T; trace: TraceSummary }> {
   try {
     const { result, trace } = await withTrace(name, fn);
     logTrace(trace);
+    await settle?.(trace);
     return { result, trace: summaryOf(trace) };
   } catch (e) {
     if (e instanceof TracedError) {
       logTrace(e.trace);
+      await settle?.(e.trace);
       throw e.original;
     }
     throw e;

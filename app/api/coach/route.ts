@@ -1,6 +1,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse, structuredModel } from "@/lib/llm";
 import { coachResultSchema, dayMealsSchema, formatDayReport } from "@/lib/schema";
 import { traced } from "@/lib/trace";
@@ -28,13 +29,15 @@ export async function POST(req: Request) {
   }
   const missing = missingKeyResponse();
   if (missing) return missing;
+  const gate = await openGate(req, "coach", body.data);
+  if (gate.blocked) return gate.blocked;
 
   const { date, goal, meals, targets } = body.data;
   try {
     const model = structuredModel(coachResultSchema, "coach_feedback");
     const { result, trace } = await traced("coach", () => model.invoke([new SystemMessage(PROMPT), new HumanMessage(
         `${formatDayReport(date, goal, meals)}\n${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`,
-      )]));
+      )]), gate.settle);
     return Response.json({ ...result, trace });
   } catch (e) {
     console.error(e);
