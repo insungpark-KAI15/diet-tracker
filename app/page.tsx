@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoachCard } from "@/components/CoachCard";
+import { DocQaView } from "@/components/DocQaView";
 import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
 import { GoalCalculator } from "@/components/GoalCalculator";
@@ -16,7 +17,8 @@ import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type Par
 import { macroRange, targetsFor, type Profile } from "@/lib/goal";
 import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
 
-type Tab = "기록" | "통계";
+type Tab = "기록" | "통계" | "문서 Q&A";
+const TAB_ICON: Record<Tab, string> = { 기록: "📝", 통계: "📊", "문서 Q&A": "📚" };
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("기록");
@@ -167,19 +169,21 @@ export default function Home() {
         />
       </header>
 
-      <nav className="grid grid-cols-2 rounded-xl border p-1 text-sm">
-        {(["기록", "통계"] as const).map((t) => (
+      <nav className="grid grid-cols-3 rounded-xl border p-1 text-sm">
+        {(Object.keys(TAB_ICON) as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`rounded-lg py-1.5 font-medium ${tab === t ? "bg-black text-white dark:bg-white dark:text-black" : "text-gray-500"}`}
           >
-            {t === "기록" ? "📝 기록" : "📊 통계"}
+            {TAB_ICON[t]} {t}
           </button>
         ))}
       </nav>
 
-      {tab === "통계" ? (
+      {tab === "문서 Q&A" ? (
+        <DocQaView />
+      ) : tab === "통계" ? (
         date && (
           <StatsView
             entries={entries}

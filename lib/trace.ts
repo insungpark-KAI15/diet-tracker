@@ -41,6 +41,7 @@ export type Trace = TraceSummary & {
 export const PRICES = {
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  "claude-opus-5-6": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
 } as const;
 export type ModelId = keyof typeof PRICES;
 export const DEFAULT_MODEL: ModelId = "claude-sonnet-5-5";
