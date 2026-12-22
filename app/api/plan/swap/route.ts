@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { targetsSchema } from "@/lib/goal";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { MEALS, planMealSchema } from "@/lib/schema";
 import { runSwap } from "@/lib/swapGraph";
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
   }
   const missing = missingKeyResponse();
   if (missing) return missing;
+  const gate = await openGate(req, "swap", body.data);
+  if (gate.blocked) return gate.blocked;
 
   const { plan, meal, goal, rejected, reason, recentFoods, targets } = body.data;
   const current = plan.meals.find((m) => m.meal === meal)!;
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
       reason,
       recentFoods,
       targets,
-    }));
+    }), gate.settle);
     return Response.json({ ...result, trace });
   } catch (e) {
     console.error(e);

@@ -196,8 +196,12 @@ npm run dev            # http://localhost:3000
 | 환경변수 | 필수 | 설명 |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | 예 | Claude API 키 |
-| `DATABASE_URL` | 문서 Q&A 배포 시 | Neon Postgres 연결 주소. 넣은 뒤 `npx tsx --env-file=.env.local scripts/load-docs.mts`를 한 번 실행 |
+| `DATABASE_URL` | 문서 Q&A 배포 시 | 문서 DB(Neon) 주소. 관리자 주소로 `scripts/load-docs.mts`를 한 번 실행한 뒤 `GRANT SELECT ON doc_chunks TO diet_app`, 배포에는 읽기만 되는 `diet_app` 주소를 넣음 |
 | `SITE_PASSWORD` | 아니오 | 설정하면 사이트 전체에 Basic Auth (아이디는 아무거나) |
+| `PUBLIC_ACCESS` | 아니오 | `on`이면 `SITE_PASSWORD`가 있어도 비밀번호 없이 공개 |
+| `USAGE_DATABASE_URL` | 배포 시 | 하루 사용 한도 저장소. `ADMIN_DATABASE_URL=... npx tsx scripts/setup-limit.mts`로 만듦. Vercel에서 없으면 AI 기능이 멈춤 |
+| `DAILY_REQUEST_LIMIT` | 아니오 | 방문자 한 명이 하루에 쓸 수 있는 AI 횟수 (기본 30) |
+| `DAILY_COST_LIMIT_USD` | 아니오 | 사이트 전체 하루 AI 비용 상한 (기본 1) |
 | `PARSE_GROUNDER` | 아니오 | `fixed`면 영양 DB 에이전트 대신 고정 파이프라인 사용 |
 | `TRACE_LOG` | 아니오 | `off`면 서버 로그에 트레이스를 남기지 않음 |
 
@@ -291,4 +295,4 @@ DB에 맞는 음식이 있으면 영양값은 DB 기준이지만, **중량(g)은
 - [ ] **평가 확대·자동화:** 직접 찍은 사진 세트 수집, CI 자동 실행 (AI Hub 데이터는 해외 API 전송 불가 답변을 받아 제외)
 - [ ] **서버 저장소와 로그인:** 여러 기기 동기화
 - [x] **트레이싱:** 노드·LLM 호출별 시간·토큰·추정 비용 기록 (서버 로그, 화면, 평가 리포트)
-- [ ] **운영 보호:** 사용자별 요청 제한, LLM 비용 상한
+- [x] **운영 보호:** 방문자별 하루 횟수, 사이트 전체 하루 LLM 비용 상한 (`lib/limit.ts`)

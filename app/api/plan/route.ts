@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_PROTEIN_MIN, targetsSchema, targetsText } from "@/lib/goal";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { initialState, MAX_ATTEMPTS, planGraph } from "@/lib/planGraph";
 import { traced } from "@/lib/trace";
@@ -31,6 +32,8 @@ export async function POST(req: Request) {
   }
   const missing = missingKeyResponse();
   if (missing) return missing;
+  const gate = await openGate(req, "plan", body.data);
+  if (gate.blocked) return gate.blocked;
 
   const { date, goal, meals, recentFoods, targets } = body.data;
   const report = `${formatDayReport(date, goal, meals)}
@@ -42,6 +45,16 @@ ${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`;
   const stream = new ReadableStream({
     async start(controller) {
       const send = (e: PlanEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+      // 식단을 짜는 20~40초 동안 아무것도 안 보내면 연결이 끊길 수 있어 빈 줄을 보냄 (화면은 빈 줄을 건너뜀)
+      const ping = () => {
+        try {
+          controller.enqueue(encoder.encode("\n"));
+        } catch {
+          clearInterval(timer); // 사용자가 이미 닫은 연결
+        }
+      };
+      const timer = setInterval(ping, 5000);
+      ping();
       const log: CheckLog[] = [];
       try {
         const { result, trace } = await traced("plan", async () => {
@@ -71,7 +84,7 @@ ${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`;
           }
           if (!plan || !total) throw new Error("빈 결과");
           return { plan, total };
-        });
+        }, gate.settle);
         const last = log[log.length - 1];
         send({
           type: "done",
@@ -85,6 +98,7 @@ ${targetsText(goal, targets ?? { proteinMinG: DEFAULT_PROTEIN_MIN })}`;
         console.error(e);
         send({ type: "error", error: "추천 식단을 만들지 못했습니다. 다시 시도해 주세요." });
       } finally {
+        clearInterval(timer);
         controller.close();
       }
     },

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { runAsk } from "@/lib/docs/askGraph";
 import { docDb } from "@/lib/docs/db";
+import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { traced } from "@/lib/trace";
 
@@ -22,7 +23,9 @@ export async function POST(req: Request) {
   try {
     const db = await docDb();
     if (!db) return Response.json({ error: "문서 DB가 아직 연결되지 않았습니다. (DATABASE_URL)" }, { status: 503 });
-    const { result, trace } = await traced("ask", () => runAsk(db, body.data.question));
+    const gate = await openGate(req, "ask", body.data);
+    if (gate.blocked) return gate.blocked;
+    const { result, trace } = await traced("ask", () => runAsk(db, body.data.question), gate.settle);
     return Response.json({ ...result, trace });
   } catch (e) {
     console.error(e);
