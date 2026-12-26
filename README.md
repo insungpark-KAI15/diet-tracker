@@ -137,7 +137,7 @@ flowchart LR
 - **임의 생성 방지:** 관련 조각이 없으면 답변 모델을 부르지 않습니다. 평가 모델은 통과 여부만 정하고 답변을 고치지 않습니다. 평가 호출이 실패해도 답변을 내보내지 않습니다.
 - **임베딩 대신 검색어 풀어 쓰기:** Anthropic에는 임베딩 API가 없어 Claude 키만으로 돌도록, Haiku가 질문을 문서 표현으로 바꾸고("짜게 먹으면?" → "나트륨 섭취 줄이기") Postgres에서 2글자 조각이 겹치는 정도로 찾습니다. 점수는 후보를 추리는 데만 쓰고, 관련성은 Haiku가 내용을 읽고 정합니다. 문서가 수백 개로 늘면 pgvector 임베딩 검색을 고려하세요.
 - **문서 넣기:** `scripts/extract-docs.mts`(PDF → `data/docs/*.json`, 원문과 대조 후 커밋) → `scripts/load-docs.mts`(JSON → Neon).
-- **평가:** `scripts/eval-docs.mts`가 답해야 할 질문 8개와 문서로 답하면 안 되는 질문 12개를 실제 Claude로 확인합니다 (약 $0.15).
+- **평가:** `scripts/eval-docs.mts`가 답해야 할 질문 11개와 문서로 답하면 안 되는 질문 12개를 실제 Claude로 확인합니다 (약 $0.15).
 - **로컬 개발:** `DATABASE_URL`이 없으면 개발 서버가 메모리 Postgres(PGlite)에 문서를 넣어 씁니다. 배포 환경에서는 Neon이 필요합니다.
 
 ## 기술 스택
