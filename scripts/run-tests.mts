@@ -11,6 +11,7 @@ const TESTS = [
   "test-world-food", // 해외 공공 DB: 검색, 우선순위, 출처 표기
   "test-docs", // 영양 문서 Q&A: 검색, 자료 없음, 인용 확인, 평가 실패 시 보류
   "test-limit", // 하루 사용 한도, 공개 설정
+  "test-water", // 물 목표·마신 양 계산, 라벨 읽기 검사
   "test-goal",
   "test-photo-eval",
   "test-eval-metrics",
