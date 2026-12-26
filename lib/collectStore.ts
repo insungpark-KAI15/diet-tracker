@@ -2,6 +2,7 @@
 import type { z } from "zod";
 import type { collectSchema } from "./collect";
 import { neonDb, type Db } from "./docs/db";
+import type { Inquiry } from "./inquiry";
 
 let testDb: Db | null = null;
 /** 테스트에서만 호출 */
@@ -26,6 +27,17 @@ export async function saveRecord(db: Db, r: Save): Promise<string> {
     r.photo?.split(",")[1] ?? null,
   ]);
   return String(row.status);
+}
+/** 접수번호. 하루 한도를 넘으면 null */
+export async function saveInquiry(db: Db, q: Inquiry, visitor: string): Promise<number | null> {
+  const [row] = await db.query("SELECT diet_data.inquire($1, $2, $3, $4::jsonb, $5) AS id", [
+    visitor,
+    q.message,
+    q.contact,
+    JSON.stringify(q.context),
+    q.shot?.split(",")[1] ?? null,
+  ]);
+  return row.id === null ? null : Number(row.id);
 }
 export const forgetPerson = async (db: Db, person: string) =>
   Number((await db.query("SELECT diet_data.forget($1) AS n", [person]))[0].n);

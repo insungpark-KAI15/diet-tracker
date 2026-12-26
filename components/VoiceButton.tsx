@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { noteError } from "@/lib/inquiry";
 import { listen, type Recognition } from "@/lib/voice";
 
 type RecognitionCtor = new () => Recognition;
@@ -54,7 +55,10 @@ export function VoiceButton({
       rec.current = listen(new Ctor(), {
         text: onText,
         interim: onInterim,
-        error: onError,
+        error: (m) => {
+          noteError("음성 입력", m);
+          onError(m);
+        },
         end: () => {
           setListening(false);
           rec.current = null;

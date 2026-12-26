@@ -5,6 +5,12 @@ import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 export const metadata: Metadata = { title: "데이터 출처와 이용 조건 | imaorol 식단 기록" };
 
 const link = "break-all underline";
+const PROTEIN_SOURCES = [
+  ["65세 이상 1.0~1.2g", "PROT-AGE Study Group, JAMDA 2013;14(8):542", "10.1016/j.jamda.2013.05.021"],
+  ["체중 감량 1.2~1.6g", "Leidy 외, Am J Clin Nutr 2015;101(6):1320S", "10.3945/ajcn.114.084038"],
+  ["규칙적 운동 1.2~2.0g", "AND·DC·ACSM 공동 입장문, J Acad Nutr Diet 2016;116(3):501", "10.1016/j.jand.2015.12.006"],
+  ["활동량이 많을 때 1.4~2.0g", "ISSN 입장문, J Int Soc Sports Nutr 2017;14:20", "10.1186/s12970-017-0177-8"],
+] as const;
 
 export default function SourcesPage() {
   return (
@@ -62,6 +68,25 @@ export default function SourcesPage() {
           </section>
         );
       })}
+
+      <section className="space-y-1 rounded-xl border p-4 text-sm">
+        <h2 className="font-semibold">🎯 목표 칼로리와 개인별 탄단지</h2>
+        <p>
+          칼로리는 2020 한국인 영양소 섭취기준의 에너지필요추정량, 허용 범위는 2025 에너지적정비율(탄수화물 50~65%, 단백질
+          10~20%, 지방 15~30%)입니다. 그 안에서 단백질을 나이·활동량·목표에 맞춰 체중 1kg당 1.0~1.4g으로 정하고, 지방은 25%를
+          기본으로, 나머지를 탄수화물로 두되 60%를 넘는 만큼은 지방으로 옮깁니다. 아래 자료의 범위 안에서 앱이 고른 값이며 의학적 처방이 아닙니다.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          {PROTEIN_SOURCES.map(([label, title, doi]) => (
+            <li key={doi}>
+              {label}:{" "}
+              <a className={link} href={`https://doi.org/${doi}`}>
+                {title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="space-y-1 rounded-xl border p-4 text-sm">
         <h2 className="font-semibold">💧 물 목표</h2>

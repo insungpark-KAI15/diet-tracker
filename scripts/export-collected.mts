@@ -1,4 +1,4 @@
-// 모은 데이터를 저장소 밖 폴더로 내보냄: 기능별 통계, 음식 기록(AI 값과 저장한 값), 사진
+// 모은 데이터를 저장소 밖 폴더로 내보냄: 기능별 통계, 음식 기록(AI 값과 저장한 값), 사진, 문의(화면 사진)
 // 실행: ADMIN_DATABASE_URL=... npx tsx scripts/export-collected.mts <폴더>
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -40,4 +40,14 @@ for (const r of records.filter((x) => x.photo)) {
   const [p] = await db.query("SELECT encode(jpeg, 'base64') AS b FROM diet_data.photos WHERE record_id = $1", [r.id]);
   if (p) writeFileSync(path.join(out, "photos", `${r.id}.jpg`), Buffer.from(String(p.b), "base64"));
 }
-console.log(`기록 ${records.length}건, 사진 ${records.filter((x) => x.photo).length}장 → ${out}`);
+const inquiries = await db.query("SELECT id, created_at::text, message, contact, context, encode(shot, 'base64') AS shot FROM diet_data.inquiries ORDER BY id");
+type Ctx = { page: string; screen: string; browser: string; errors: { at: string; where: string; message: string }[] };
+csv(
+  "inquiries.csv",
+  inquiries.map((q) => {
+    const c = q.context as Ctx;
+    return { id: q.id, at: q.created_at, message: q.message, contact: q.contact, errors: c.errors.map((e) => `${e.where}: ${e.message}`).join("\n"), page: c.page, screen: c.screen, browser: c.browser, shot: q.shot ? `inquiry-${q.id}.jpg` : "" };
+  }),
+);
+for (const q of inquiries) if (q.shot) writeFileSync(path.join(out, `inquiry-${q.id}.jpg`), Buffer.from(String(q.shot), "base64"));
+console.log(`문의 ${inquiries.length}건, 기록 ${records.length}건, 사진 ${records.filter((x) => x.photo).length}장 → ${out}`);

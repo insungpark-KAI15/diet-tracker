@@ -48,14 +48,41 @@ assert.equal(profileError(base), null);
 console.log("test-goal: all passed");
 
 // ── AI 코치·내일 식단에 넘기는 개인 목표
-import { targetsFor, targetsText } from "../lib/goal";
+import { AMDR, macroTarget, targetsFor, targetsSchema, targetsText, type Activity } from "../lib/goal";
 import { checkPlanKeyed, planTotal } from "../lib/planGraph";
 import type { PlanMeal, PlanResult } from "../lib/schema";
 
 assert.deepEqual(targetsFor(2000, null), { proteinMinG: 60 }); // 프로필 없으면 기존 기준
-assert.deepEqual(targetsFor(2160, base), { proteinMinG: 70, aim: "keep" }); // 체중 1g/kg
-assert.equal(targetsFor(1800, { ...base, weightKg: 130 }).proteinMinG, 90); // 20% 상한(1800→90g)
-assert.equal(targetsFor(3000, { ...base, weightKg: 45 }).proteinMinG, 75); // 10% 하한(3000→75g)
+assert.deepEqual(targetsFor(2160, base), { proteinMinG: 70, aim: "keep", pct: { carbs: 60, protein: 13, fat: 27 } }); // 체중 1g/kg
+// 20% 상한에 걸려도 최소와 최대가 겹치지 않음 (맞출 수 있는 목표)
+const capped = targetsFor(1200, { ...base, weightKg: 75, aim: "lose" });
+assert.deepEqual([capped.pct?.protein, capped.proteinMinG], [20, 54]);
+
+// 개인 기준: 같은 2000kcal라도 몸과 생활에 따라 다름
+const t = (o: Partial<Profile>, kcal = 2000) => macroTarget(kcal, { ...base, ...o });
+assert.deepEqual([t({}).perKg, t({ age: 70 }).perKg, t({ aim: "lose" }).perKg, t({ activity: 2 }).perKg, t({ activity: 3, age: 70 }).perKg], [1, 1.2, 1.2, 1.2, 1.4]);
+assert.deepEqual(t({}).pct, { carbs: 60, protein: 14, fat: 26 });
+assert.deepEqual(t({ activity: 3 }).pct, { carbs: 55, protein: 20, fat: 25 });
+// 비만이면 BMI 25 체중(175cm → 76.6kg)으로 계산
+assert.equal(t({ weightKg: 130 }).pct.protein, t({ weightKg: 76.5625 }).pct.protein);
+assert.match(t({ weightKg: 130 }).reasons.join(), /77kg/);
+// 어떤 사람이어도 합이 100%이고 적정 범위 안이며 API 형식에 맞음
+for (const sex of ["male", "female"] as const)
+  for (const age of [19, 40, 65, 100])
+    for (const heightCm of [120, 165, 230])
+      for (const weightKg of [30, 60, 250])
+        for (const activity of [0, 1, 2, 3] as Activity[])
+          for (const aim of ["lose", "keep", "gain"] as const) {
+            const p: Profile = { sex, age, heightCm, weightKg, activity, aim };
+            const g = calcGoal(p)!;
+            const pct = g.target.pct;
+            assert.equal(pct.carbs + pct.protein + pct.fat, 100);
+            for (const k of ["carbs", "protein", "fat"] as const) assert.ok(pct[k] >= AMDR[k][0] && pct[k] <= AMDR[k][1], JSON.stringify([p, pct]));
+            const tg = targetsFor(g.goal, p);
+            targetsSchema.parse(tg);
+            assert.ok(tg.proteinMinG < macroRange(g.goal).protein[1]);
+          }
+assert.match(targetsText(2000, targetsFor(2000, base)), /맞춘 기준.*탄수화물 60% · 단백질 14% · 지방 26%/);
 assert.match(targetsText(2000, { proteinMinG: 70, aim: "lose" }), /탄수화물 250~325g.*단백질 최소 70g, 최대 100g.*지방 33~67g.*감량/);
 
 // 내일 식단 검사: 비율은 에너지적정비율, 단백질 최소는 개인값

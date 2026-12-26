@@ -35,7 +35,7 @@ export function GoalCalculator({
   return (
     <div className="space-y-3 rounded-lg border border-emerald-300 bg-emerald-50/50 p-3 text-sm dark:border-emerald-800 dark:bg-emerald-950/30">
       <div className="flex items-center justify-between">
-        <div className="font-medium">🎯 목표 칼로리 계산</div>
+        <div className="font-medium">🎯 내 몸에 맞는 기준</div>
         <button onClick={onClose} className="text-gray-400" aria-label="닫기">
           ✕
         </button>
@@ -104,33 +104,38 @@ export function GoalCalculator({
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             {(
               [
-                ["탄수화물", r.macros.carbs, AMDR.carbs],
-                ["단백질", r.macros.protein, AMDR.protein],
-                ["지방", r.macros.fat, AMDR.fat],
+                ["탄수화물", "carbs"],
+                ["단백질", "protein"],
+                ["지방", "fat"],
               ] as const
-            ).map(([label, [lo, hi], [plo, phi]]) => (
+            ).map(([label, k]) => (
               <div key={label} className="rounded bg-gray-100 p-1.5 dark:bg-gray-800">
                 <div className="text-gray-500">{label}</div>
-                <div className="font-medium">
-                  {lo}–{hi}g
-                </div>
+                <div className="text-base font-semibold">{r.target.pct[k]}%</div>
+                <div className="font-medium">{r.target.grams[k]}g</div>
                 <div className="text-gray-400">
-                  {plo}–{phi}%
+                  적정 {AMDR[k][0]}–{AMDR[k][1]}%
                 </div>
               </div>
             ))}
           </div>
+          <ul className="list-disc space-y-0.5 pl-4 text-xs text-gray-600 dark:text-gray-300">
+            {r.target.reasons.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
           <button
             onClick={() => onApply(r.goal, p)}
             className="w-full rounded-lg brand-fill py-2 font-medium"
           >
-            목표로 설정
+            내 기준으로 설정
           </button>
         </div>
       )}
       <div className="text-[11px] leading-snug text-gray-400">
-        한국인 영양소 섭취기준(보건복지부) 2020 에너지필요추정량 공식, 2025 에너지적정비율 기준. 임신·수유, 질환이
-        있으면 전문가와 상의하세요.
+        한국인 영양소 섭취기준(보건복지부) 2020 에너지필요추정량 공식, 2025 에너지적정비율 기준. 개인별 단백질 양의
+        근거는 화면 아래 데이터 출처에 있어요. 임신·수유 중이거나 신장 질환 등 질환이 있으면 이 기준을 쓰지 말고 전문가와
+        상의하세요.
       </div>
     </div>
   );

@@ -2,9 +2,10 @@
 // 실행: npx tsx scripts/test-collect.mts
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { POST as INQUIRE } from "../app/api/inquiry/route";
 import { POST } from "../app/api/collect/route";
 import { choose, collectSchema, contribute, forgetMe, loadConsent, type Parsed } from "../lib/collect";
-import { COLLECT_GRANTS, COLLECT_SCHEMA, DAILY_PER_PERSON, KEEP_DAYS } from "../lib/collectSchema";
+import { COLLECT_GRANTS, COLLECT_SCHEMA, DAILY_PER_PERSON, INQUIRY_PER_VISITOR, KEEP_DAYS } from "../lib/collectSchema";
 import { purgeOld, setCollectDb } from "../lib/collectStore";
 import type { Db } from "../lib/docs/db";
 import { toDraft, withNutrient } from "../lib/draft";
@@ -98,5 +99,26 @@ for (const [ip, ok] of [["1.1.1.1", true], ["1.1.1.1", false], ["2.2.2.2", true]
 const [f] = await db.query("SELECT name, ok, failed, ms_total::int ms FROM diet_usage.features");
 assert.deepEqual(f, { name: "parse:text", ok: 2, failed: 1, ms: 300 });
 assert.equal((await db.query("SELECT visitors FROM diet_usage.days"))[0].visitors, 2);
+
+// 9) 문의: 저장, 빈 문의·JPEG 아닌 사진 거절, 방문자별 한도, 앱 계정은 못 읽음, 보관 기간
+const inquiry = { message: "분석이 안 돼요", contact: "", context: { page: "/", screen: "390x800", browser: "t", errors: [] as object[] } };
+const ask = (b: object, ip = "9.9.9.9") => INQUIRE(new Request("http://x", { method: "POST", headers: { "x-forwarded-for": ip }, body: JSON.stringify(b) }));
+await pg.exec("SET ROLE diet_app");
+assert.equal((await (await ask({ ...inquiry, shot: "data:image/jpeg;base64,/9j/AAAA" })).json()).id, 1);
+await assert.rejects(pg.query("SELECT * FROM diet_data.inquiries"), /permission denied/);
+await pg.exec("RESET ROLE");
+assert.equal((await ask({ ...inquiry, message: " " })).status, 400);
+assert.equal((await ask({ ...inquiry, message: "", context: { ...inquiry.context, errors: [{ at: "", where: "/api/parse 502", message: "오류" }] } })).status, 200);
+assert.equal((await ask({ ...inquiry, shot: "data:image/svg+xml;base64,AAAA" })).status, 400);
+const [q] = await db.query("SELECT visitor, shot IS NOT NULL AS shot FROM diet_data.inquiries WHERE id = 1");
+assert.ok(q.shot && !String(q.visitor).includes("9.9.9.9"));
+for (let i = 2; i < INQUIRY_PER_VISITOR; i++) await ask(inquiry);
+assert.deepEqual([(await ask(inquiry)).status, (await ask(inquiry, "8.8.8.8")).status], [429, 200]);
+await pg.exec("UPDATE diet_data.inquiries SET created_at = now() - interval '8 days'");
+await purgeOld(db);
+assert.equal((await db.query("SELECT count(visitor)::int n FROM diet_data.inquiries"))[0].n, 0);
+await pg.exec(`UPDATE diet_data.inquiries SET created_at = now() - interval '${KEEP_DAYS + 1} days'`);
+await purgeOld(db);
+assert.equal(await count("inquiries"), 0);
 
 console.log("데이터 모으기 테스트 통과");
