@@ -2,8 +2,9 @@
 // 실행: npx tsx scripts/test-docs.mts
 import assert from "node:assert/strict";
 import type { BaseMessage } from "@langchain/core/messages";
-import { checkCitations, MAX_ANSWER_ATTEMPTS, NO_DOCS, runAsk } from "../lib/docs/askGraph";
+import { checkCitations, FOOD_ONLY, MAX_ANSWER_ATTEMPTS, NO_DOCS, runAsk } from "../lib/docs/askGraph";
 import { loadDoc, searchChunks } from "../lib/docs/db";
+import { foodFacts } from "../lib/docs/foodFacts";
 import { localDb } from "../lib/docs/localDb";
 import { chunkPage, quoteIn, type SourceDoc } from "../lib/docs/text";
 import { setFakeLLM } from "../lib/llm";
@@ -43,7 +44,7 @@ const quote = "하루 2,300mg이다";
 const good = { answerable: true, answer: "하루 2,300mg입니다. [1]", citations: [{ id: 1, quote }] };
 const pass = { grounded: true, relevant: true, unsupported: [], reason: "자료와 같음" };
 const fail = { grounded: false, relevant: true, unsupported: ["혈압이 낮아진다"], reason: "근거 없는 내용" };
-const found = { doc_queries: [{ queries: ["나트륨 위험감소섭취량"] }], doc_select: [{ ids: [1] }] };
+const found = { doc_queries: [{ queries: ["나트륨 위험감소섭취량"], foods: [] }], doc_select: [{ ids: [1] }] };
 
 await test("검색: 띄어쓰기가 달라도 찾고, 무관한 검색어는 결과 없음", async () => {
   const [top] = await searchChunks(db, ["나트륨 만성질환위험감소 섭취량"]);
@@ -84,7 +85,7 @@ await test("인용: 번호 짝이 안 맞으면 거부", async () => {
 });
 
 await test("자료가 검색되지 않으면 답변·평가 LLM을 부르지 않음", async () => {
-  const calls = script({ doc_queries: [{ queries: ["제주공항 항공편"] }] });
+  const calls = script({ doc_queries: [{ queries: ["제주공항 항공편"], foods: [] }] });
   const r = await runAsk(db, "제주공항 막차?");
   assert.equal(r.status, "no_docs");
   assert.equal(r.message, NO_DOCS);
@@ -138,6 +139,40 @@ await test("지어낸 인용은 평가 LLM까지 가지 않고 보류", async ()
 await test("평가 호출이 실패하면 답변을 내보내지 않고 오류", async () => {
   script({ ...found, doc_answer: [good] }); // doc_eval 응답 없음 → 예외
   await assert.rejects(runAsk(db, Q));
+});
+
+await test("음식 이름: 김치는 종류별로, DB 값 그대로", () => {
+  const facts = foodFacts(["김치"]);
+  assert.deepEqual(facts.map((f) => f.name), ["배추김치", "깍두기", "총각김치", "파김치", "백김치"]);
+  assert.equal(facts[0].kcal, 38);
+  assert.equal(facts[0].sodium, 551);
+});
+
+await test("음식 이름: 이름만 비슷한 음식은 보여 주지 않음", () => {
+  assert.deepEqual(foodFacts(["콜라", "나트륨", "constructor", "", "?"]), []);
+  assert.deepEqual(foodFacts(["비빔밥", "아메리카노", "비빔밥"]).map((f) => f.name), ["비빔밥", "커피 아메리카노"]);
+  assert.deepEqual(foodFacts(["김치", "비빔밥"]).map((f) => f.name).slice(0, 2), ["배추김치", "비빔밥"]);
+  assert.ok(foodFacts(["사과"])[0].name.startsWith("사과"));
+  for (const n of ["커피", "계란", "달걀", "삶은 계란", "닭가슴살", "삼겹살", "치킨"]) assert.ok(foodFacts([n]).length, n);
+});
+
+await test("문서에 없는 음식 질문 → 답변 LLM 없이 음식 정보만", async () => {
+  const calls = script({ doc_queries: [{ queries: ["김치"], foods: ["김치"] }] });
+  const r = await runAsk(db, "김치");
+  assert.equal(r.status, "food");
+  assert.equal(r.message, FOOD_ONLY);
+  assert.equal(r.foods.length, 5);
+  assert.deepEqual(calls.map((c) => c.name), ["doc_queries"]);
+});
+
+await test("문서 답변이 있으면 음식 정보를 함께, 보류여도 음식 정보는 남음", async () => {
+  const doc_queries = [{ queries: ["나트륨 위험감소섭취량"], foods: ["라면"] }];
+  script({ ...found, doc_queries, doc_answer: [good], doc_eval: [pass] });
+  const ok = await runAsk(db, "라면 나트륨은 하루 기준에 얼마나 돼?");
+  assert.deepEqual([ok.status, ok.foods[0].name], ["answered", "라면"]);
+  script({ ...found, doc_queries, doc_answer: [good], doc_eval: [fail] });
+  const held = await runAsk(db, "라면 나트륨은 하루 기준에 얼마나 돼?");
+  assert.deepEqual([held.status, held.foods.length], ["held", 1]);
 });
 
 setFakeLLM(null);
