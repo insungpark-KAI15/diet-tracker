@@ -5,7 +5,15 @@ import type { FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
 import { traceText } from "@/lib/traceFormat";
 
+const NUTRIENTS = [
+  ["calories", "kcal"],
+  ["carbs_g", "탄"],
+  ["protein_g", "단"],
+  ["fat_g", "지"],
+] as const;
+
 // 음식 목록 편집 표 — 새 기록 입력과 저장된 기록 편집에서 함께 사용
+// 좁은 화면(휴대폰)에서는 음식마다 두 줄: 이름·수량·단위·빼기 / kcal·탄·단·지
 export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void }) {
   const update = (i: number, patch: (it: DraftItem) => DraftItem) =>
     onChange(items.map((it, j) => (j === i ? patch(it) : it)));
@@ -13,8 +21,8 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
   return (
     <div className="space-y-1">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-gray-500">
+        <table className="w-full text-sm max-sm:block">
+          <thead className="text-gray-500 max-sm:hidden">
             <tr>
               <th className="text-left">음식</th>
               <th>수량</th>
@@ -26,10 +34,13 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
               <th />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block max-sm:divide-y max-sm:divide-gray-200 dark:max-sm:divide-gray-800">
             {items.map((it, i) => (
-              <tr key={i} className={it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}>
-                <td className="whitespace-nowrap">
+              <tr
+                key={i}
+                className={`max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-1 max-sm:gap-y-1.5 max-sm:py-2 ${it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}
+              >
+                <td className="whitespace-nowrap sm:py-0.5 max-sm:flex max-sm:min-w-0 max-sm:basis-[calc(100%-9rem)] max-sm:items-center">
                   {it.warn && (
                     <span title={it.warn} className="mr-0.5 cursor-help" aria-label="영양정보 확인 필요">
                       ⚠️
@@ -40,29 +51,37 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                     value={it.name}
                     placeholder="음식 이름"
                     onChange={(e) => update(i, (x) => ({ ...x, name: e.target.value }))}
-                    className="w-28 rounded border px-1"
+                    aria-label="음식 이름"
+                    title={it.name}
+                    className="w-40 rounded border px-1 max-sm:w-0 max-sm:grow"
                   />
                 </td>
-                <td>
+                <td className="text-center max-sm:w-12">
                   <NumInput
                     value={it.quantity}
                     onChange={(q) => update(i, (x) => withQuantity(x, q))}
-                    className="w-14"
+                    className="w-12 max-sm:w-full"
                   />
                 </td>
-                <td>
+                <td className="text-center max-sm:w-16">
                   <UnitCell it={it} onChange={(next) => update(i, () => next)} />
                 </td>
-                {(["calories", "carbs_g", "protein_g", "fat_g"] as const).map((k) => (
-                  <td key={k}>
-                    <NumInput
-                      value={it[k]}
-                      onChange={(v) => update(i, (x) => withNutrient(x, k, v))}
-                      className="w-14"
-                    />
+                {NUTRIENTS.map(([k, label]) => (
+                  <td
+                    key={k}
+                    className={`text-center max-sm:order-1 max-sm:min-w-0 max-sm:grow ${k === "calories" ? "max-sm:basis-[26%]" : "max-sm:basis-[20%]"}`}
+                  >
+                    <label className="max-sm:flex max-sm:items-center max-sm:gap-1">
+                      <span className="text-xs text-gray-500 sm:sr-only">{label}</span>
+                      <NumInput
+                        value={it[k]}
+                        onChange={(v) => update(i, (x) => withNutrient(x, k, v))}
+                        className="w-12 max-sm:w-0 max-sm:grow max-sm:px-0.5"
+                      />
+                    </label>
                   </td>
                 ))}
-                <td>
+                <td className="max-sm:w-5 max-sm:text-center">
                   <button
                     onClick={() => onChange(items.filter((_, j) => j !== i))}
                     className="text-red-500"
@@ -91,7 +110,8 @@ function UnitCell({ it, onChange }: { it: DraftItem; onChange: (it: DraftItem) =
       <input
         value={it.unit}
         onChange={(e) => onChange({ ...it, unit: e.target.value })}
-        className="w-14 rounded border px-1 text-right"
+        aria-label="단위"
+        className="w-14 rounded border px-1 text-right max-sm:w-full"
       />
     );
   }
@@ -101,7 +121,7 @@ function UnitCell({ it, onChange }: { it: DraftItem; onChange: (it: DraftItem) =
       onChange={(e) => onChange(withUnit(it, opts[Number(e.target.value)]))}
       aria-label={`${it.name || "항목"} 단위`}
       title="단위를 바꾸면 먹은 양은 그대로 두고 수량만 환산해요"
-      className="w-20 rounded border bg-transparent px-1 text-right"
+      className="w-20 rounded border bg-transparent px-1 text-right max-sm:w-full"
     >
       {opts.map((o, k) => (
         <option key={o.label} value={k}>
