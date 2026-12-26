@@ -19,7 +19,7 @@ import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { mergeTranscript } from "@/lib/voice";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
-import { macroRange, targetsFor, type Profile } from "@/lib/goal";
+import { macroRange, macroTarget, targetsFor, type Profile } from "@/lib/goal";
 import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
 
 type Tab = "기록" | "통계" | "문서 Q&A";
@@ -83,6 +83,7 @@ export default function Home() {
   // 목표 칼로리 기준 탄단지 범위(한국인 영양소 섭취기준)와 AI에 넘길 개인 목표
   const targets = useMemo(() => targetsFor(goal, profile), [goal, profile]);
   const range = useMemo(() => macroRange(goal), [goal]);
+  const mine = useMemo(() => (profile ? macroTarget(goal, profile) : null), [goal, profile]);
   const isToday = date === today;
 
   async function analyze() {
@@ -297,21 +298,34 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-2 text-center text-sm">
               {(
                 [
-                  ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4, `${range.carbs[0]}~${range.carbs[1]}g`],
-                  ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4, `${targets.proteinMinG}~${range.protein[1]}g`],
-                  ["지방", dayTotal.fat_g, dayTotal.fat_g * 9, `${range.fat[0]}~${range.fat[1]}g`],
+                  ["탄수화물", dayTotal.carbs_g, dayTotal.carbs_g * 4, "carbs"],
+                  ["단백질", dayTotal.protein_g, dayTotal.protein_g * 4, "protein"],
+                  ["지방", dayTotal.fat_g, dayTotal.fat_g * 9, "fat"],
                 ] as const
-              ).map(([label, g, kcal, target]) => (
+              ).map(([label, g, kcal, k]) => (
                 <div key={label} className="rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
                   <div className="text-gray-500">{label}</div>
                   <div className="font-semibold">{g}g</div>
                   <div className="text-xs text-gray-500">{Math.round((kcal / macroKcal) * 100)}%</div>
-                  <div className="text-[11px] text-gray-400" title="목표 칼로리 기준 권장 범위 (한국인 영양소 섭취기준)">
-                    목표 {target}
-                  </div>
+                  {mine ? (
+                    <div className="text-[11px] text-gray-500" title={`적정 범위 ${range[k][0]}~${range[k][1]}g (한국인 영양소 섭취기준)`}>
+                      내 기준
+                      <br />
+                      {mine.grams[k]}g · {mine.pct[k]}%
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-gray-400" title="목표 칼로리 기준 권장 범위 (한국인 영양소 섭취기준)">
+                      일반 {range[k][0]}~{range[k][1]}g
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
+            {!mine && !calcOpen && (
+              <button onClick={() => setCalcOpen(true)} className="w-full rounded-lg border border-emerald-400 py-2 text-sm">
+                🎯 키·몸무게·나이로 내게 맞는 탄단지 기준 잡기
+              </button>
+            )}
           </section>
 
           {date && (

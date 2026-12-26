@@ -21,7 +21,7 @@ export function CoachCard({
   dayEntries: MealEntry[];
 }) {
   // 기록이나 목표가 바뀌면 sig가 달라져서 "다시 받기"를 안내
-  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
+  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${targets.pct ? Object.values(targets.pct).join("/") : ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
   const { result: r, stale, loading, error, request, update } = useCachedAi<CoachResult>("coach", "/api/coach", date, sig);
   const ask = () => request({ date, goal, meals: toDayMeals(dayEntries), targets });
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Targets } from "@/lib/goal";
 import { postJson } from "@/lib/image";
+import { noteError } from "@/lib/inquiry";
 import {
   MEALS,
   planTotal,
@@ -36,7 +37,7 @@ export function PlanCard({
   dayEntries: MealEntry[];
   recentFoods: string[];
 }) {
-  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
+  const sig = `${goal}|${targets.proteinMinG}|${targets.aim ?? ""}|${targets.pct ? Object.values(targets.pct).join("/") : ""}|${dayEntries.map((e) => `${e.id}:${e.updatedAt ?? 0}`).join(",")}`;
   const { result: plan, stale, loading, error, request, update } = useCachedAi<PlanResponse>(
     "plan",
     "/api/plan",
@@ -109,7 +110,9 @@ export function PlanCard({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        throw new Error(data?.error ?? `서버 응답 오류 (${res.status}). 잠시 후 다시 시도해 주세요.`);
+        const message = data?.error ?? `서버 응답 오류 (${res.status}). 잠시 후 다시 시도해 주세요.`;
+        noteError(`/api/plan ${res.status}`, message);
+        throw new Error(message);
       }
       let result: PlanResponse | null = null;
       let failure = "";
@@ -130,7 +133,11 @@ export function PlanCard({
         } else if (e.type === "done") result = e.result;
         else if (e.type === "error") failure = e.error;
       });
-      if (failure || !result) throw new Error(failure || "추천 결과를 받지 못했습니다.");
+      if (failure || !result) {
+        const message = failure || "추천 결과를 받지 못했습니다.";
+        noteError("/api/plan", message);
+        throw new Error(message);
+      }
       return result;
     });
   };

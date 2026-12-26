@@ -78,12 +78,58 @@ export function macroRange(kcal: number): MacroRange {
   return { carbs: g("carbs"), protein: g("protein"), fat: g("fat") };
 }
 
+// ── 개인별 탄단지 기준: 단백질을 몸에 맞게 먼저 정하고, 나머지를 적정비율 안에서 나눔
+// 단백질 g/kg 근거 (화면 출처: app/sources/page.tsx)
+//   기본 1.0  한국인 권장섭취량(0.91)보다 조금 여유 있게
+//   65세 이상 1.2  PROT-AGE 1.0~1.2 (JAMDA 2013;14:542)
+//   감량 1.2  1.2~1.6 (Am J Clin Nutr 2015;101:1320S)
+//   활동적 1.2  1.2~2.0 (AND·DC·ACSM, J Acad Nutr Diet 2016;116:501) / 매우 활동적 1.4  1.4~2.0 (ISSN 2017;14:20)
+const FAT_PCT = 25; // 적정비율(15~30%) 안에서 앱이 정한 값
+const CARBS_PCT_MAX = 60; // 적정비율 끝(65%)에 붙지 않게, 넘는 만큼은 지방으로 (단백질 최소 10%여도 지방 30% 이내)
+const FULL_WEIGHT_BMI = 25; // 이보다 무거우면 체지방만큼 단백질이 늘지 않게 이 BMI의 체중으로 계산
+
+export type MacroTarget = {
+  pct: { carbs: number; protein: number; fat: number };
+  grams: { carbs: number; protein: number; fat: number };
+  perKg: number; // 체중 1kg당 단백질 기준
+  reasons: string[]; // 왜 이렇게 정했는지 (화면 표시용)
+};
+
+export function macroTarget(kcal: number, p: Profile): MacroTarget {
+  const needs: [number, string][] = [[1.0, "기본"]];
+  if (p.age >= 65) needs.push([1.2, "65세 이상은 근육을 지키려고"]);
+  if (p.aim === "lose") needs.push([1.2, "감량 중 근육을 지키려고"]);
+  if (p.aim === "gain") needs.push([1.2, "체중을 늘릴 때 근육을 만들려고"]);
+  if (p.activity === 2) needs.push([1.2, "규칙적으로 운동해서"]);
+  if (p.activity === 3) needs.push([1.4, "운동·활동량이 많아서"]);
+  const perKg = Math.max(...needs.map(([n]) => n));
+  const why = needs.filter(([n]) => n === perKg).map(([, t]) => t);
+  const full = FULL_WEIGHT_BMI * (p.heightCm / 100) ** 2;
+  const weight = Math.min(p.weightKg, full);
+
+  const want = weight * perKg;
+  const raw = ((want * KCAL_PER_G.protein) / kcal) * 100;
+  const protein = Math.min(AMDR.protein[1], Math.max(AMDR.protein[0], Math.round(raw)));
+  const fat = Math.max(FAT_PCT, 100 - protein - CARBS_PCT_MAX);
+  const pct = { carbs: 100 - protein - fat, protein, fat };
+  const g = (k: keyof typeof pct) => Math.round((kcal * pct[k]) / 100 / KCAL_PER_G[k]);
+
+  const reasons = [
+    perKg === 1 ? "단백질은 체중 1kg당 1g으로 잡았어요." : `${why.join(", ")} 단백질을 체중 1kg당 ${perKg}g으로 잡았어요.`,
+  ];
+  if (weight < p.weightKg) reasons.push(`단백질은 체지방을 고려해 BMI ${FULL_WEIGHT_BMI}에 해당하는 체중(${Math.round(full)}kg)으로 계산했어요.`);
+  if (raw > AMDR.protein[1] + 0.5) reasons.push(`단백질이 적정 범위를 넘지 않게 ${AMDR.protein[1]}%까지만 잡았어요.`);
+  if (raw < AMDR.protein[0] - 0.5) reasons.push(`단백질을 적정 범위의 최소인 ${AMDR.protein[0]}%로 올렸어요.`);
+  return { pct, grams: { carbs: g("carbs"), protein: g("protein"), fat: g("fat") }, perKg, reasons };
+}
+
 export type GoalResult = {
   eer: number; // 에너지필요추정량 (유지 칼로리)
   goal: number; // 목표 반영, 10kcal 단위
   floored: boolean; // 최저선에 걸려 올렸는지
   bmi: number;
-  macros: MacroRange;
+  macros: MacroRange; // 모두에게 같은 적정 범위
+  target: MacroTarget; // 이 사람의 기준
 };
 
 export function calcGoal(p: Profile): GoalResult | null {
@@ -100,6 +146,7 @@ export function calcGoal(p: Profile): GoalResult | null {
     floored: capped > raw,
     bmi: Math.round(bmi(p) * 10) / 10,
     macros: macroRange(goal),
+    target: macroTarget(goal, p),
   };
 }
 
@@ -113,26 +160,28 @@ export const DEFAULT_PROFILE: Profile = {
 };
 
 // ── AI 코치·내일 식단에 넘기는 개인 목표
-// 비율은 공통(AMDR), 개인별로 다른 건 단백질 최소량과 감량/유지/증량
+// 허용 범위는 공통(AMDR), 개인별로 다른 건 탄단지 기준 비율, 단백질 최소량, 감량/유지/증량
 export const targetsSchema = z.object({
   proteinMinG: z.number().min(0).max(400),
   aim: z.enum(["lose", "keep", "gain"]).optional(),
+  pct: z.object({ carbs: z.number().min(50).max(65), protein: z.number().min(10).max(20), fat: z.number().min(15).max(30) }).optional(),
 });
 export type Targets = z.infer<typeof targetsSchema>;
 
 // 체중을 모를 때 단백질 최소 기준 (기존 앱 규칙)
 export const DEFAULT_PROTEIN_MIN = 60;
 
-/** 단백질 최소 = 체중 1kg당 1g, 단 목표 칼로리의 10~20% 범위 안으로 */
+/** 단백질 최소는 개인 기준량. 단, 상한(20%)과 겹쳐 맞출 수 없는 목표가 되지 않게 상한의 90%까지만 */
 export function targetsFor(goal: number, profile: Profile | null): Targets {
   if (!profile) return { proteinMinG: DEFAULT_PROTEIN_MIN };
-  const [lo, hi] = macroRange(goal).protein;
-  return { proteinMinG: Math.min(hi, Math.max(lo, Math.round(profile.weightKg))), aim: profile.aim };
+  const t = macroTarget(goal, profile);
+  return { proteinMinG: Math.min(t.grams.protein, Math.round(macroRange(goal).protein[1] * 0.9)), aim: profile.aim, pct: t.pct };
 }
 
 /** 프롬프트용 한 줄 요약 */
 export function targetsText(goal: number, t: Targets) {
   const m = macroRange(goal);
+  const own = t.pct ? ` · 이 사용자에게 맞춘 기준(신체 정보로 계산, 이 비율에 가깝게): 탄수화물 ${t.pct.carbs}% · 단백질 ${t.pct.protein}% · 지방 ${t.pct.fat}%` : "";
   const aim = t.aim ? ` · 목표: ${AIMS[t.aim].label}` : "";
-  return `탄단지 목표(한국인 영양소 섭취기준 에너지적정비율): 탄수화물 ${m.carbs[0]}~${m.carbs[1]}g(${AMDR.carbs[0]}~${AMDR.carbs[1]}%) · 단백질 최소 ${t.proteinMinG}g, 최대 ${m.protein[1]}g(${AMDR.protein[0]}~${AMDR.protein[1]}%) · 지방 ${m.fat[0]}~${m.fat[1]}g(${AMDR.fat[0]}~${AMDR.fat[1]}%)${aim}`;
+  return `탄단지 목표(한국인 영양소 섭취기준 에너지적정비율): 탄수화물 ${m.carbs[0]}~${m.carbs[1]}g(${AMDR.carbs[0]}~${AMDR.carbs[1]}%) · 단백질 최소 ${t.proteinMinG}g, 최대 ${m.protein[1]}g(${AMDR.protein[0]}~${AMDR.protein[1]}%) · 지방 ${m.fat[0]}~${m.fat[1]}g(${AMDR.fat[0]}~${AMDR.fat[1]}%)${own}${aim}`;
 }
