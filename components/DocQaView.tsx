@@ -2,16 +2,53 @@
 
 import { useState } from "react";
 import { postJson } from "@/lib/image";
-import type { AskResult } from "@/lib/docs/types";
+import { SODIUM_LIMIT, type AskResult, type FoodFact } from "@/lib/docs/types";
 import { traceText } from "@/lib/traceFormat";
 
-const EXAMPLES = ["나트륨은 하루에 얼마까지 괜찮아?", "탄수화물·단백질·지방 비율은 어떻게 맞춰?", "단 음료는 줄여야 해?"];
+const EXAMPLES = ["나트륨은 하루에 얼마까지 괜찮아?", "탄수화물·단백질·지방 비율은 어떻게 맞춰?", "단 음료는 줄여야 해?", "김치"];
 
 const STATUS = {
   answered: { label: "✅ 평가 통과", box: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30" },
   no_docs: { label: "📭 관련 자료 없음", box: "bg-gray-50 dark:bg-gray-900" },
+  food: { label: "🍚 음식 정보", box: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30" },
   held: { label: "⚠️ 답변 보류", box: "border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/30" },
 } as const;
+
+const show = (v: number | null, unit: string) => (v === null ? "자료 없음" : `${v.toLocaleString()}${unit}`);
+const ofLimit = (mg: number) => `${Math.round((mg / SODIUM_LIMIT) * 100)}%`;
+
+/** 식약처 DB 값을 그대로 보여 줌. 비교(%)도 AI가 아니라 여기서 계산 */
+function FoodFacts({ foods }: { foods: FoodFact[] }) {
+  return (
+    <div className="space-y-2 border-t pt-3">
+      <div className="font-medium">🍚 음식 영양정보 (100g당)</div>
+      <ul className="space-y-2">
+        {foods.map((f) => (
+          <li key={f.name} className="rounded-lg border bg-white p-3 dark:bg-gray-950">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span className="font-medium">{f.name}</span>
+              <span>{show(f.kcal, "kcal")}</span>
+            </div>
+            <div className="text-xs text-gray-500">
+              탄수화물 {show(f.carbs, "g")} · 단백질 {show(f.protein, "g")} · 지방 {show(f.fat, "g")}
+            </div>
+            <div className="mt-1 text-xs">
+              나트륨 {show(f.sodium, "mg")}
+              {f.sodium !== null && <> · 하루 기준의 약 {ofLimit(f.sodium)}</>}
+              {f.sodium !== null && f.portion && (
+                <> (1인분 {f.portion}g이면 약 {ofLimit((f.sodium * f.portion) / 100)})</>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-gray-500">
+        출처: 식품의약품안전처 식품영양성분 DB. 하루 기준은 성인 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준)이에요.
+        만드는 법과 제품에 따라 값이 달라질 수 있어요.
+      </p>
+    </div>
+  );
+}
 
 export function DocQaView() {
   const [question, setQuestion] = useState("");
@@ -42,7 +79,7 @@ export function DocQaView() {
       <section className="rounded-xl border p-4 space-y-3">
         <div>
           <div className="font-semibold">📚 영양 문서에 물어보기</div>
-          <p className="text-sm text-gray-500">공식 문서에 있는 내용만 답합니다. 관련 자료가 없으면 답변을 만들지 않습니다.</p>
+          <p className="text-sm text-gray-500">공식 문서에 있는 내용만 답합니다. 음식 이름을 넣으면 식약처 DB의 영양정보도 보여 줍니다.</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -85,6 +122,13 @@ export function DocQaView() {
             <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs">{STATUS[result.status].label}</span>
           </div>
           <p className="whitespace-pre-wrap leading-relaxed">{result.message}</p>
+
+          {result.status === "no_docs" && (
+            <p className="text-gray-500">
+              영양소 기준(나트륨·단백질·물 등)이나 음식 이름으로 물어보세요. 위의 예시를 눌러도 됩니다.
+            </p>
+          )}
+          {result.foods.length > 0 && <FoodFacts foods={result.foods} />}
 
           {result.citations.length > 0 && (
             <ul className="space-y-2 border-t pt-3">
