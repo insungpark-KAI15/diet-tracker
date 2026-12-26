@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>imaorol</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+<path d="M10 4h44a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H26l-12 10 2-10h-6a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#g)"/>
+<line x1="32" y1="12" x2="32" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="11" r="3" fill="#fff"/>
+<rect x="18" y="16" width="28" height="23" rx="7" fill="#fff"/>
+<circle cx="26" cy="26" r="3.4" fill="#0ea5e9"/><circle cx="38" cy="26" r="3.4" fill="#0ea5e9"/>
+<path d="M27 32.5q5 3.5 10 0" stroke="#fb7185" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>

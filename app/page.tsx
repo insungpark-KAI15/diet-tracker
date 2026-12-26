@@ -159,8 +159,20 @@ export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-5">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">식단 기록</h1>
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex items-center gap-3">
+          <a href="https://imaorol.cloud" target="_blank" rel="noopener" className="shrink-0">
+            <picture>
+              <source srcSet="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+              <img src="/logo.svg" alt="imaorol 홈페이지" width={111} height={38} />
+            </picture>
+          </a>
+          <div>
+            <h1 className="text-xl font-bold leading-tight">imaorol 식단 기록</h1>
+            <p className="text-xs text-gray-500">한국인의 밥상을 이해하는 AI</p>
+            <p lang="en" className="text-xs text-gray-500">AI that understands the Korean table</p>
+          </div>
+        </div>
         <input
           type="date"
           value={date}
@@ -174,7 +186,7 @@ export default function Home() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-lg py-1.5 font-medium ${tab === t ? "bg-black text-white dark:bg-white dark:text-black" : "text-gray-500"}`}
+            className={`rounded-lg py-1.5 font-medium ${tab === t ? "brand-fill" : "text-gray-500"}`}
           >
             {TAB_ICON[t]} {t}
           </button>
@@ -248,7 +260,7 @@ export default function Home() {
             )}
             <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
               <div
-                className={`h-full ${dayTotal.calories > goal ? "bg-red-500" : "bg-emerald-500"}`}
+                className={`h-full ${dayTotal.calories > goal ? "bg-red-500" : "brand-bar"}`}
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -284,7 +296,7 @@ export default function Home() {
                 <button
                   key={m}
                   onClick={() => setMeal(m)}
-                  className={`rounded-full px-3 py-1 text-sm border ${meal === m ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}
+                  className={`rounded-full px-3 py-1 text-sm border ${meal === m ? "brand-fill" : ""}`}
                 >
                   {m}
                 </button>
@@ -341,7 +353,7 @@ export default function Home() {
               <button
                 onClick={analyze}
                 disabled={loading}
-                className="rounded bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+                className="rounded brand-fill px-4 py-2 font-medium disabled:opacity-50"
               >
                 {loading ? "분석 중…" : "분석"}
               </button>
@@ -392,7 +404,7 @@ export default function Home() {
                   <button
                     onClick={saveDraft}
                     disabled={draft.length === 0}
-                    className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
+                    className="rounded brand-fill px-4 py-2 font-medium disabled:opacity-50"
                   >
                     {meal}에 저장
                   </button>

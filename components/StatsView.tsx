@@ -73,7 +73,7 @@ export function StatsView({
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`rounded-full px-3 py-0.5 ${range === r ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}
+              className={`rounded-full px-3 py-0.5 ${range === r ? "brand-fill" : ""}`}
             >
               {r}일
             </button>

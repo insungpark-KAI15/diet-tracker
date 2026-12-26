@@ -57,7 +57,7 @@ export function DocQaView() {
           <button
             onClick={() => ask(question)}
             disabled={loading || !question.trim()}
-            className="rounded bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+            className="rounded brand-fill px-4 py-2 font-medium disabled:opacity-50"
           >
             {loading ? "확인 중…" : "질문"}
           </button>

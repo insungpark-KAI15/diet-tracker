@@ -99,7 +99,7 @@ export function EntryCard({
             <button
               key={m}
               onClick={() => setEdit({ ...edit, meal: m })}
-              className={`rounded-full border px-2.5 py-0.5 text-xs ${edit.meal === m ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${edit.meal === m ? "brand-fill" : ""}`}
             >
               {m}
             </button>
@@ -120,7 +120,7 @@ export function EntryCard({
         <button
           onClick={addByText}
           disabled={adding || !addText.trim()}
-          className="rounded bg-emerald-600 px-3 py-1 text-sm text-white disabled:opacity-50"
+          className="rounded brand-fill px-3 py-1 text-sm font-medium disabled:opacity-50"
         >
           {adding ? "분석 중…" : "분석해서 추가"}
         </button>
