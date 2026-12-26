@@ -94,7 +94,7 @@ export type NextMealAlt = z.infer<typeof nextMealSchema>;
 // 영양값 출처: DB 항목에서 계산했으면 db(origin이 있으면 해외 DB, 없으면 식약처), 아니면 AI 추정 (예전 기록에는 없음)
 export type FoodSource =
   | { type: "db"; code: string; name: string; origin?: Origin; brand?: string; merged?: number; portion?: number }
-  | { type: "label" } // 음료 라벨에서 읽은 값
+  | { type: "label"; food?: true } // 포장 라벨에서 읽은 값 (food: 음료가 아닌 식품)
   | { type: "ai" };
 export type FoodItem = z.infer<typeof foodItemSchema> & { source?: FoodSource };
 // 음식 분석 검사에서 발견한 문제 (item: 해당 음식 이름, 없으면 누락 등 전체 문제)

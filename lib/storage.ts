@@ -1,12 +1,13 @@
 import { DEFAULT_PROFILE, type Profile } from "./goal";
 import type { MealEntry } from "./schema";
-import type { SavedDrink, WaterLog } from "./water";
+import type { Product } from "./product";
+import type { WaterLog } from "./water";
 
 const ENTRIES_KEY = "diet-tracker:entries";
 const GOAL_KEY = "diet-tracker:goal";
 const PROFILE_KEY = "diet-tracker:profile";
 const WATER_KEY = "diet-tracker:water";
-const DRINKS_KEY = "diet-tracker:drinks";
+const PRODUCTS_KEY = "diet-tracker:products";
 const WATER_GOAL_KEY = "diet-tracker:water-goal";
 // AI 결과는 종류별·날짜별로 캐시
 const AI_KEYS = { coach: "diet-tracker:coach", plan: "diet-tracker:plan" } as const;
@@ -47,8 +48,8 @@ export const saveProfile = (p: Profile) => write(PROFILE_KEY, p);
 
 export const loadWater = () => read<WaterLog[]>(WATER_KEY, []);
 export const saveWater = (logs: WaterLog[]) => write(WATER_KEY, logs);
-export const loadDrinks = () => read<SavedDrink[]>(DRINKS_KEY, []);
-export const saveDrinks = (drinks: SavedDrink[]) => write(DRINKS_KEY, drinks);
+export const loadProducts = () => read<Product[]>(PRODUCTS_KEY, []);
+export const saveProducts = (products: Product[]) => write(PRODUCTS_KEY, products);
 /** 직접 정한 물 목표. null이면 나이·성별 기준을 씀 */
 export const loadWaterGoal = () => read<number | null>(WATER_GOAL_KEY, null);
 export const saveWaterGoal = (ml: number | null) => write(WATER_GOAL_KEY, ml);

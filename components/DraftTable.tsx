@@ -185,7 +185,7 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
   if (source.type === "label") {
     return (
       <span
-        title="음료 라벨에서 읽은 값"
+        title="포장 라벨에서 읽은 값"
         className="mr-1 shrink-0 rounded bg-sky-100 px-1 text-[10px] text-sky-800 dark:bg-sky-900/50 dark:text-sky-300"
       >
         라벨

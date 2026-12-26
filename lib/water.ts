@@ -24,40 +24,6 @@ export type FluidKind = "water" | "drink";
 /** 물·0kcal 음료 기록 한 번. 열량이 있는 음료는 식사 기록에 넣고 거기서 마신 양을 셈 */
 export type WaterLog = { id: string; date: string; ml: number; kind: FluidKind; name: string };
 
-export type DrinkNutrition = {
-  calories: number;
-  carbs_g: number;
-  protein_g: number;
-  fat_g: number;
-  sugar_g: number | null;
-  sodium_mg: number | null;
-};
-
-/** 라벨로 등록한 제품. nutrition은 한 병 전체 값, null이면 라벨에서 못 읽음 */
-export type SavedDrink = {
-  id: string;
-  name: string;
-  kind: FluidKind;
-  ml: number;
-  nutrition: DrinkNutrition | null;
-  minerals: string[];
-  lastMl: number; // 마지막에 마신 양 — 다음에 버튼 한 번으로 같은 양을 기록
-};
-
-/** 라벨 표(basisMl당)의 값 → 한 병(ml) 값 */
-export function perBottle(n: DrinkNutrition, basisMl: number, ml: number): DrinkNutrition {
-  const k = ml / basisMl;
-  const r1 = (v: number) => Math.round(v * k * 10) / 10;
-  return {
-    calories: Math.round(n.calories * k),
-    carbs_g: r1(n.carbs_g),
-    protein_g: r1(n.protein_g),
-    fat_g: r1(n.fat_g),
-    sugar_g: n.sugar_g === null ? null : r1(n.sugar_g),
-    sodium_mg: n.sodium_mg === null ? null : Math.round(n.sodium_mg * k),
-  };
-}
-
 export const MAX_DRINK_ML = 5000;
 export const validMl = (ml: number) => Number.isFinite(ml) && ml >= 1 && ml <= MAX_DRINK_ML;
 
@@ -75,8 +41,10 @@ export function fluidKind(name: string): FluidKind | null {
 }
 
 // 라벨로 넣은 음료는 이름(예: 포카리스웨트)만으로 알 수 없어 기록 형식으로 알아봄 (영양값을 고치면 source가 지워짐)
-const fromLabel = (it: FoodItem) => it.source?.type === "label" || (it.unit === "mL" && /\dmL$/.test(it.original));
-const itemFluid = (it: FoodItem): FluidKind | null => (fromLabel(it) ? "drink" : fluidKind(it.name));
+function itemFluid(it: FoodItem): FluidKind | null {
+  if (it.source?.type === "label") return it.source.food ? null : "drink";
+  return it.unit === "mL" && /\dmL$/.test(it.original) ? "drink" : fluidKind(it.name);
+}
 
 export type DayWater = {
   total: number;
@@ -98,24 +66,4 @@ export function dayWater(logs: WaterLog[], entries: MealEntry[]): DayWater {
     fromMeals.push({ name: it.name, ml });
   }
   return { total: sum.water + sum.drink, ...sum, fromMeals };
-}
-
-/** 마신 양만큼의 영양값 */
-export function drinkItem(d: SavedDrink, ml: number): FoodItem | null {
-  const n = d.nutrition;
-  if (!n || !(n.calories > 0 || n.carbs_g > 0 || n.protein_g > 0 || n.fat_g > 0)) return null;
-  const k = ml / d.ml;
-  const r1 = (v: number) => Math.round(v * k * 10) / 10;
-  return {
-    name: d.name,
-    original: `${d.name} ${ml}mL`,
-    quantity: ml,
-    unit: "mL",
-    grams: ml,
-    calories: Math.round(n.calories * k),
-    carbs_g: r1(n.carbs_g),
-    protein_g: r1(n.protein_g),
-    fat_g: r1(n.fat_g),
-    source: { type: "label" },
-  };
 }

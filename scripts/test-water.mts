@@ -1,10 +1,11 @@
 // 물·음료 기록과 라벨 읽기 테스트 (고정 응답, API 키·비용 없음)
 // 실행: npx tsx scripts/test-water.mts
 import assert from "node:assert/strict";
-import { checkLabel, labelSchema, parseMl, readLabel } from "../lib/label";
+import { checkLabel, labelSchema, parseSize, readLabel } from "../lib/label";
+import { dailyPct, mergeLabels, productItem, scaleNutrition, type Product } from "../lib/product";
 import { setFakeLLM } from "../lib/llm";
 import type { FoodItem, MealEntry } from "../lib/schema";
-import { dayWater, drinkItem, fluidKind, perBottle, waterGoalFor, type SavedDrink } from "../lib/water";
+import { dayWater, fluidKind, waterGoalFor } from "../lib/water";
 
 // 1) 목표: 2020 KDRI 액체 수분 충분섭취량 (J Nutr Health 2022;55(4):419 Table 1)
 const goals = (sex: "male" | "female") => [19, 29, 30, 49, 50, 64, 65, 74, 75].map((age) => waterGoalFor({ sex, age }));
@@ -31,40 +32,41 @@ assert.deepEqual(dayWater([log(200), log(500), log(340, "drink")], [entry([food(
 });
 
 // 3) 용량 글자 → mL
-for (const [t, ml] of [["500 mL", 500], ["500㎖", 500], ["2L", 2000], ["1.5 ℓ", 1500], ["1,500ml", 1500], ["330 mℓ", 330], ["0,33 л", 330], ["33 cl", 330], ["8 fl. oz", 237], ["100 мл", 100], ["", null], ["500 g", null]] as const)
-  assert.equal(parseMl(t), ml, t);
+for (const [t, ml] of [["500 mL", 500], ["500㎖", 500], ["2L", 2000], ["1.5 ℓ", 1500], ["1,500ml", 1500], ["330 mℓ", 330], ["0,33 л", 330], ["33 cl", 330], ["8 fl. oz", 237], ["100 мл", 100], ["", null], ["12 oz", null]] as const)
+  assert.equal(parseSize(t)?.n ?? null, ml, t);
 
 // 4) 라벨 검사
 const raw = {
-  status: "ok" as const, kind: "drink" as const, name: "이온음료", volume_text: "500 mL", volume_calories: 125, basis_text: "100 mL당",
-  calories: 25, carbs_g: 6.2, sugar_g: 6, protein_g: 0, fat_g: 0, sodium_mg: 49, minerals: [],
+  status: "ok" as const, kind: "drink" as const, name: "이온음료", size_text: "500 mL", size_calories: 125, basis_text: "100 mL당",
+  calories: 25, carbs_g: 6.2, sugar_g: 6, protein_g: 0, fat_g: 0, sodium_mg: 49, minerals: [], allergens: [],
 };
+const noTable = { calories: null, carbs_g: null, sugar_g: null, protein_g: null, fat_g: null, sodium_mg: null };
 labelSchema.parse(raw);
 const ion = checkLabel(raw);
-assert.deepEqual([ion.ml, ion.basisMl, ion.notes], [500, 100, []]);
-const whole = perBottle(ion.nutrition!, ion.basisMl!, ion.ml!);
+assert.deepEqual([ion.size, ion.basis, ion.notes], [500, 100, []]);
+const whole = scaleNutrition(ion.nutrition!, ion.basis!, ion.size!);
 assert.deepEqual([whole.calories, whole.carbs_g, whole.sugar_g, whole.sodium_mg], [125, 31, 30, 245]);
-assert.equal(checkLabel({ ...raw, basis_text: "총 내용량 500 mL, 100 mL당" }).basisMl, 100);
-assert.equal(checkLabel({ ...raw, basis_text: "1병(500 mL)당" }).basisMl, 500);
-assert.equal(checkLabel({ ...raw, basis_text: "총 내용량당" }).basisMl, null); // 한 병 전체
-assert.equal(checkLabel({ ...raw, basis_text: "1 can" }).basisMl, null);
+assert.equal(checkLabel({ ...raw, basis_text: "총 내용량 500 mL, 100 mL당" }).basis, 100);
+assert.equal(checkLabel({ ...raw, basis_text: "1병(500 mL)당" }).basis, 500);
+assert.equal(checkLabel({ ...raw, basis_text: "총 내용량당" }).basis, null); // 한 병 전체
+assert.equal(checkLabel({ ...raw, basis_text: "1 can" }).basis, null);
 // 못 읽은 값은 지어내지 않고 비워서 알림
-assert.equal(checkLabel({ ...raw, volume_text: "" }).ml, null);
-assert.equal(checkLabel({ ...raw, volume_text: "50 L" }).ml, null);
-assert.equal(checkLabel({ ...raw, basis_text: "" }).basisMl, 0);
-assert.match(checkLabel({ ...raw, calories: null }).notes.join(), /영양성분표를 읽지 못/);
-assert.match(checkLabel({ ...raw, calories: 250, volume_calories: null }).notes.join(), /서로 맞지 않/);
+assert.equal(checkLabel({ ...raw, size_text: "" }).size, null);
+assert.equal(checkLabel({ ...raw, size_text: "50 L" }).size, null);
+assert.equal(checkLabel({ ...raw, basis_text: "" }).basis, 0);
+assert.match(checkLabel({ ...raw, ...noTable, size_calories: null }).notes.map((n) => n.text).join(), /영양성분표를 읽지 못/);
+assert.match(checkLabel({ ...raw, calories: 250, size_calories: null }).notes.map((n) => n.text).join(), /서로 맞지 않/);
 // 병 전체 열량과 100mL 표를 섞어 읽으면 두 검사에서 모두 걸림
-const mixed = checkLabel({ ...raw, calories: 125, basis_text: "총 내용량 500 mL" }).notes.join();
+const mixed = checkLabel({ ...raw, calories: 125, basis_text: "총 내용량 500 mL" }).notes.map((n) => n.text).join();
 assert.match(mixed, /서로 맞지 않/);
-assert.match(checkLabel({ ...raw, basis_text: "500 mL당" }).notes.join(), /용량 옆에 적힌 125kcal와/);
-assert.match(checkLabel({ ...raw, sugar_g: 60 }).notes.join(), /당류가 탄수화물보다/);
-assert.deepEqual(checkLabel({ ...raw, calories: 0, volume_calories: 0, carbs_g: 5, sugar_g: 0 }).notes, []); // 제로 음료
-const water = checkLabel({ ...raw, kind: "water", name: "샘물", volume_text: "2 L", basis_text: "", calories: null, minerals: ["칼슘 2.5~4.0 mg/L"] });
-assert.deepEqual([water.kind, water.ml, water.nutrition, water.notes], ["water", 2000, null, []]);
+assert.match(checkLabel({ ...raw, basis_text: "500 mL당" }).notes.map((n) => n.text).join(), /따로 적힌 125kcal와/);
+assert.match(checkLabel({ ...raw, sugar_g: 60 }).notes.map((n) => n.text).join(), /당류가 탄수화물보다/);
+assert.deepEqual(checkLabel({ ...raw, calories: 0, size_calories: 0, carbs_g: 5, sugar_g: 0 }).notes, []); // 제로 음료
+const water = checkLabel({ ...raw, kind: "water", name: "샘물", size_text: "2 L", basis_text: "", ...noTable, size_calories: null, minerals: ["칼슘 2.5~4.0 mg/L"] });
+assert.deepEqual([water.kind, water.size, water.nutrition, water.notes], ["water", 2000, null, []]);
 
 // 5) 쓸 수 없는 사진은 안내 문구
-for (const [r, m] of [[{ status: "not_drink" }, /음료 사진이 아닌/], [{ kind: "alcohol" }, /술은/], [{ status: "no_text" }, /뚜껑/]] as const) {
+for (const [r, m] of [[{ status: "not_label" }, /포장 라벨이 아닌/], [{ kind: "alcohol" }, /술은/], [{ status: "no_text" }, /뚜껑/]] as const) {
   setFakeLLM(() => ({ ...raw, ...r }));
   const res = await readLabel("data:image/png;base64,AA");
   assert.ok("error" in res && m.test(res.error));
@@ -72,12 +74,54 @@ for (const [r, m] of [[{ status: "not_drink" }, /음료 사진이 아닌/], [{ k
 setFakeLLM(null);
 
 // 6) 마신 만큼만 열량으로 기록하고, 마신 양에도 한 번만 들어감
-const drink: SavedDrink = { id: "d", name: "포카리", kind: "drink", ml: 500, nutrition: whole, minerals: [], lastMl: 500 };
-const half = drinkItem(drink, 250)!;
+const drink: Product = { id: "d", name: "포카리", kind: "drink", unit: "mL", size: 500, nutrition: whole, minerals: [], allergens: [], last: 500 };
+const half = productItem(drink, 250)!;
 assert.deepEqual([half.calories, half.carbs_g, half.grams], [63, 15.5, 250]);
 assert.equal(dayWater([], [entry([half])]).drink, 250);
 assert.equal(dayWater([], [entry([{ ...half, source: undefined }])]).drink, 250); // 값을 고쳐도 계속 셈
-assert.equal(drinkItem({ ...drink, nutrition: null }, 250), null);
-assert.equal(drinkItem({ ...drink, nutrition: { ...whole, calories: 0, carbs_g: 0 } }, 250), null);
+assert.equal(productItem({ ...drink, nutrition: null }, 250), null);
+assert.equal(productItem({ ...drink, nutrition: { ...whole, calories: 0, carbs_g: 0 } }, 250), null);
 
-console.log("물·음료 테스트 통과");
+// 7) 편의점 식품 라벨
+const kimbap = {
+  ...raw, kind: "food" as const, name: "참치마요 삼각김밥", size_text: "110 g", size_calories: 215, basis_text: "총 내용량당",
+  calories: 215, carbs_g: 35, sugar_g: 2, protein_g: 5, fat_g: 6, sodium_mg: 430, allergens: ["대두", "밀", "밀"],
+};
+const kb = checkLabel(kimbap);
+assert.deepEqual([kb.kind, kb.unit, kb.size, kb.basis, kb.allergens, kb.notes], ["food", "g", 110, null, ["대두", "밀"], []]);
+// 여러 개들이: 봉지 전체와 1개 기준을 구분
+const packs = (size_text: string, basis_text: string, size_calories: number | null = null) => {
+  const l = checkLabel({ ...kimbap, size_text, basis_text, size_calories });
+  return [l.size, l.basis, l.notes.length];
+};
+assert.deepEqual(packs("240 g(80 g × 3개)", "1개(80 g)당", 645), [240, 80, 0]);
+assert.deepEqual(packs("80 g x 3", "1개당"), [240, 80, 0]);
+assert.deepEqual(packs("1.2 kg", "100 g당"), [1200, 100, 0]);
+assert.deepEqual(packs("240 g", "1개(80 g)당", 215), [240, 80, 1]); // 전체 열량과 다르면 알림
+assert.deepEqual(packs("110 g", "1회 제공량당"), [110, 0, 1]); // 기준량을 모르면 묻기
+assert.deepEqual(packs("80 g", "110 g당"), [80, 110, 1]);
+assert.equal(checkLabel({ ...kimbap, size_text: "150 mL", basis_text: "총 내용량당" }).unit, "mL"); // 아이스크림
+// 표 없이 앞면 열량만 보일 때 / 아무것도 없을 때
+const front = checkLabel({ ...kimbap, ...noTable, basis_text: "", size_calories: 820 });
+assert.deepEqual([front.nutrition?.calories, front.nutrition?.sodium_mg, front.basis], [820, null, null]);
+assert.match(front.notes.map((n) => n.text).join(), /전체 열량만/);
+assert.equal(checkLabel({ ...kimbap, ...noTable, size_calories: null }).nutrition, null);
+assert.equal(dailyPct("sodium_mg", 1300), 65);
+
+const p: Product = { id: "k", name: "두유맛 우유", kind: "food", unit: "g", size: 110, nutrition: kb.nutrition, minerals: [], allergens: [], last: 110 };
+const eaten = productItem(p, 55)!;
+assert.deepEqual([eaten.calories, eaten.carbs_g, eaten.grams, eaten.unit], [108, 17.5, 55, "g"]);
+assert.equal(dayWater([], [entry([eaten])]).total, 0); // 식품은 이름이 음료 같아도 마신 양에 안 들어감
+
+// 8) 실물 사진에서 나온 경우: 열량 칸만 잘린 표, 75g 제품의 100g당 표, 앞면+뒷면 합치기
+const cut = checkLabel({ ...raw, name: "", size_text: "", size_calories: null, calories: null, basis_text: "", carbs_g: 4, sugar_g: 0, protein_g: 6, fat_g: 2.6, sodium_mg: 65 });
+assert.deepEqual([cut.nutrition?.calories, cut.table, cut.basis], [63, 2, 0]);
+assert.deepEqual(packs("75 g", "100 g당"), [75, 100, 0]);
+const face = checkLabel({ ...kimbap, name: "가나 아이스바", size_text: "75 ml", size_calories: 212, calories: null, basis_text: "", carbs_g: null, protein_g: null, fat_g: null, allergens: [] });
+const back = checkLabel({ ...kimbap, name: "", size_text: "75 ml", size_calories: 212, calories: 212, basis_text: "총 내용량당", carbs_g: 23, sugar_g: 23, protein_g: 3, fat_g: 12, sodium_mg: 65, allergens: ["밀"] });
+assert.equal(face.table, 1);
+for (const m of [mergeLabels(face, back), mergeLabels(back, face)])
+  assert.deepEqual([m.name, m.size, m.nutrition?.carbs_g, m.table, m.allergens, m.notes], ["가나 아이스바", 75, 23, 2, ["밀"], []]);
+assert.match(mergeLabels(face, { ...back, size: 90 }).notes.map((n) => n.text).join(), /두 사진의 내용량이 다릅니다/);
+
+console.log("물·음료·라벨 테스트 통과");

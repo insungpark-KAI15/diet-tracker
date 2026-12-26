@@ -10,6 +10,8 @@ import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
 import { VoiceButton } from "@/components/VoiceButton";
 import { WaterCard } from "@/components/WaterCard";
+import { LabelButton, LabelPanel } from "@/components/LabelPanel";
+import { useProducts } from "@/components/useProducts";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
@@ -142,8 +144,8 @@ export default function Home() {
     setPhoto(null);
   }
 
-  // 라벨로 등록한 열량 있는 음료: 지금 고른 끼니에 바로 기록
-  function addDrinkEntry(item: FoodItem) {
+  // 라벨로 등록한 제품: 지금 고른 끼니에 바로 기록
+  function addProductEntry(item: FoodItem) {
     const next: MealEntry[] = [
       ...entries,
       { id: crypto.randomUUID(), date, meal, input: item.original, items: [item], createdAt: Date.now() },
@@ -151,6 +153,8 @@ export default function Home() {
     setEntries(next);
     saveEntries(next);
   }
+
+  const products = useProducts({ date, meal, onItem: addProductEntry });
 
   function updateEntry(next: MealEntry) {
     const list = entries.map((e) => (e.id === next.id ? next : e));
@@ -301,7 +305,7 @@ export default function Home() {
           </section>
 
           {date && (
-            <WaterCard date={date} meal={meal} profile={profile} dayEntries={dayEntries} onDrink={addDrinkEntry} onSetProfile={() => setCalcOpen(true)} />
+            <WaterCard date={date} profile={profile} dayEntries={dayEntries} products={products} onSetProfile={() => setCalcOpen(true)} />
           )}
 
           {/* 입력 */}
@@ -373,6 +377,13 @@ export default function Home() {
                 {loading ? "분석 중…" : "분석"}
               </button>
             </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+              <LabelButton products={products} from="food">
+                🏷️ 포장 라벨 찍기
+              </LabelButton>
+              <span>편의점 도시락·삼각김밥·과자처럼 영양성분표가 있는 제품</span>
+            </div>
+            <LabelPanel products={products} place="food" />
             {heard && <div className="text-sm text-gray-500">🎤 {heard}…</div>}
             {voiceError && <div className="text-sm text-amber-600">{voiceError}</div>}
             {frequent.length > 0 && (

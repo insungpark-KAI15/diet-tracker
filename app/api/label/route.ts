@@ -4,7 +4,7 @@ import { openGate } from "@/lib/limit";
 import { missingKeyResponse } from "@/lib/llm";
 import { traced } from "@/lib/trace";
 
-// 물·음료 라벨 사진 → 제품명·용량·영양성분 (사진은 저장하지 않음)
+// 생수·음료·포장 식품 라벨 사진 → 제품명·내용량·영양성분 (사진은 저장하지 않음)
 export const maxDuration = 60;
 
 const requestSchema = z.object({
