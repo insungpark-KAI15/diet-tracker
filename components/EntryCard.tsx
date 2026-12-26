@@ -92,9 +92,9 @@ export function EntryCard({
   const editTotal = sumNutrition(edit.items);
   return (
     <div className="rounded-xl border-2 border-sky-400 p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-semibold">✏️ 기록 편집</div>
-        <div className="flex gap-1">
+        <div className="flex shrink-0 gap-1">
           {MEALS.map((m) => (
             <button
               key={m}
@@ -128,14 +128,14 @@ export function EntryCard({
       {error && <p className="text-sm text-red-600">{error}</p>}
       {addCheck && <ParseCheckNote check={addCheck} />}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm">
           합계 {editTotal.calories} kcal
           <span className="ml-1 text-gray-500">
             (원래 {t.calories} kcal{editTotal.calories !== t.calories ? `, ${editTotal.calories > t.calories ? "+" : ""}${editTotal.calories - t.calories}` : ""})
           </span>
         </span>
-        <div className="flex gap-2">
+        <div className="ml-auto flex shrink-0 gap-2">
           <button onClick={cancel} className="rounded border px-3 py-1.5 text-sm">
             취소
           </button>
