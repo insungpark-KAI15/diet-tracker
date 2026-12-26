@@ -15,7 +15,7 @@ import {
 } from "@/lib/goal";
 
 const chip = (on: boolean) =>
-  `rounded-lg border px-3 py-1 text-sm ${on ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : "text-gray-600 dark:text-gray-300"}`;
+  `rounded-lg border px-3 py-1 text-sm ${on ? "border-transparent brand-fill" : "text-gray-600 dark:text-gray-300"}`;
 
 // 신체 정보로 KDRIs 에너지필요추정량을 계산해 목표 칼로리로 설정
 export function GoalCalculator({
@@ -122,7 +122,7 @@ export function GoalCalculator({
           </div>
           <button
             onClick={() => onApply(r.goal, p)}
-            className="w-full rounded-lg bg-emerald-600 py-2 font-medium text-white"
+            className="w-full rounded-lg brand-fill py-2 font-medium"
           >
             목표로 설정
           </button>

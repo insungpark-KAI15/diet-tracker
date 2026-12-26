@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "식단 기록",
-  description: "식단 기록 및 칼로리·영양 체크",
+  title: "imaorol 식단 기록",
+  description: "한국인의 밥상을 이해하는 AI, imaorol의 식단 기록 및 칼로리·영양 체크",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
