@@ -42,7 +42,8 @@ const IMAGE_PROMPT = `${RULES}
 - 사용자가 식사 사진을 보냅니다. 사진 속 음식을 각각 식별하고, 그릇 크기와 양을 보고 실제 먹은 양을 추정합니다.
 - original에는 사진에서 본 모습을 짧게 씁니다(예: "흰 쌀밥 한 공기", "계란후라이 2개").
 - 사용자가 메모를 함께 보내면 메모 내용(음식 이름, 양)을 사진보다 우선합니다.
-- 여러 명이 함께 먹는 상차림이면 people에 인원을 추정합니다(밥그릇·국그릇·수저 수, 같은 메뉴가 몇 그릇인지 참고). 항목의 quantity와 grams는 사진에 보이는 전체 양으로 적고 나누지 않습니다. 한 사람 식사면 1. 메모에 인원("혼자", "셋이서")이 있으면 그것을 따릅니다.`;
+- 여러 명이 함께 먹는 상차림이면 people에 인원을 추정합니다(밥그릇·국그릇·수저 수, 같은 메뉴가 몇 그릇인지 참고). 항목의 quantity와 grams는 사진에 보이는 전체 양으로 적고 나누지 않습니다. 한 사람 식사면 1. 메모에 인원("혼자", "셋이서")이 있으면 그것을 따릅니다.
+- person은 음식과 별개로 사진 전체(배경, 가장자리, 유리·숟가락에 비친 모습, 포장에 인쇄된 작은 인물 사진)를 훑어 사람 얼굴이 하나라도 있으면 true로 적습니다. 손이나 팔만 보이면 false입니다. 애매하면 true입니다.`;
 
 export type ParseInput = { text?: string; image?: string };
 
@@ -139,6 +140,7 @@ const ParseState = Annotation.Root({
   queries: Annotation<string[][]>, // 항목별 DB 검색어 (analyze → ground)
   worldQueries: Annotation<string[][]>, // 외국 음식의 원어 이름 (해외 DB 검색용)
   people: Annotation<number>, // 사진이 여러 명 상차림이면 추정 인원 (화면에서 1인분으로 나눔)
+  person: Annotation<boolean>, // 사진에 얼굴이 보임 (모으기에서 제외). 모르면 true
   attempt: Annotation<number>,
   issues: Annotation<FoodIssue[]>,
   log: Annotation<ParseLog[]>({
@@ -180,13 +182,14 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
       ),
     );
   }
-  const { items, people } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
+  const { items, people, person } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
   return {
     items: items.map((it) => ({ ...it, db_query: undefined, world_query: undefined, source: { type: "ai" as const } })),
     queries: items.map((it) => it.db_query ?? []),
     worldQueries: items.map((it) => it.world_query ?? []),
     // 글 입력은 이미 먹은 양이라 나누지 않음
     people: state.input.image && people > 1 ? Math.min(Math.round(people), 20) : 1,
+    person: state.person || (!!state.input.image && person !== false),
     attempt: state.attempt + 1,
   };
 }
@@ -289,12 +292,14 @@ export async function runParseGraph(input: ParseInput, graph = parseGraph) {
     queries: [],
     worldQueries: [],
     people: 1,
+    person: false,
     attempt: 0,
     issues: [],
   });
   return {
     items: final.items ?? [],
     people: final.people ?? 1,
+    person: final.person,
     issues: final.issues,
     attempts: final.attempt,
     log: final.log,

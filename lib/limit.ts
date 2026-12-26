@@ -75,6 +75,11 @@ export async function openGate(req: Request, kind: keyof typeof RESERVE_USD, inp
       } catch (e) {
         console.error("limit settle", e); // 잡아 둔 금액이 그대로 남으므로 한도는 지켜짐
       }
+      try {
+        await db.query("SELECT diet_usage.track($1, $2, $3)", [trace.name, trace.ok, Math.round(trace.ms)]);
+      } catch (e) {
+        console.error("usage track", e); // 통계만 빠짐
+      }
     },
   };
 }

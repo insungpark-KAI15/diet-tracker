@@ -40,6 +40,7 @@ export const parseResultSchema = z.object({
     .int()
     .min(1)
     .describe("여러 명이 함께 먹는 상차림이면 추정 인원, 한 사람 식사면 1. 항목의 양은 나누지 않은 전체 양"),
+  person: z.boolean().optional().describe("사진에 사람 얼굴이 조금이라도 보이면(비친 모습·배경 포함) true. 포장에 인쇄된 사람 얼굴도 true. 손·손가락만 보이거나 글 입력이면 false"),
 });
 
 // DB 매칭 고르기: 음식마다 후보 code 하나 또는 빈 문자열
