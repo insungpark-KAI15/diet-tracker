@@ -1,10 +1,16 @@
 # AI 식단 트래커
 
+**🔗 바로 써 보기:** https://diet-tracker-khaki-phi.vercel.app (로그인 없이 사용, 하루 AI 사용 횟수 제한 있음)
+
+[![글과 사진으로 식사를 기록하고 AI 코치와 문서 Q&A를 쓰는 시연 화면](docs/demo.gif)](https://diet-tracker-khaki-phi.vercel.app/demo.mp4)
+
+**[▶ 시연 영상 보기 (57초)](https://diet-tracker-khaki-phi.vercel.app/demo.mp4)** · 글로 기록 → 사진으로 기록 → AI 코치 → 문서 Q&A
+
+<sub>AI 응답을 기다리는 구간은 2.5배 빠르게 편집했습니다. 음식 사진: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_Kogi,_Brighton_2023-11-15.jpg) (CC0)</sub>
+
 먹은 음식을 글이나 사진으로 기록하면 AI가 영양 성분을 분석하고, 오늘 남은 목표에 맞춰 다음 식사와 내일 식단을 추천하는 웹 앱입니다.
 
 LLM 출력을 그대로 믿지 않는 것이 이 프로젝트의 핵심입니다. 모든 AI 기능은 **LangGraph로 "생성 → 규칙 검증 → 문제가 있으면 이유를 알려 주고 재생성"** 루프를 돌고, 검증 과정을 화면에 그대로 보여 줍니다.
-
-**배포:** https://diet-tracker-khaki-phi.vercel.app
 
 ## 주요 기능
 
