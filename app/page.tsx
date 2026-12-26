@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ConsentCard } from "@/components/Consent";
 import { CoachCard } from "@/components/CoachCard";
 import { DocQaView } from "@/components/DocQaView";
 import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote, WorldSourceNote } from "@/components/DraftTable";
@@ -13,6 +14,7 @@ import { WaterCard } from "@/components/WaterCard";
 import { LabelButton, LabelPanel } from "@/components/LabelPanel";
 import { useProducts } from "@/components/useProducts";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
+import { contribute, type Parsed } from "@/lib/collect";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { mergeTranscript } from "@/lib/voice";
@@ -45,6 +47,8 @@ export default function Home() {
   const [share, setShare] = useState<{ estimated: number; people: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // 고치기 전 AI 결과 (동의한 사람만, 저장할 때 고친 값과 함께 보냄)
+  const parsed = useRef<Parsed | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // localStorage는 브라우저에만 있으므로 마운트 후 1회 로드 (서버 렌더와 hydration 불일치 방지)
@@ -88,15 +92,17 @@ export default function Home() {
     const kept = (draft ?? []).filter((d) => d.keep);
     setDraft(kept.length ? kept : null);
     setShare(null);
+    parsed.current = null;
     if (!text.trim() && !photo) return setError("먹은 음식을 입력하거나 사진을 올려 주세요.");
     setLoading(true);
     try {
-      const data = await postJson<{ items: FoodItem[]; people?: number; check?: ParseCheck }>("/api/parse", {
+      const data = await postJson<{ items: FoodItem[]; people?: number; person?: boolean; check?: ParseCheck }>("/api/parse", {
         text: text.trim() || undefined,
         image: photo ?? undefined,
       });
       const drafts = draftsFromParse(data.items, data.check);
       const people = data.people ?? 1;
+      parsed.current = { input: text.trim(), photo, people, person: data.person !== false, items: data.items };
       // 여러 명 상차림이면 기본으로 1인분만 기록 (인원은 안내 상자에서 바꿀 수 있음)
       setDraft([...kept, ...(people > 1 ? reshare(drafts, 1, people) : drafts)]);
       // AI가 1명으로 봤어도 사진에 음식이 많으면 인원을 물어봄 (기본은 혼자, 나누지 않음)
@@ -113,6 +119,7 @@ export default function Home() {
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
     setError("");
+    parsed.current = null;
     setDraft((d) => (d?.some((x) => x.keep) ? d.filter((x) => x.keep) : null));
     try {
       setPhoto(await resizeImage(file));
@@ -138,6 +145,8 @@ export default function Home() {
     const next = [...entries, entry];
     setEntries(next);
     saveEntries(next);
+    if (parsed.current) void contribute(parsed.current, meal, items);
+    parsed.current = null;
     setDraft(null);
     setShare(null);
     setText("");
@@ -208,6 +217,7 @@ export default function Home() {
         ))}
       </nav>
 
+      {tab === "기록" && <ConsentCard />}
       {tab === "문서 Q&A" ? (
         <DocQaView />
       ) : tab === "통계" ? (
@@ -330,6 +340,7 @@ export default function Home() {
                   onClick={() => {
                     setPhoto(null);
                     setDraft(null);
+                    parsed.current = null;
                   }}
                   className="absolute right-1 top-1 rounded-full bg-black/60 px-2 text-sm text-white"
                   aria-label="사진 지우기"

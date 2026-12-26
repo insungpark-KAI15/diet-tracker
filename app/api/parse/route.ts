@@ -32,14 +32,14 @@ export async function POST(req: Request) {
   const { text, image } = body.data;
   try {
     const { result, trace } = await traced(image ? "parse:photo" : "parse:text", () => runParseGraph({ text, image }), gate.settle);
-    const { items, people, issues, attempts, log } = result;
+    const { items, people, person, issues, attempts, log } = result;
     if (items.length === 0) {
       const hint = image ? "사진에서 음식을 찾지 못했습니다." : "음식을 인식하지 못했습니다. 예: 간장1 특란5 버터1 밥1";
       return Response.json({ error: hint }, { status: 422 });
     }
     // 합계는 LLM 값을 믿지 않고 서버에서 계산
     // people > 1: 여러 명 상차림으로 추정. 양은 전체 그대로 주고 화면에서 1인분으로 나눔
-    return Response.json({ items, people, total: sumNutrition(items), check: { attempts, issues, log, trace } });
+    return Response.json({ items, people, person, total: sumNutrition(items), check: { attempts, issues, log, trace } });
   } catch (e) {
     console.error(e);
     return Response.json({ error: "분석 중 오류가 발생했습니다. 다시 시도해 주세요." }, { status: 502 });

@@ -27,6 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {children}
         <footer className="mx-auto mt-auto w-full max-w-2xl p-4 text-center text-xs text-gray-500">
+          <p className="mb-1.5">
+            AI 기능에 넣은 사진과 글은 분석을 위해 Claude(Anthropic, 미국)로 전송됩니다. 음식 기록과 사진은 동의한 분의 것만
+            서비스 개선용으로 모읍니다.
+          </p>
+          <Link href="/privacy" className="underline">
+            내 정보는 어떻게 쓰이나요 · 동의 변경
+          </Link>
+          {" · "}
           <Link href="/sources" className="underline">
             데이터 출처와 이용 조건
           </Link>
