@@ -52,6 +52,7 @@ const food = (name: string, original: string, grams: number, kcal: number, extra
   protein_g: (kcal * 0.15) / 4,
   fat_g: (kcal * 0.25) / 9,
   db_query: [],
+  world_query: [],
   ...extra,
 });
 const parse = (items: unknown[], people = 1) => ({ items, people });

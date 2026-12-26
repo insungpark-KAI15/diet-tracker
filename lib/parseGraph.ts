@@ -30,6 +30,7 @@ const RULES = `당신은 한국 식단 영양 분석가입니다.
 - 각 항목의 영양값(grams, calories, carbs_g, protein_g, fat_g)은 quantity를 모두 곱한 총량입니다. 한국 식품 영양 DB 기준의 현실적인 값을 씁니다.
 - 칼로리는 탄수화물×4 + 단백질×4 + 지방×9와 대략 맞아야 합니다(술은 예외).
 - db_query에는 식약처 식품영양성분 DB에서 찾을 이름을 DB 표기로 적습니다. 예: 계란 → 달걀_삶은것, 닭가슴살 → 닭고기_가슴_구운것, 공기밥 → 쌀밥. 브랜드·가게를 말했으면 업체명도 넣습니다(예: 스타벅스 카페 라떼).
+- world_query는 외국 요리·외국 식품에만 적습니다(현지어나 영어 이름). 한식과 일반 식재료는 빈 배열입니다.
 - 음식이 아닌 입력은 items를 빈 배열로 둡니다.`;
 
 const TEXT_PROMPT = `${RULES}
@@ -136,6 +137,7 @@ const ParseState = Annotation.Root({
   input: Annotation<ParseInput>,
   items: Annotation<FoodItem[] | null>,
   queries: Annotation<string[][]>, // 항목별 DB 검색어 (analyze → ground)
+  worldQueries: Annotation<string[][]>, // 외국 음식의 원어 이름 (해외 DB 검색용)
   people: Annotation<number>, // 사진이 여러 명 상차림이면 추정 인원 (화면에서 1인분으로 나눔)
   attempt: Annotation<number>,
   issues: Annotation<FoodIssue[]>,
@@ -180,8 +182,9 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
   }
   const { items, people } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
   return {
-    items: items.map((it) => ({ ...it, db_query: undefined, source: { type: "ai" as const } })),
+    items: items.map((it) => ({ ...it, db_query: undefined, world_query: undefined, source: { type: "ai" as const } })),
     queries: items.map((it) => it.db_query ?? []),
+    worldQueries: items.map((it) => it.world_query ?? []),
     // 글 입력은 이미 먹은 양이라 나누지 않음
     people: state.input.image && people > 1 ? Math.min(Math.round(people), 20) : 1,
     attempt: state.attempt + 1,
@@ -202,6 +205,7 @@ export function makeGround(picker: Picker) {
         original: it.original,
         grams: it.grams,
         queries: state.queries?.[i] ?? [],
+        worldQueries: state.worldQueries?.[i] ?? [],
       })),
     );
     const next = items.map((it, i) => {
@@ -219,6 +223,7 @@ export function makeGround(picker: Picker) {
           type: "db" as const,
           code: food.code,
           name: food.name,
+          ...(food.origin ? { origin: food.origin } : {}),
           ...(food.brand ? { brand: food.brand } : {}),
           ...(food.merged ? { merged: food.merged } : {}),
           ...(food.portion ? { portion: food.portion } : {}),
@@ -282,6 +287,7 @@ export async function runParseGraph(input: ParseInput, graph = parseGraph) {
     input,
     items: null,
     queries: [],
+    worldQueries: [],
     people: 1,
     attempt: 0,
     issues: [],

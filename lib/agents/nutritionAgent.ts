@@ -10,6 +10,7 @@
 import { HumanMessage, SystemMessage, ToolMessage, type BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { searchFoods, type Food } from "../foodDb";
+import { searchWorldFoods } from "../worldFoodDb";
 import { MODELS, toolModel, type ModelId, type ToolSpec } from "../llm";
 import { groundPickSchema } from "../schema";
 import { traceTool } from "../trace";
@@ -25,6 +26,12 @@ const SEARCH: ToolSpec = {
     "식약처 식품영양성분 DB에서 이름으로 항목을 찾습니다. DB 표기(예: 달걀_삶은것, 쌀밥, 닭고기_가슴_구운것)로 검색하면 잘 찾습니다. 업체 메뉴는 업체명을 함께 적습니다.",
   schema: searchArgs,
 };
+const SEARCH_WORLD: ToolSpec = {
+  name: "search_world_db",
+  description:
+    "일본·미국·대만 공공 영양 DB에서 외국 음식을 찾습니다. 한국어가 아니라 현지어나 영어 이름으로 검색합니다(예: 納豆, 擔仔麵, pad thai). 식약처 DB에 같은 음식이 없을 때만 씁니다.",
+  schema: searchArgs,
+};
 const SUBMIT: ToolSpec = {
   name: "submit_picks",
   description: "모든 음식에 대해 고른 DB 항목 code를 제출합니다. 마지막에 한 번만 호출합니다.",
@@ -37,6 +44,7 @@ ${PICK_RULES}
 작업 방법:
 - 음식마다 이름으로 미리 찾은 후보가 붙어 있습니다. 맞는 후보가 있으면 바로 고릅니다.
 - 맞는 후보가 없거나 조리 상태·부위·종류가 다른 것뿐일 때만 search_food_db로 다른 검색어를 시도합니다. 음식 하나에 검색은 2번까지만 합니다. 여러 음식을 찾아야 하면 검색을 한 번에 같이 호출합니다.
+- 외국 음식인데 식약처 후보에 없으면 search_world_db에서 현지어·영어 이름으로 찾습니다. 한식과 일반 식재료에는 쓰지 않습니다.
 - code는 미리 찾은 후보나 검색 결과에 나온 것만 쓸 수 있습니다.
 - 다 정했으면 submit_picks를 한 번 호출합니다. 일반 글로 답하지 않습니다.`;
 
@@ -51,7 +59,7 @@ export function agentPicker(model: ModelId = MODELS.haiku): Picker {
       .map((it, i) => `${itemHeader(it, i)}\n${cands[i].map(candidateLine).join("\n") || "  (후보 없음)"}`)
       .join("\n");
     const messages: BaseMessage[] = [new SystemMessage(PROMPT), new HumanMessage(list)];
-    const agent = toolModel("nutrition_agent", [SEARCH, SUBMIT], model);
+    const agent = toolModel("nutrition_agent", [SEARCH, SEARCH_WORLD, SUBMIT], model);
 
     for (let turn = 1; turn <= MAX_AGENT_TURNS; turn++) {
       const res = await agent.invoke(messages);
@@ -68,11 +76,12 @@ export function agentPicker(model: ModelId = MODELS.haiku): Picker {
       // 호출한 도구마다 결과를 돌려줌 (Anthropic은 tool_use마다 tool_result가 있어야 다음 턴 가능)
       for (const call of calls) {
         let content: string;
-        if (call.name === SEARCH.name) {
+        if (call.name === SEARCH.name || call.name === SEARCH_WORLD.name) {
           const q = searchArgs.safeParse(call.args);
           content = q.success
-            ? await traceTool(SEARCH.name, () => {
-                const found = searchFoods([q.data.query], SEARCH_RESULTS);
+            ? await traceTool(call.name, () => {
+                const search = call.name === SEARCH.name ? searchFoods : searchWorldFoods;
+                const found = search([q.data.query], SEARCH_RESULTS);
                 remember(found);
                 return `"${q.data.query}" 검색 결과:\n${found.map(candidateLine).join("\n") || "  (결과 없음)"}`;
               })

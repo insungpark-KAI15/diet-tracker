@@ -19,6 +19,7 @@ const item = (name: string, grams: number, kcal: number) => ({
   protein_g: (kcal * 0.15) / 4,
   fat_g: (kcal * 0.25) / 9,
   db_query: [],
+  world_query: [],
 });
 const usage = { input: 1000, output: 100, cacheRead: 200, cacheWrite: 0 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

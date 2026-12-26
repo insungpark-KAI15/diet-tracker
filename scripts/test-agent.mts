@@ -125,6 +125,7 @@ const firstCode = (messages: BaseMessage[], name: string) =>
             protein_g: 12.6,
             fat_g: 10.6,
             db_query: [],
+            world_query: [],
           },
         ],
         people: 1,

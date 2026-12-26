@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Origin } from "./foodOrigins";
 import type { TraceSummary } from "./trace";
 
 const nonneg = () => z.number().nonnegative();
@@ -16,7 +17,7 @@ export const foodItemSchema = z.object({
 });
 
 // LLM이 돌려주는 형식. 합계는 서버에서 계산하므로 받지 않음.
-// db_query는 식약처 DB 검색용으로만 쓰고 저장하지 않음
+// db_query·world_query는 DB 검색용으로만 쓰고 저장하지 않음
 export const parseResultSchema = z.object({
   items: z
     .array(
@@ -25,6 +26,11 @@ export const parseResultSchema = z.object({
           .array(z.string())
           .describe(
             "식약처 식품영양성분 DB에서 찾을 이름 1~3개. DB 표기 방식으로 (예: 달걀_삶은것, 닭고기_가슴, 쌀밥, 김치찌개)",
+          ),
+        world_query: z
+          .array(z.string())
+          .describe(
+            "외국 요리·외국 식품일 때만 현지어 또는 영어 이름 1~3개 (예: 낫토 → 納豆, 단자이몐 → 擔仔麵, 팟타이 → pad thai). 한식과 일반 식재료는 빈 배열",
           ),
       }),
     )
@@ -85,9 +91,10 @@ export const nextMealSchema = z.object({
 });
 export type NextMealAlt = z.infer<typeof nextMealSchema>;
 
-// 영양값 출처: 식약처 DB 항목에서 계산했으면 db, 아니면 AI 추정 (예전 기록에는 없음)
+// 영양값 출처: DB 항목에서 계산했으면 db(origin이 있으면 해외 DB, 없으면 식약처), 아니면 AI 추정 (예전 기록에는 없음)
 export type FoodSource =
-  { type: "db"; code: string; name: string; brand?: string; merged?: number; portion?: number } | { type: "ai" };
+  | { type: "db"; code: string; name: string; origin?: Origin; brand?: string; merged?: number; portion?: number }
+  | { type: "ai" };
 export type FoodItem = z.infer<typeof foodItemSchema> & { source?: FoodSource };
 // 음식 분석 검사에서 발견한 문제 (item: 해당 음식 이름, 없으면 누락 등 전체 문제)
 export type FoodIssue = { item?: string; message: string };
