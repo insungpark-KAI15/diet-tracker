@@ -395,7 +395,11 @@ export default function Home() {
               <span>편의점 도시락·삼각김밥·과자처럼 영양성분표가 있는 제품</span>
             </div>
             <LabelPanel products={products} place="food" />
-            {heard && <div className="text-sm text-gray-500">🎤 {heard}…</div>}
+            {heard && (
+              <div role="status" className="text-sm text-gray-500">
+                🎤 {heard}…
+              </div>
+            )}
             {voiceError && <div className="text-sm text-amber-600">{voiceError}</div>}
             {frequent.length > 0 && (
               <div className="flex flex-wrap items-center gap-1 text-xs">
