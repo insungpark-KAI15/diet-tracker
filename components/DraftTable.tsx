@@ -185,10 +185,10 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
   if (source.type === "label") {
     return (
       <span
-        title="포장 라벨에서 읽은 값"
+        title={source.estimated ? "열량은 포장 라벨 값, 탄수화물·단백질·지방은 비슷한 음식으로 추정" : "포장 라벨에서 읽은 값"}
         className="mr-1 shrink-0 rounded bg-sky-100 px-1 text-[10px] text-sky-800 dark:bg-sky-900/50 dark:text-sky-300"
       >
-        라벨
+        {source.estimated ? "라벨·추정" : "라벨"}
       </span>
     );
   }

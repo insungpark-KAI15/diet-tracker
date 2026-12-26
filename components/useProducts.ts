@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { postJson, resizeImage } from "@/lib/image";
-import { mergeLabels, productItem, validSize, type LabelResult, type Product } from "@/lib/product";
-import type { FoodItem, Meal } from "@/lib/schema";
+import { estimateText, fillMacros, mergeLabels, productItem, validSize, type LabelNutrition, type LabelResult, type Product } from "@/lib/product";
+import { sumNutrition, type FoodItem, type Meal } from "@/lib/schema";
 import { loadProducts, loadWater, saveProducts, saveWater } from "@/lib/storage";
 import { validMl, MAX_DRINK_ML, type FluidKind, type WaterLog } from "@/lib/water";
 
@@ -79,6 +79,20 @@ export function useProducts({ date, meal, onItem }: { date: string; meal: Meal; 
     }
   }
 
+  /** 라벨에 없는 탄단지를 기존 음식 분석(식약처 DB 우선)으로 추정해 라벨 열량에 맞춤 */
+  async function estimate(l: LabelResult, n: LabelNutrition, size: number): Promise<LabelNutrition | null> {
+    setMessage(null);
+    try {
+      const { items } = await postJson<{ items: FoodItem[] }>("/api/parse", { text: estimateText(l.name, l.dish, size, l.unit) });
+      const filled = fillMacros(n, sumNutrition(items));
+      if (filled) return filled;
+      throw new Error("추정하지 못했습니다. 직접 넣어 주세요.");
+    } catch (e) {
+      setMessage({ text: e instanceof Error ? e.message : "추정하지 못했습니다.", place, error: true });
+      return null;
+    }
+  }
+
   function save(p: Product) {
     // 같은 이름·크기면 새 값으로 바꿈
     updateProducts([p, ...products.filter((x) => !(x.name === p.name && x.size === p.size))]);
@@ -100,6 +114,7 @@ export function useProducts({ date, meal, onItem }: { date: string; meal: Meal; 
     removeLog: (id: string) => updateLogs(logs.filter((l) => l.id !== id)),
     eat,
     scan,
+    estimate,
     save,
     cancel: () => setLabel(null),
     toggle: (id: string) => setPicked((v) => (v === id ? null : id)),

@@ -23,6 +23,7 @@ export type Product = {
   nutrition: LabelNutrition | null; // 전체 기준. null이면 라벨에서 못 읽음
   minerals: string[];
   allergens: string[];
+  estimated?: true; // 탄단지가 라벨에 없어 비슷한 음식으로 추정함
   last: number; // 마지막에 먹은 양 — 다음에 버튼 한 번으로 같은 양을 기록
 };
 
@@ -35,7 +36,9 @@ export type LabelResult = {
   size: number | null; // 한 개(병·봉지) 전체
   nutrition: LabelNutrition | null; // 라벨 표에 적힌 그대로 (basis당)
   basis: number | null; // 표의 기준량. null이면 전체, 0이면 못 읽음
-  table: 0 | 1 | 2; // 영양성분표: 못 읽음 / 전체 열량만 / 표
+  table: 0 | 1 | 2 | 3; // 영양성분표: 못 읽음 / 열량만 / 탄단지 없는 표(나트륨·당류) / 탄단지까지
+  dish: string; // 음식 종류 (탄단지 추정에만 씀)
+  estimated?: true; // 탄단지를 추정으로 채움
   minerals: string[];
   allergens: string[];
   notes: LabelNote[]; // 확인이 필요한 점
@@ -60,10 +63,32 @@ export function mergeLabels(a: LabelResult, b: LabelResult): LabelResult {
     nutrition: t.nutrition,
     basis: t.basis,
     table: t.table,
+    dish: a.dish || b.dish,
+    ...(t.estimated ? { estimated: true as const } : {}),
     minerals: a.minerals.length ? a.minerals : b.minerals,
     allergens: [...new Set([...a.allergens, ...b.allergens])],
     notes,
   };
+}
+
+type Macros = Pick<LabelNutrition, "carbs_g" | "protein_g" | "fat_g">;
+const macroKcal = (m: Macros) => m.carbs_g * 4 + m.protein_g * 4 + m.fat_g * 9;
+/** 열량은 있는데 탄단지가 모두 비었는지 */
+export const lacksMacros = (n: LabelNutrition) => n.calories > 0 && macroKcal(n) === 0;
+
+/** 탄단지 추정에 쓸 음식 분석 입력. 띄어쓰기는 음식 구분으로 읽히므로 없앰 */
+export function estimateText(name: string, dish: string, size: number, unit: SizeUnit): string {
+  const flat = (s: string) => s.replace(/[\s()]+/g, "");
+  const [n, d] = [flat(name), flat(dish)];
+  return `${n && d && !n.includes(d) ? `${n}(${d})` : n || d}${size}${unit}`;
+}
+
+/** 비슷한 음식의 탄단지 비율을 라벨 열량에 맞춤. 열량·당류·나트륨은 라벨 값 그대로. 쓸 수 없으면 null */
+export function fillMacros(n: LabelNutrition, like: Macros): LabelNutrition | null {
+  const kcal = macroKcal(like);
+  if (!(kcal > 0)) return null;
+  const r1 = (v: number) => Math.round(((v * n.calories) / kcal) * 10) / 10;
+  return { ...n, carbs_g: r1(like.carbs_g), protein_g: r1(like.protein_g), fat_g: r1(like.fat_g) };
 }
 
 export const MAX_SIZE = 5000;
@@ -102,6 +127,6 @@ export function productItem(p: Product, amount: number): FoodItem | null {
     carbs_g: n.carbs_g,
     protein_g: n.protein_g,
     fat_g: n.fat_g,
-    source: food ? { type: "label", food: true } : { type: "label" },
+    source: { type: "label", ...(food ? { food: true as const } : {}), ...(p.estimated ? { estimated: true as const } : {}) },
   };
 }

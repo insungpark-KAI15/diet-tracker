@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { NumInput } from "@/components/NumInput";
 import type { Place, Products } from "@/components/useProducts";
-import { dailyPct, scaleNutrition, validSize, type LabelNutrition, type LabelResult, type Product } from "@/lib/product";
+import { dailyPct, lacksMacros, scaleNutrition, validSize, type LabelNutrition, type LabelResult, type Product } from "@/lib/product";
 
 export const btn = "rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-800";
 
@@ -119,6 +119,7 @@ function AmountPicker({ p, meal, onEat, onRemove }: { p: Product; meal: string; 
             전체 {p.size}
             {p.unit}: {p.nutrition.calories}kcal · 탄 {p.nutrition.carbs_g}g · 단 {p.nutrition.protein_g}g · 지 {p.nutrition.fat_g}g
             <SugarSodium n={p.nutrition} />
+            {p.estimated && " · 탄·단·지는 라벨에 없어 추정한 값"}
           </p>
         )}
         {p.minerals.length > 0 && <p>무기물질(라벨 표시, 참고용): {p.minerals.join(", ")}</p>}
@@ -165,6 +166,8 @@ function LabelForm({ label, products: s }: { label: LabelResult; products: Produ
   // 식품은 열량이 있어야 기록할 수 있으므로, 표를 못 읽었으면 직접 넣게 빈 칸을 보여 줌
   const [n, setN] = useState(label.nutrition ?? (food ? EMPTY : null));
   const [basisText, setBasis] = useState(label.basis); // null이면 전체
+  const [estimated, setEstimated] = useState(label.estimated);
+  const [estimating, setEstimating] = useState(false);
   const basis = basisText ?? size;
   const ok = name.trim() && validSize(size) && (!n || validSize(basis)) && !(food && !label.nutrition && !n?.calories);
   const total = n && ok ? scaleNutrition(n, basis, size) : null;
@@ -175,7 +178,8 @@ function LabelForm({ label, products: s }: { label: LabelResult; products: Produ
     size: size > 0 ? size : null,
     nutrition: label.nutrition || n?.calories ? n : null,
     basis: basisText,
-    table: label.table || (n?.calories ? 2 : 0),
+    table: n && (n.carbs_g || n.protein_g || n.fat_g) && !estimated ? 3 : label.table || (n?.calories ? 1 : 0),
+    estimated,
   };
   return (
     <div className="space-y-3 rounded-lg border-2 border-sky-400 p-3 text-sm">
@@ -214,6 +218,33 @@ function LabelForm({ label, products: s }: { label: LabelResult; products: Produ
               </label>
             ))}
           </div>
+          {(estimated || lacksMacros(n)) && (
+            <div className="mt-2 space-y-1.5 text-xs">
+              {estimated ? (
+                <p className="text-gray-500">탄·단·지는 비슷한 음식의 비율을 라벨 열량에 맞춘 추정값이에요. 고칠 수 있어요.</p>
+              ) : (
+                <>
+                  <p className="text-amber-800 dark:text-amber-300">
+                    ⚠️ 탄수화물·단백질·지방은 이 사진에 없습니다. 비워 두면 하루 합계가 실제보다 적게 나와요.
+                  </p>
+                  <button
+                    disabled={estimating || !validSize(size) || !(name.trim() || label.dish)}
+                    onClick={async () => {
+                      setEstimating(true);
+                      const filled = await s.estimate({ ...label, name }, n, size);
+                      setEstimating(false);
+                      if (!filled) return;
+                      setN(filled);
+                      setEstimated(true);
+                    }}
+                    className={btn}
+                  >
+                    {estimating ? "추정 중…" : "✨ 탄·단·지 추정해서 채우기"}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {total && (
             <p className="mt-2 text-xs">
               전체 {size}
@@ -242,7 +273,7 @@ function LabelForm({ label, products: s }: { label: LabelResult; products: Produ
           취소
         </button>
         <button
-          disabled={!ok}
+          disabled={!ok || estimating}
           onClick={() =>
             s.save({
               id: crypto.randomUUID(),
@@ -254,6 +285,7 @@ function LabelForm({ label, products: s }: { label: LabelResult; products: Produ
               nutrition: total,
               minerals: label.minerals,
               allergens: label.allergens,
+              ...(estimated ? { estimated } : {}),
               last: Math.round(size),
             })
           }

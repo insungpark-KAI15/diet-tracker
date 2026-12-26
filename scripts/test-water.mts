@@ -2,7 +2,7 @@
 // 실행: npx tsx scripts/test-water.mts
 import assert from "node:assert/strict";
 import { checkLabel, labelSchema, parseSize, readLabel } from "../lib/label";
-import { dailyPct, mergeLabels, productItem, scaleNutrition, type Product } from "../lib/product";
+import { dailyPct, estimateText, fillMacros, lacksMacros, mergeLabels, productItem, scaleNutrition, type Product } from "../lib/product";
 import { setFakeLLM } from "../lib/llm";
 import type { FoodItem, MealEntry } from "../lib/schema";
 import { dayWater, fluidKind, waterGoalFor } from "../lib/water";
@@ -37,7 +37,7 @@ for (const [t, ml] of [["500 mL", 500], ["500㎖", 500], ["2L", 2000], ["1.5 ℓ
 
 // 4) 라벨 검사
 const raw = {
-  status: "ok" as const, kind: "drink" as const, name: "이온음료", size_text: "500 mL", size_calories: 125, basis_text: "100 mL당",
+  status: "ok" as const, kind: "drink" as const, name: "이온음료", dish: "", others: [], size_text: "500 mL", size_calories: 125, basis_text: "100 mL당",
   calories: 25, carbs_g: 6.2, sugar_g: 6, protein_g: 0, fat_g: 0, sodium_mg: 49, minerals: [], allergens: [],
 };
 const noTable = { calories: null, carbs_g: null, sugar_g: null, protein_g: null, fat_g: null, sodium_mg: null };
@@ -115,13 +115,40 @@ assert.equal(dayWater([], [entry([eaten])]).total, 0); // 식품은 이름이 �
 
 // 8) 실물 사진에서 나온 경우: 열량 칸만 잘린 표, 75g 제품의 100g당 표, 앞면+뒷면 합치기
 const cut = checkLabel({ ...raw, name: "", size_text: "", size_calories: null, calories: null, basis_text: "", carbs_g: 4, sugar_g: 0, protein_g: 6, fat_g: 2.6, sodium_mg: 65 });
-assert.deepEqual([cut.nutrition?.calories, cut.table, cut.basis], [63, 2, 0]);
+assert.deepEqual([cut.nutrition?.calories, cut.table, cut.basis], [63, 3, 0]);
 assert.deepEqual(packs("75 g", "100 g당"), [75, 100, 0]);
 const face = checkLabel({ ...kimbap, name: "가나 아이스바", size_text: "75 ml", size_calories: 212, calories: null, basis_text: "", carbs_g: null, protein_g: null, fat_g: null, allergens: [] });
 const back = checkLabel({ ...kimbap, name: "", size_text: "75 ml", size_calories: 212, calories: 212, basis_text: "총 내용량당", carbs_g: 23, sugar_g: 23, protein_g: 3, fat_g: 12, sodium_mg: 65, allergens: ["밀"] });
 assert.equal(face.table, 1);
 for (const m of [mergeLabels(face, back), mergeLabels(back, face)])
-  assert.deepEqual([m.name, m.size, m.nutrition?.carbs_g, m.table, m.allergens, m.notes], ["가나 아이스바", 75, 23, 2, ["밀"], []]);
+  assert.deepEqual([m.name, m.size, m.nutrition?.carbs_g, m.table, m.allergens, m.notes], ["가나 아이스바", 75, 23, 3, ["밀"], []]);
 assert.match(mergeLabels(face, { ...back, size: 90 }).notes.map((n) => n.text).join(), /두 사진의 내용량이 다릅니다/);
+
+// 9) 탄단지가 없는 라벨(열량·나트륨·당류만): 0을 실제 값처럼 두지 않고 추정으로 채움
+const three = { ...kimbap, name: "제육한상", dish: "삼각김밥", size_text: "122 g", size_calories: 207, calories: 207, basis_text: "총 내용량 122 g당", carbs_g: null, protein_g: null, fat_g: null, sugar_g: 2, sodium_mg: 555 };
+const jy = checkLabel(three);
+assert.equal(jy.table, 2);
+assert.deepEqual(jy.notes, []);
+assert.ok(lacksMacros(jy.nutrition!) && !lacksMacros(kb.nutrition!));
+assert.equal(estimateText("제육에 진심 제육한상", "삼각김밥", 122, "g"), "제육에진심제육한상(삼각김밥)122g");
+assert.equal(estimateText("참치마요 삼각김밥", "삼각김밥", 112, "g"), "참치마요삼각김밥112g");
+const filled = fillMacros(jy.nutrition!, { carbs_g: 60, protein_g: 10, fat_g: 10 })!;
+assert.deepEqual([filled.calories, filled.sugar_g, filled.sodium_mg], [207, 2, 555]); // 라벨 값은 그대로
+assert.ok(Math.abs(filled.carbs_g * 4 + filled.protein_g * 4 + filled.fat_g * 9 - 207) < 2);
+assert.equal(fillMacros(jy.nutrition!, { carbs_g: 0, protein_g: 0, fat_g: 0 }), null);
+assert.deepEqual(productItem({ ...p, nutrition: filled, estimated: true }, 122)!.source, { type: "label", food: true, estimated: true });
+// 열량이 내용량 옆에서만 읽혀도, 전체 기준의 나트륨·당류는 버리지 않음
+const beside = checkLabel({ ...three, calories: null });
+assert.deepEqual([beside.nutrition?.calories, beside.nutrition?.sodium_mg, beside.table, beside.notes], [207, 555, 2, []]);
+assert.equal(checkLabel({ ...three, calories: null, basis_text: "100 g당" }).nutrition?.sodium_mg, null);
+// 도시락 앞면(열량만)과 옆면(나트륨·당류)은 어느 쪽을 먼저 찍어도 옆면 표를 씀
+const lunchFront = checkLabel({ ...three, name: "도시락", calories: null, sugar_g: null, sodium_mg: null, basis_text: "" });
+const lunchSide = checkLabel({ ...three, name: "" });
+for (const m of [mergeLabels(lunchFront, lunchSide), mergeLabels(lunchSide, lunchFront)])
+  assert.deepEqual([m.name, m.table, m.nutrition?.sodium_mg, m.notes.length], ["도시락", 2, 555, 0]);
+// 추정한 뒤 탄단지가 있는 면을 찍으면 라벨 값이 우선
+assert.equal(mergeLabels({ ...jy, nutrition: filled, estimated: true }, kb).estimated, undefined);
+// 비슷한 크기로 다른 제품이 함께 찍히면 알림
+assert.match(checkLabel({ ...kimbap, others: ["백산수"] }).notes.map((n) => n.text).join(), /백산수.*함께 찍혔/);
 
 console.log("물·음료·라벨 테스트 통과");
