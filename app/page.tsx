@@ -9,6 +9,7 @@ import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
 import { VoiceButton } from "@/components/VoiceButton";
+import { WaterCard } from "@/components/WaterCard";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
@@ -139,6 +140,16 @@ export default function Home() {
     setShare(null);
     setText("");
     setPhoto(null);
+  }
+
+  // 라벨로 등록한 열량 있는 음료: 지금 고른 끼니에 바로 기록
+  function addDrinkEntry(item: FoodItem) {
+    const next: MealEntry[] = [
+      ...entries,
+      { id: crypto.randomUUID(), date, meal, input: item.original, items: [item], createdAt: Date.now() },
+    ];
+    setEntries(next);
+    saveEntries(next);
   }
 
   function updateEntry(next: MealEntry) {
@@ -288,6 +299,10 @@ export default function Home() {
               ))}
             </div>
           </section>
+
+          {date && (
+            <WaterCard date={date} meal={meal} profile={profile} dayEntries={dayEntries} onDrink={addDrinkEntry} onSetProfile={() => setCalcOpen(true)} />
+          )}
 
           {/* 입력 */}
           <section className="rounded-xl border p-4 space-y-3">

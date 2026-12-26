@@ -62,6 +62,19 @@ export default function SourcesPage() {
           </section>
         );
       })}
+
+      <section className="space-y-1 rounded-xl border p-4 text-sm">
+        <h2 className="font-semibold">💧 물 목표</h2>
+        <p>
+          2020 한국인 영양소 섭취기준 수분 충분섭취량 중 액체 수분 (물·음료·우유). 2025년 개정에서도 같은 기준을 유지했습니다.
+        </p>
+        <p>
+          수치 출처:{" "}
+          <a className={link} href="https://doi.org/10.4163/jnh.2022.55.4.419">
+            2020 한국인 수분 섭취기준 설정과 앞으로의 과제, J Nutr Health 2022;55(4):419
+          </a>
+        </p>
+      </section>
     </main>
   );
 }

@@ -182,6 +182,16 @@ export function SharedMealNote({
 // 영양값 출처 표시: 식약처·해외 공공 DB에서 계산(초록) / AI 추정(회색). 직접 고쳤거나 예전 기록이면 표시 안 함
 export function SourceBadge({ source }: { source?: FoodSource }) {
   if (!source) return null;
+  if (source.type === "label") {
+    return (
+      <span
+        title="음료 라벨에서 읽은 값"
+        className="mr-1 shrink-0 rounded bg-sky-100 px-1 text-[10px] text-sky-800 dark:bg-sky-900/50 dark:text-sky-300"
+      >
+        라벨
+      </span>
+    );
+  }
   const db = source.type === "db";
   const origin = source.type === "db" && source.origin ? ORIGIN_INFO[source.origin] : undefined;
   return (

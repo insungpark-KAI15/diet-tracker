@@ -5,7 +5,7 @@ import { neonDb, type Db } from "./docs/db";
 import type { Trace } from "./trace";
 
 /** 기능별로 미리 잡아 두는 비용 (USD). 재시도까지 돌았을 때를 기준으로 넉넉하게 */
-export const RESERVE_USD = { parse: 0.05, plan: 0.12, swap: 0.08, coach: 0.03, next: 0.05, ask: 0.1 } as const;
+export const RESERVE_USD = { parse: 0.05, label: 0.03, plan: 0.12, swap: 0.08, coach: 0.03, next: 0.05, ask: 0.1 } as const;
 /** 사진을 뺀 입력 글자 수 상한 — 큰 입력으로 비용을 키우지 못하게 */
 export const MAX_INPUT_CHARS = 20_000;
 
