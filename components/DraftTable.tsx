@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { emptyDraft, unitOptions, withNutrient, withQuantity, withUnit, type DraftItem } from "@/lib/draft";
-import type { FoodSource, ParseCheck } from "@/lib/schema";
+import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
+import type { FoodItem, FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
 import { traceText } from "@/lib/traceFormat";
 
@@ -177,15 +179,16 @@ export function SharedMealNote({
   );
 }
 
-// 영양값 출처 표시: 식약처 DB에서 계산(초록) / AI 추정(회색). 직접 고쳤거나 예전 기록이면 표시 안 함
+// 영양값 출처 표시: 식약처·해외 공공 DB에서 계산(초록) / AI 추정(회색). 직접 고쳤거나 예전 기록이면 표시 안 함
 export function SourceBadge({ source }: { source?: FoodSource }) {
   if (!source) return null;
   const db = source.type === "db";
+  const origin = source.type === "db" && source.origin ? ORIGIN_INFO[source.origin] : undefined;
   return (
     <span
       title={
         db
-          ? `식약처 식품영양성분 DB: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
+          ? `${origin ? `${origin.short} 식품영양 DB` : "식약처 식품영양성분 DB"}: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
           : "DB에서 맞는 음식을 못 찾아 AI가 추정한 값"
       }
       className={`mr-1 cursor-help rounded px-1 text-[10px] ${
@@ -194,8 +197,31 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
           : "bg-gray-100 text-gray-500 dark:bg-gray-800"
       }`}
     >
-      {db ? "DB" : "AI"}
+      {db ? (origin ? `${origin.country} DB` : "DB") : "AI"}
     </span>
+  );
+}
+
+// 해외 공공 DB 값을 쓴 음식의 출처를 글로 표시 (휴대폰에서는 배지 설명을 볼 수 없고, 출처 표기가 이용 조건)
+export function WorldSourceNote({ items }: { items: FoodItem[] }) {
+  const used = ORIGINS.map((o) => ({
+    o,
+    names: [...new Set(items.flatMap((i) => (i.source?.type === "db" && i.source.origin === o ? [i.source.name] : [])))],
+  })).filter((u) => u.names.length);
+  if (!used.length) return null;
+  return (
+    <p className="text-xs text-gray-500">
+      출처:{" "}
+      {used.map(({ o, names }, i) => (
+        <span key={o}>
+          {i > 0 && " · "}
+          {ORIGIN_INFO[o].agency}, {ORIGIN_INFO[o].dataset} — {names.join(", ")}
+        </span>
+      ))}{" "}
+      <Link href="/sources" className="underline">
+        이용 조건
+      </Link>
+    </p>
   );
 }
 
@@ -207,7 +233,7 @@ export function ParseCheckNote({ check }: { check: ParseCheck }) {
   const grounded =
     last?.db !== undefined && last.count > 0 ? (
       <div className="text-xs text-gray-500">
-        🔎 {last.count}개 중 {last.db}개는 식약처 식품영양성분 DB 값으로 계산했어요 (DB 배지에 마우스를 올리면 근거
+        🔎 {last.count}개 중 {last.db}개는 공공 식품영양 DB 값으로 계산했어요 (DB 배지에 마우스를 올리면 근거
         항목이 보여요)
       </div>
     ) : null;

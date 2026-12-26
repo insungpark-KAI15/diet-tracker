@@ -8,6 +8,7 @@ const TESTS = [
   "test-graphs-offline", // 그래프 분기 (고정 응답)
   "test-trace", // 노드·LLM 트레이스, 토큰·비용
   "test-agent", // 영양 DB 에이전트 도구 호출 루프
+  "test-world-food", // 해외 공공 DB: 검색, 우선순위, 출처 표기
   "test-docs", // 영양 문서 Q&A: 검색, 자료 없음, 인용 확인, 평가 실패 시 보류
   "test-limit", // 하루 사용 한도, 공개 설정
   "test-goal",

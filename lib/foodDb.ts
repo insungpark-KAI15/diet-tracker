@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { Origin } from "./foodOrigins";
 
 /*
  * 식약처 식품영양성분 DB (data/foods.json, scripts/build-food-db.mts 로 생성)
@@ -8,7 +9,8 @@ import path from "node:path";
 
 export type Food = {
   code: string;
-  kind: "음식" | "원재료";
+  kind: "음식" | "원재료" | "해외";
+  origin?: Origin; // 해외 DB 항목이면 나라 (없으면 식약처)
   name: string;
   category: string;
   group: string;

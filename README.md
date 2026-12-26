@@ -185,6 +185,7 @@ lib/
   eval/photo.ts         사진 평가 채점 (한 상 합계·인원)
   eval/cost.ts          평가용 트레이스 실행과 시간(p50·p95)·토큰·비용 통계
 data/foods.json         식약처 식품영양성분 DB (scripts/build-food-db.mts 로 생성)
+data/foods-world.json   일본·미국·대만 공공 영양 DB (scripts/build-world-food-db.mts 로 생성)
 scripts/                검증 규칙·그래프 테스트, eval-parse.mts·eval-photo.mts 평가 실행
 eval/                   평가 세트(cases.json)·결과·리포트, photo/ 사진 평가 안내 (데이터는 로컬)
 proxy.ts                SITE_PASSWORD 가 있으면 Basic Auth
@@ -284,6 +285,14 @@ npx tsx --env-file=.env.local scripts/eval-photo.mts --dir eval/photo/self  # �
 ## 데이터 출처
 
 식품의약품안전처 「전국통합식품영양성분정보 표준데이터」 — 음식(15100070), 원재료성식품(15100065), 공공데이터포털 data.go.kr. 다시 받으려면 `npx tsx scripts/build-food-db.mts`.
+
+외국 음식은 식약처 DB에 같은 음식이 없을 때만 아래 공공 DB(10,031건)에서 찾습니다. 음식 이름은 원문 그대로 두고 현지어·영어로 검색합니다. 값을 쓴 음식에는 화면에 출처를 표시하고, 기관이 요구한 표기 전문은 앱의 [데이터 출처](https://diet-tracker-khaki-phi.vercel.app/sources) 화면과 [`data/DATA_LICENSES.md`](data/DATA_LICENSES.md)에 있습니다. 다시 받으려면 `npx tsx scripts/build-world-food-db.mts`.
+
+| 나라 | 자료 | 건수 | 이용 조건 |
+| --- | --- | ---: | --- |
+| 일본 | 문부과학성 日本食品標準成分表（八訂）増補2023年 | 2,538 | 출처를 밝히면 자유 이용 |
+| 미국 | USDA FoodData Central, FNDDS 2021-2023 | 5,280 | CC0 1.0 |
+| 대만 | 衛生福利部食品藥物管理署 食品營養成分資料集 | 2,213 | 정부자료개방 라이선스 1.0 (출처 표기 의무) |
 
 목표 칼로리 계산은 「한국인 영양소 섭취기준」(보건복지부·한국영양학회)을 따릅니다.
 
