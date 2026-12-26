@@ -6,6 +6,8 @@
 
 **[▶ 시연 영상 보기 (57초)](https://diet-tracker-khaki-phi.vercel.app/demo.mp4)** · 글로 기록 → 사진으로 기록 → AI 코치 → 문서 Q&A
 
+**[📄 실행 로그·평가 요약 (PDF)](https://diet-tracker-khaki-phi.vercel.app/report.pdf)** · 운영 서버 로그, 음식 분석 오차, 문서 Q&A 평가 결과
+
 <sub>AI 응답을 기다리는 구간은 2.5배 빠르게 편집했습니다. 음식 사진: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_Kogi,_Brighton_2023-11-15.jpg) (CC0)</sub>
 
 먹은 음식을 글이나 사진으로 기록하면 AI가 영양 성분을 분석하고, 오늘 남은 목표에 맞춰 다음 식사와 내일 식단을 추천하는 웹 앱입니다.
