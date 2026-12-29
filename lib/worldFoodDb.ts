@@ -13,11 +13,16 @@ type Raw = Pick<Food, "code" | "name" | "kcal" | "protein" | "fat" | "carbs" | "
 };
 type Indexed = { food: Food; names: { units: Set<string>; parts: Set<string> }[] };
 
-let cache: { index: Indexed[]; byCode: Map<string, Food> } | null = null;
+let cache: { index: Indexed[]; byCode: Map<string, Food>; words: Set<string> } | null = null;
 
 const STOP = new Set(["with", "and", "or", "of", "the", "in", "a", "ns", "nfs", "to", "as", "from"]);
 const CJK = /[\u3040-\u30ff\u3400-\u9fff々ー]+/g;
-const fold = (s: string) => s.normalize("NFKC").toLowerCase();
+/** 표기 통일: 전각·대소문자, 가타카나 → 히라가나 (エビフライ = えびフライ) */
+const fold = (s: string) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 const singular = (w: string) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 /** 비교 단위: 영어는 단어, 일본어·중국어는 2글자 조각 */
@@ -58,8 +63,20 @@ function load() {
     const names = [f.name, ...(alias ? alias.split(/[,、，]/) : [])].filter((n) => n.trim());
     return { food, names: names.map((n) => ({ units: unitsOf(n), parts: partsOf(n) })) };
   });
-  cache = { index, byCode: new Map(index.map((i) => [i.food.code, i.food])) };
+  const words = new Set(index.flatMap((i) => i.names.flatMap((n) => [...n.units])).filter((u) => /^[a-z]{3,}$/.test(u)));
+  cache = { index, byCode: new Map(index.map((i) => [i.food.code, i.food])), words };
   return cache;
+}
+
+/** 붙여 쓴 영어 낱말을 자료에 있는 두 낱말로 나눈 검색어 (meatloaf → meat loaf). 나눌 것이 없으면 null */
+function splitCompounds(query: string): string | null {
+  const { words } = load();
+  const split = query.replace(/[a-z]{6,}/g, (w) => {
+    for (let i = 3; i <= w.length - 3; i++)
+      if (words.has(w.slice(0, i)) && words.has(w.slice(i))) return `${w.slice(0, i)} ${w.slice(i)}`;
+    return w;
+  });
+  return split === query ? null : split;
 }
 
 export const worldFoodByCode = (code: string) => load().byCode.get(code);
@@ -71,7 +88,8 @@ export const worldFoodByName = (origin: Origin, name: string) =>
 /** 원어 이름으로 후보를 찾습니다. 검색어의 절반 넘게 들어 있는 항목만, 이름이 짧고 딱 맞을수록 위로. */
 export function searchWorldFoods(queries: string[], k = 6): Food[] {
   const best = new Map<Food, number>();
-  for (const query of new Set(queries.map((q) => fold(q).trim()).filter(Boolean))) {
+  const folded = queries.map((q) => fold(q).trim());
+  for (const query of new Set(folded.flatMap((q) => [q, splitCompounds(q) ?? ""]).filter(Boolean))) {
     const q = unitsOf(query);
     if (!q.size) continue;
     for (const { food, names } of load().index) {

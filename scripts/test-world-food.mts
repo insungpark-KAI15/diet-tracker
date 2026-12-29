@@ -28,6 +28,10 @@ assert.equal(top("pad thai"), "Pad Thai, NFS");
 assert.match(top("burritos"), /burrito/i);
 assert.match(top("納豆"), /納豆/);
 assert.equal(top("擔仔麵"), "擔仔麵");
+// 가타카나·히라가나, 붙여 쓴 영어 낱말도 같은 이름으로 봄
+assert.equal(top("トンカツ"), top("とんかつ"));
+assert.match(top("エビフライ"), /えびフライ/);
+assert.ok(searchWorldFoods(["meatloaf"]).some((f) => /^Meat loaf/.test(f.name)));
 assert.deepEqual(searchWorldFoods(["zzzz"]), []);
 assert.deepEqual(searchWorldFoods([""]), []);
 
