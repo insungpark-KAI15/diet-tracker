@@ -1,13 +1,16 @@
 // 화면과 서버가 함께 쓰는 문서 Q&A 결과 타입
+import type { Origin } from "../foodOrigins";
 import type { TraceSummary } from "../trace";
 
 export type Citation = { id: number; title: string; page: number; url: string; quote: string };
 export type Candidate = { title: string; page: number; score: number; used: boolean };
 export type Evaluation = { grounded: boolean; relevant: boolean; unsupported: string[]; reason: string };
 
-/** 식약처 DB의 100g당 값. portion은 1인분 참고 중량(g) */
+/** 공공 음식 DB의 100g당 값. portion은 1인분 참고 중량(g). origin이 있으면 해외 DB 값이고 original은 그 DB의 원문 이름 */
 export type FoodFact = {
   name: string;
+  origin?: Origin;
+  original?: string;
   portion: number | null;
   kcal: number | null;
   carbs: number | null;
