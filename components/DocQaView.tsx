@@ -18,14 +18,22 @@ const STATUS = {
 
 const show = (v: number | null, unit: string) => (v === null ? "자료 없음" : `${v.toLocaleString()}${unit}`);
 
+const servingName = (f: FoodFact) => (f.canMl ? `한 캔(${f.canMl}mL)` : `1인분 ${f.portion}g`);
+
 /** 100g당 값과 하루 기준 대비 비율. 값이 없으면 0이 아니라 "자료 없음" */
-function DailyLine({ label, value, unit, daily, portion }: { label: string; value: number | null; unit: string; daily: number; portion: number | null }) {
+function DailyLine({ label, value, unit, daily, food }: { label: string; value: number | null; unit: string; daily: number; food: FoodFact }) {
+  const serving = food.canMl ?? food.portion;
   const pct = (v: number) => `${Math.round((v / daily) * 100)}%`;
   return (
     <div className="mt-1 text-xs">
       {label} {show(value, unit)}
       {value !== null && <> · 하루 기준의 약 {pct(value)}</>}
-      {value !== null && portion && <> (1인분 {portion}g이면 약 {pct((value * portion) / 100)})</>}
+      {value !== null && serving && (
+        <>
+          {" "}
+          ({servingName(food)}이면 약 {pct((value * serving) / 100)})
+        </>
+      )}
     </div>
   );
 }
@@ -48,19 +56,24 @@ function FoodFacts({ foods }: { foods: FoodFact[] }) {
                   </span>
                 )}
               </span>
-              <span>{show(f.kcal, "kcal")}</span>
+              <span>
+                {show(f.kcal, "kcal")}
+                {f.canMl && f.kcal !== null && (
+                  <span className="ml-1 text-xs text-gray-500">· {servingName(f)} 약 {Math.round((f.kcal * f.canMl) / 100)}kcal</span>
+                )}
+              </span>
             </div>
             <div className="text-xs text-gray-500">
               탄수화물 {show(f.carbs, "g")} · 단백질 {show(f.protein, "g")} · 지방 {show(f.fat, "g")}
             </div>
-            <DailyLine label="당류" value={f.sugar} unit="g" daily={DAILY.sugar_g} portion={f.portion} />
-            <DailyLine label="나트륨" value={f.sodium} unit="mg" daily={SODIUM_LIMIT} portion={f.portion} />
+            <DailyLine label="당류" value={f.sugar} unit="g" daily={DAILY.sugar_g} food={f} />
+            <DailyLine label="나트륨" value={f.sodium} unit="mg" daily={SODIUM_LIMIT} food={f} />
           </li>
         ))}
       </ul>
       <p className="text-xs text-gray-500">
         {foods.some((f) => !f.origin) && <>출처: 식품의약품안전처 식품영양성분 DB. </>}하루 기준은 당류 {DAILY.sugar_g}g(식약처 1일 영양성분 기준치), 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준, 성인)이에요.
-        만드는 법과 제품에 따라 값이 달라질 수 있어요.
+        만드는 법과 제품에 따라 값이 달라질 수 있어요.{foods.some((f) => f.canMl) && " 한 캔 값은 1mL를 1g으로 계산한 어림값이에요."}
       </p>
       {origins.map((o) => (
         <p key={o} className="text-xs break-words text-gray-500">
