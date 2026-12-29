@@ -31,11 +31,16 @@ export function soundOverlap(word: string, name: string): number {
 const similar = (w: string, name: string) => soundOverlap(w, name) >= MIN_SIMILAR || soundOverlap(name, w) >= MIN_SIMILAR;
 const known = (w: string) => Object.hasOwn(ALIASES, normalize(w)) || isKnownWord(w);
 
-/** 입력에 아는 음식 낱말이 없고, 결과 이름과 소리도 다른 항목 */
+/** 입력에 아는 음식 낱말이 없고, 이름과 소리도 다름 (한글이 없는 입력은 판단하지 않음) */
+export function unrelated(original: string, name: string): boolean {
+  const words = original.match(/[가-힣]+/g) ?? [];
+  return words.length > 0 && !words.some((w) => known(w) || similar(w, name));
+}
+
+/** 전혀 다른 이름으로 바뀐 항목 */
 export function renamedItems(items: FoodItem[]): FoodIssue[] {
   return items.flatMap((it) => {
-    const words = it.original.match(/[가-힣]+/g) ?? [];
-    if (!words.length || words.some((w) => known(w) || similar(w, it.name))) return [];
+    if (!unrelated(it.original, it.name)) return [];
     return [
       {
         item: it.name,

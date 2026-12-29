@@ -1,6 +1,7 @@
 // 다른 음식으로 바꿔 읽은 경우를 잡아 되묻는지, 원어 이름이 같은 항목을 쓰는지 확인 (고정 응답, API 키·비용 없음)
 // 실행: npx tsx scripts/test-renamed.mts
 import assert from "node:assert/strict";
+import { foodByName } from "../lib/foodDb";
 import { setFakeLLM } from "../lib/llm";
 import { buildParseGraph, checkFoodItems, makeGround, runParseGraph } from "../lib/parseGraph";
 import { renamedItems } from "../lib/renamed";
@@ -51,5 +52,18 @@ assert.ok(exact.items[0].source?.type === "db" && exact.items[0].source.name ===
 const none = await run("톄단 50g", [item("톄단", "톄단", ["鐵蛋"])]);
 assert.equal(none.items[0].source?.type, "ai"); // 비슷하기만 하면 쓰지 않음
 assert.equal(checkFoodItems([item("사과1", "사과") as FoodItem], "사과1 바나나1").length, 1); // 빠진 음식은 계속 잡음
+
+// 4) 입력과 무관한 식약처 항목을 골랐으면 원어 이름이 같은 항목으로 바꾸고, 이름이 통하는 식약처 항목은 그대로 둠
+const picked = async (original: string, world: string, mfds: string) => {
+  setFakeLLM(() => ({ items: [item(original, original.replace(/\d.*/, "").trim(), [world])], people: 1 }));
+  const food = foodByName(mfds)!;
+  assert.ok(food, mfds);
+  const r = await runParseGraph({ text: original }, buildParseGraph(checkFoodItems, makeGround(async () => [food])));
+  setFakeLLM(null);
+  return r.items[0].source?.type === "db" ? r.items[0].source.name : "";
+};
+assert.equal(await picked("뉴서빙 50g", "牛舌餅", "페이스트리"), "牛舌餅");
+assert.equal(await picked("떡뽁이 50g", "牛舌餅", "떡볶이"), "떡볶이"); // 오타여도 같은 음식
+assert.equal(await picked("뉴서빙 50g", "牛舌", "페이스트리"), "페이스트리"); // 똑같은 이름이 없으면 고른 것 유지
 
 console.log("바꿔 읽은 음식 테스트 통과");
