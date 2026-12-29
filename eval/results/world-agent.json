@@ -1,32 +1,32 @@
 {
   "mode": "agent",
-  "ranAt": "2026-12-29T12:48:05.393Z",
+  "ranAt": "2026-12-29T13:07:42.178Z",
   "sets": {
     "JP": {
       "items": 15,
       "missing": 0,
       "extra": 0,
-      "mape": 0.2,
+      "mape": 1.2,
       "medianApe": 0,
-      "within10": 100,
+      "within10": 93.3,
       "within20": 100,
       "gramsMape": 0,
-      "proteinMae": 0,
+      "proteinMae": 0.1,
       "dbRate": 100,
       "dbAccuracy": 93.3,
-      "avgMs": 6666,
-      "avgAttempts": 1.13,
+      "avgMs": 5553,
+      "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 15,
-        "avgMs": 6666,
-        "p50Ms": 6268,
-        "p95Ms": 14207,
-        "avgLlmCalls": 2.53,
-        "avgInputTokens": 8573,
-        "avgOutputTokens": 846,
-        "avgCostUsd": 0.01248,
-        "totalCostUsd": 0.1872
+        "avgMs": 5553,
+        "p50Ms": 6033,
+        "p95Ms": 7733,
+        "avgLlmCalls": 2.2,
+        "avgInputTokens": 7447,
+        "avgOutputTokens": 673,
+        "avgCostUsd": 0.01067,
+        "totalCostUsd": 0.16
       }
     },
     "US": {
@@ -41,19 +41,19 @@
       "proteinMae": 0.6,
       "dbRate": 100,
       "dbAccuracy": 100,
-      "avgMs": 4140,
+      "avgMs": 4345,
       "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 15,
-        "avgMs": 4140,
-        "p50Ms": 3397,
-        "p95Ms": 6758,
-        "avgLlmCalls": 2.27,
-        "avgInputTokens": 7769,
-        "avgOutputTokens": 464,
-        "avgCostUsd": 0.0095,
-        "totalCostUsd": 0.1426
+        "avgMs": 4345,
+        "p50Ms": 3583,
+        "p95Ms": 7006,
+        "avgLlmCalls": 2.2,
+        "avgInputTokens": 7481,
+        "avgOutputTokens": 482,
+        "avgCostUsd": 0.00935,
+        "totalCostUsd": 0.1402
       }
     },
     "TW": {
@@ -68,19 +68,19 @@
       "proteinMae": 0,
       "dbRate": 100,
       "dbAccuracy": 100,
-      "avgMs": 8266,
-      "avgAttempts": 1.13,
+      "avgMs": 6873,
+      "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 15,
-        "avgMs": 8266,
-        "p50Ms": 7489,
-        "p95Ms": 15990,
-        "avgLlmCalls": 2.47,
-        "avgInputTokens": 8220,
-        "avgOutputTokens": 1013,
-        "avgCostUsd": 0.01494,
-        "totalCostUsd": 0.224
+        "avgMs": 6873,
+        "p50Ms": 6768,
+        "p95Ms": 9304,
+        "avgLlmCalls": 2.2,
+        "avgInputTokens": 7321,
+        "avgOutputTokens": 822,
+        "avgCostUsd": 0.01256,
+        "totalCostUsd": 0.1884
       }
     },
     "JP2": {
@@ -95,73 +95,73 @@
       "proteinMae": 0,
       "dbRate": 100,
       "dbAccuracy": 93.3,
-      "avgMs": 8647,
-      "avgAttempts": 1.27,
+      "avgMs": 6137,
+      "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 15,
-        "avgMs": 8647,
-        "p50Ms": 6762,
-        "p95Ms": 18125,
-        "avgLlmCalls": 2.8,
-        "avgInputTokens": 9421,
-        "avgOutputTokens": 1095,
-        "avgCostUsd": 0.01631,
-        "totalCostUsd": 0.2446
+        "avgMs": 6137,
+        "p50Ms": 6331,
+        "p95Ms": 7696,
+        "avgLlmCalls": 2.07,
+        "avgInputTokens": 6842,
+        "avgOutputTokens": 729,
+        "avgCostUsd": 0.01208,
+        "totalCostUsd": 0.1812
       }
     },
     "TW2": {
       "items": 15,
       "missing": 0,
       "extra": 0,
-      "mape": 4.2,
+      "mape": 2.8,
       "medianApe": 0,
-      "within10": 86.7,
+      "within10": 93.3,
       "within20": 93.3,
       "gramsMape": 0,
-      "proteinMae": 0.4,
-      "dbRate": 93.3,
-      "dbAccuracy": 85.7,
-      "avgMs": 9207,
-      "avgAttempts": 1.2,
+      "proteinMae": 0.3,
+      "dbRate": 100,
+      "dbAccuracy": 93.3,
+      "avgMs": 7678,
+      "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 15,
-        "avgMs": 9207,
-        "p50Ms": 7673,
-        "p95Ms": 17683,
-        "avgLlmCalls": 2.93,
-        "avgInputTokens": 9755,
-        "avgOutputTokens": 1159,
-        "avgCostUsd": 0.01583,
-        "totalCostUsd": 0.2374
+        "avgMs": 7678,
+        "p50Ms": 7907,
+        "p95Ms": 10665,
+        "avgLlmCalls": 2.4,
+        "avgInputTokens": 7985,
+        "avgOutputTokens": 962,
+        "avgCostUsd": 0.01297,
+        "totalCostUsd": 0.1945
       }
     },
     "전체": {
       "items": 75,
       "missing": 0,
       "extra": 0,
-      "mape": 1.6,
+      "mape": 1.5,
       "medianApe": 0,
       "within10": 93.3,
       "within20": 98.7,
       "gramsMape": 0,
       "proteinMae": 0.2,
-      "dbRate": 98.7,
-      "dbAccuracy": 94.6,
-      "avgMs": 7385,
-      "avgAttempts": 1.15,
+      "dbRate": 100,
+      "dbAccuracy": 96,
+      "avgMs": 6117,
+      "avgAttempts": 1,
       "errors": 0,
       "cost": {
         "runs": 75,
-        "avgMs": 7385,
-        "p50Ms": 6530,
-        "p95Ms": 15990,
-        "avgLlmCalls": 2.6,
-        "avgInputTokens": 8748,
-        "avgOutputTokens": 915,
-        "avgCostUsd": 0.01381,
-        "totalCostUsd": 1.0358
+        "avgMs": 6117,
+        "p50Ms": 6480,
+        "p95Ms": 9068,
+        "avgLlmCalls": 2.21,
+        "avgInputTokens": 7415,
+        "avgOutputTokens": 734,
+        "avgCostUsd": 0.01152,
+        "totalCostUsd": 0.8643
       }
     }
   },
@@ -170,44 +170,44 @@
       "id": "JP01",
       "set": "JP",
       "input": "낫토 50g",
-      "ms": 14107,
-      "attempts": 2,
+      "ms": 7733,
+      "attempts": 1,
       "items": [
         {
           "token": "낫토",
           "food": "だいず　［納豆類］　糸引き納豆",
           "truthKcal": 92,
-          "predKcal": 92,
-          "ape": 0,
+          "predKcal": 106,
+          "ape": 0.15217391304347827,
           "truthGrams": 50,
           "predGrams": 50,
-          "proteinErr": 0,
+          "proteinErr": 1.3999999999999986,
           "source": "db",
-          "dbName": "だいず　［納豆類］　糸引き納豆",
-          "dbCorrect": true
+          "dbName": "Natto",
+          "dbCorrect": false
         }
       ],
       "extra": 0,
       "trace": {
-        "ms": 14107,
-        "llmCalls": 6,
-        "inputTokens": 21789,
-        "outputTokens": 1630,
-        "costUsd": 0.023533
+        "ms": 7733,
+        "llmCalls": 3,
+        "inputTokens": 11002,
+        "outputTokens": 952,
+        "costUsd": 0.009395
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 3,
-          "ms": 2238
+          "ms": 2813
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 2238,
+          "at": 4,
+          "ms": 2812,
           "usage": {
             "input": 3525,
             "output": 118,
@@ -219,113 +219,59 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 2241,
-          "ms": 2966
+          "at": 2817,
+          "ms": 4913
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2248,
-          "ms": 1591,
+          "at": 2840,
+          "ms": 2416,
           "usage": {
             "input": 3254,
-            "output": 207,
+            "output": 411,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000429
+          "costUsd": 0.000531
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 3840,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 3845,
-          "ms": 1362,
-          "usage": {
-            "input": 3871,
-            "output": 196,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000485
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 5208,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 5209,
-          "ms": 5530
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 5209,
-          "ms": 5529,
-          "usage": {
-            "input": 3750,
-            "output": 589,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.01339
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 10739,
-          "ms": 3365
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 10770,
-          "ms": 2439,
-          "usage": {
-            "input": 3281,
-            "output": 417,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000537
+          "at": 5257,
+          "ms": 2
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 13209,
-          "ms": 4
+          "at": 5259,
+          "ms": 1
+        },
+        {
+          "kind": "tool",
+          "name": "search_food_db",
+          "at": 5260,
+          "ms": 2
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 13214,
-          "ms": 891,
+          "at": 5262,
+          "ms": 2469,
           "usage": {
-            "input": 4108,
-            "output": 103,
+            "input": 4223,
+            "output": 423,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000462
+          "costUsd": 0.000634
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 14106,
+          "at": 7732,
           "ms": 0
         }
       ]
@@ -334,8 +280,8 @@
       "id": "JP02",
       "set": "JP",
       "input": "니쿠자가 200g",
-      "ms": 14207,
-      "attempts": 2,
+      "ms": 6616,
+      "attempts": 1,
       "items": [
         {
           "token": "니쿠자가",
@@ -353,103 +299,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 14207,
-        "llmCalls": 4,
-        "inputTokens": 13951,
-        "outputTokens": 1702,
-        "costUsd": 0.027342
+        "ms": 6616,
+        "llmCalls": 2,
+        "inputTokens": 6866,
+        "outputTokens": 771,
+        "costUsd": 0.013057
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 3,
-          "ms": 4602
+          "ms": 5105
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 4602,
+          "at": 4,
+          "ms": 5105,
           "usage": {
             "input": 3528,
-            "output": 468,
+            "output": 556,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011736
+          "costUsd": 0.012616
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4606,
-          "ms": 1403
+          "at": 5109,
+          "ms": 1505
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4633,
-          "ms": 1376,
+          "at": 5135,
+          "ms": 1480,
           "usage": {
-            "input": 3330,
-            "output": 229,
+            "input": 3338,
+            "output": 215,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000448
+          "costUsd": 0.000441
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6009,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 6010,
-          "ms": 6465
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 6011,
-          "ms": 6465,
-          "usage": {
-            "input": 3760,
-            "output": 716,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.01468
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 12477,
-          "ms": 1729
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 12504,
-          "ms": 1701,
-          "usage": {
-            "input": 3333,
-            "output": 289,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000478
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 14207,
+          "at": 6615,
           "ms": 0
         }
       ]
@@ -458,7 +358,7 @@
       "id": "JP03",
       "set": "JP",
       "input": "킨피라 고보 60g",
-      "ms": 5848,
+      "ms": 6728,
       "attempts": 1,
       "items": [
         {
@@ -477,57 +377,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5848,
+        "ms": 6728,
         "llmCalls": 2,
         "inputTokens": 6557,
-        "outputTokens": 636,
-        "costUsd": 0.012191
+        "outputTokens": 818,
+        "costUsd": 0.013536
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 3,
-          "ms": 4672
+          "at": 4,
+          "ms": 5213
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 4672,
+          "at": 4,
+          "ms": 5213,
           "usage": {
             "input": 3529,
-            "output": 475,
+            "output": 607,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011808
+          "costUsd": 0.013128
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4675,
-          "ms": 1171
+          "at": 5218,
+          "ms": 1508
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4696,
-          "ms": 1151,
+          "at": 5253,
+          "ms": 1473,
           "usage": {
             "input": 3028,
-            "output": 161,
+            "output": 211,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000383
+          "costUsd": 0.000408
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5847,
+          "at": 6727,
           "ms": 0
         }
       ]
@@ -536,7 +436,7 @@
       "id": "JP04",
       "set": "JP",
       "input": "오코노미야키 250g",
-      "ms": 4297,
+      "ms": 4420,
       "attempts": 1,
       "items": [
         {
@@ -555,57 +455,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 4297,
+        "ms": 4420,
         "llmCalls": 2,
         "inputTokens": 6461,
-        "outputTokens": 487,
-        "costUsd": 0.008894
+        "outputTokens": 438,
+        "costUsd": 0.008794
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 3,
-          "ms": 2090
+          "at": 4,
+          "ms": 2646
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 2090,
+          "at": 4,
+          "ms": 2646,
           "usage": {
             "input": 3528,
-            "output": 137,
+            "output": 129,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008426
+          "costUsd": 0.008346
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 2094,
-          "ms": 2201
+          "at": 2651,
+          "ms": 1767
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2238,
-          "ms": 2056,
+          "at": 2676,
+          "ms": 1740,
           "usage": {
             "input": 2933,
-            "output": 350,
+            "output": 309,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000468
+          "costUsd": 0.000448
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 4296,
+          "at": 4419,
           "ms": 0
         }
       ]
@@ -614,7 +514,7 @@
       "id": "JP05",
       "set": "JP",
       "input": "야키오니기리 100g",
-      "ms": 3303,
+      "ms": 3317,
       "attempts": 1,
       "items": [
         {
@@ -633,57 +533,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3303,
+        "ms": 3317,
         "llmCalls": 2,
-        "inputTokens": 6600,
-        "outputTokens": 321,
-        "costUsd": 0.009025
+        "inputTokens": 6589,
+        "outputTokens": 333,
+        "costUsd": 0.009068
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 1984
+          "ms": 2078
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 1983,
+          "at": 2,
+          "ms": 2078,
           "usage": {
             "input": 3528,
-            "output": 158,
+            "output": 162,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008636
+          "costUsd": 0.008676
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1988,
-          "ms": 1315
+          "at": 2081,
+          "ms": 1234
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2021,
-          "ms": 1281,
+          "at": 2112,
+          "ms": 1202,
           "usage": {
-            "input": 3072,
-            "output": 163,
+            "input": 3061,
+            "output": 171,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000389
+          "costUsd": 0.000392
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3303,
+          "at": 3316,
           "ms": 0
         }
       ]
@@ -692,7 +592,7 @@
       "id": "JP06",
       "set": "JP",
       "input": "멘치카츠 120g",
-      "ms": 3220,
+      "ms": 3337,
       "attempts": 1,
       "items": [
         {
@@ -711,57 +611,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3220,
+        "ms": 3337,
         "llmCalls": 2,
         "inputTokens": 6595,
-        "outputTokens": 345,
-        "costUsd": 0.008903
+        "outputTokens": 373,
+        "costUsd": 0.008841
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1906
+          "ms": 1849
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1905,
+          "at": 1,
+          "ms": 1849,
           "usage": {
             "input": 3528,
-            "output": 144,
+            "output": 136,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008496
+          "costUsd": 0.008416
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1907,
-          "ms": 1311
+          "at": 1851,
+          "ms": 1485
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1933,
-          "ms": 1285,
+          "at": 1871,
+          "ms": 1464,
           "usage": {
             "input": 3067,
-            "output": 201,
+            "output": 237,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000407
+          "costUsd": 0.000425
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3219,
+          "at": 3336,
           "ms": 0
         }
       ]
@@ -770,7 +670,7 @@
       "id": "JP07",
       "set": "JP",
       "input": "에비후라이 90g",
-      "ms": 6411,
+      "ms": 6191,
       "attempts": 1,
       "items": [
         {
@@ -789,57 +689,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6411,
+        "ms": 6191,
         "llmCalls": 2,
-        "inputTokens": 6832,
-        "outputTokens": 929,
-        "costUsd": 0.012048
+        "inputTokens": 6639,
+        "outputTokens": 857,
+        "costUsd": 0.012582
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 3811
+          "at": 2,
+          "ms": 4288
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 3811,
+          "at": 2,
+          "ms": 4288,
           "usage": {
             "input": 3527,
-            "output": 442,
+            "output": 504,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011474
+          "costUsd": 0.012094
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 3813,
-          "ms": 2596
+          "at": 4291,
+          "ms": 1898
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 3847,
-          "ms": 2561,
+          "at": 4320,
+          "ms": 1869,
           "usage": {
-            "input": 3305,
-            "output": 487,
+            "input": 3112,
+            "output": 353,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000574
+          "costUsd": 0.000488
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6410,
+          "at": 6190,
           "ms": 0
         }
       ]
@@ -848,7 +748,7 @@
       "id": "JP08",
       "set": "JP",
       "input": "도라야키 70g",
-      "ms": 5858,
+      "ms": 6033,
       "attempts": 1,
       "items": [
         {
@@ -867,83 +767,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5858,
+        "ms": 6033,
         "llmCalls": 3,
-        "inputTokens": 10480,
-        "outputTokens": 746,
-        "costUsd": 0.009574
+        "inputTokens": 10424,
+        "outputTokens": 738,
+        "costUsd": 0.009488
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 2107
+          "ms": 2158
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 2107,
+          "ms": 2158,
           "usage": {
             "input": 3526,
-            "output": 153,
+            "output": 145,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008582
+          "costUsd": 0.008502
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 2108,
-          "ms": 3749
+          "at": 2160,
+          "ms": 3871
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2136,
-          "ms": 2657,
+          "at": 2188,
+          "ms": 2896,
           "usage": {
-            "input": 3139,
-            "output": 456,
+            "input": 3129,
+            "output": 498,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000542
+          "costUsd": 0.000562
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 4792,
+          "at": 5084,
           "ms": 7
         },
         {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 4799,
-          "ms": 5
-        },
-        {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4804,
-          "ms": 1053,
+          "at": 5091,
+          "ms": 940,
           "usage": {
-            "input": 3815,
-            "output": 137,
+            "input": 3769,
+            "output": 95,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00045
+          "costUsd": 0.000424
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5858,
+          "at": 6032,
           "ms": 0
         }
       ]
@@ -952,7 +846,7 @@
       "id": "JP09",
       "set": "JP",
       "input": "멜론빵 90g",
-      "ms": 3971,
+      "ms": 3096,
       "attempts": 1,
       "items": [
         {
@@ -971,57 +865,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3971,
+        "ms": 3096,
         "llmCalls": 2,
-        "inputTokens": 6591,
-        "outputTokens": 515,
-        "costUsd": 0.008843
+        "inputTokens": 6617,
+        "outputTokens": 347,
+        "costUsd": 0.0088
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 1745
+          "at": 3,
+          "ms": 1767
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 3,
-          "ms": 1744,
+          "ms": 1767,
           "usage": {
             "input": 3527,
-            "output": 129,
+            "output": 133,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008344
+          "costUsd": 0.008384
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1748,
-          "ms": 2222
+          "at": 1771,
+          "ms": 1324
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1772,
-          "ms": 2198,
+          "at": 1793,
+          "ms": 1302,
           "usage": {
-            "input": 3064,
-            "output": 386,
+            "input": 3090,
+            "output": 214,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000499
+          "costUsd": 0.000416
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3970,
+          "at": 3096,
           "ms": 0
         }
       ]
@@ -1030,7 +924,7 @@
       "id": "JP10",
       "set": "JP",
       "input": "카레빵 100g",
-      "ms": 4146,
+      "ms": 4607,
       "attempts": 1,
       "items": [
         {
@@ -1049,25 +943,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 4146,
+        "ms": 4607,
         "llmCalls": 2,
         "inputTokens": 6650,
-        "outputTokens": 529,
-        "costUsd": 0.008921
+        "outputTokens": 469,
+        "costUsd": 0.008891
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1930
+          "ms": 2727
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 1930,
+          "ms": 2727,
           "usage": {
             "input": 3526,
             "output": 136,
@@ -1079,27 +973,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1933,
-          "ms": 2212
+          "at": 2730,
+          "ms": 1875
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1954,
-          "ms": 2191,
+          "at": 2747,
+          "ms": 1857,
           "usage": {
             "input": 3124,
-            "output": 393,
+            "output": 333,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000509
+          "costUsd": 0.000479
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 4146,
+          "at": 4606,
           "ms": 0
         }
       ]
@@ -1108,7 +1002,7 @@
       "id": "JP11",
       "set": "JP",
       "input": "치쿠젠니 150g",
-      "ms": 6268,
+      "ms": 5447,
       "attempts": 1,
       "items": [
         {
@@ -1127,57 +1021,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6268,
+        "ms": 5447,
         "llmCalls": 2,
-        "inputTokens": 6280,
-        "outputTokens": 855,
-        "costUsd": 0.012653
+        "inputTokens": 6565,
+        "outputTokens": 637,
+        "costUsd": 0.012288
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4382
+          "at": 1,
+          "ms": 4432
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 4382,
+          "ms": 4431,
           "usage": {
             "input": 3529,
-            "output": 515,
+            "output": 485,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012208
+          "costUsd": 0.011908
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4386,
-          "ms": 1880
+          "at": 4434,
+          "ms": 1012
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4411,
-          "ms": 1855,
+          "at": 4463,
+          "ms": 983,
           "usage": {
-            "input": 2751,
-            "output": 340,
+            "input": 3036,
+            "output": 152,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000445
+          "costUsd": 0.00038
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6267,
+          "at": 5447,
           "ms": 0
         }
       ]
@@ -1186,7 +1080,7 @@
       "id": "JP12",
       "set": "JP",
       "input": "다시마키 타마고 100g",
-      "ms": 6840,
+      "ms": 7247,
       "attempts": 1,
       "items": [
         {
@@ -1205,57 +1099,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6840,
+        "ms": 7247,
         "llmCalls": 2,
         "inputTokens": 6568,
-        "outputTokens": 843,
-        "costUsd": 0.012744
+        "outputTokens": 874,
+        "costUsd": 0.013567
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4889
+          "ms": 5489
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4889,
+          "at": 1,
+          "ms": 5489,
           "usage": {
             "input": 3530,
-            "output": 522,
+            "output": 607,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01228
+          "costUsd": 0.01313
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4891,
-          "ms": 1948
+          "at": 5492,
+          "ms": 1754
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4926,
-          "ms": 1913,
+          "at": 5514,
+          "ms": 1732,
           "usage": {
             "input": 3038,
-            "output": 321,
+            "output": 267,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000464
+          "costUsd": 0.000437
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6840,
+          "at": 7246,
           "ms": 0
         }
       ]
@@ -1264,7 +1158,7 @@
       "id": "JP13",
       "set": "JP",
       "input": "미타라시 당고 100g",
-      "ms": 6530,
+      "ms": 6604,
       "attempts": 1,
       "items": [
         {
@@ -1283,57 +1177,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6530,
+        "ms": 6604,
         "llmCalls": 2,
         "inputTokens": 6553,
-        "outputTokens": 747,
-        "costUsd": 0.013434
+        "outputTokens": 702,
+        "costUsd": 0.01287
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5451
+          "at": 1,
+          "ms": 5456
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5450,
+          "at": 1,
+          "ms": 5456,
           "usage": {
             "input": 3529,
-            "output": 600,
+            "output": 543,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.013058
+          "costUsd": 0.012488
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5454,
-          "ms": 1075
+          "at": 5458,
+          "ms": 1143
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5483,
-          "ms": 1045,
+          "at": 5484,
+          "ms": 1117,
           "usage": {
             "input": 3024,
-            "output": 147,
+            "output": 159,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000376
+          "costUsd": 0.000382
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6529,
+          "at": 6602,
           "ms": 0
         }
       ]
@@ -1342,7 +1236,7 @@
       "id": "JP14",
       "set": "JP",
       "input": "양갱 50g",
-      "ms": 7614,
+      "ms": 5331,
       "attempts": 1,
       "items": [
         {
@@ -1353,91 +1247,65 @@
           "ape": 0,
           "truthGrams": 50,
           "predGrams": 50,
-          "proteinErr": 0.30000000000000004,
+          "proteinErr": 0,
           "source": "db",
-          "dbName": "羊羹",
-          "dbCorrect": false
+          "dbName": "＜和生菓子・和半生菓子類＞　ようかん　練りようかん",
+          "dbCorrect": true
         }
       ],
       "extra": 0,
       "trace": {
-        "ms": 7614,
-        "llmCalls": 3,
-        "inputTokens": 9938,
-        "outputTokens": 1173,
-        "costUsd": 0.009399
+        "ms": 5331,
+        "llmCalls": 2,
+        "inputTokens": 6498,
+        "outputTokens": 780,
+        "costUsd": 0.008896
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1767
+          "ms": 1750
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 1767,
+          "ms": 1749,
           "usage": {
             "input": 3525,
-            "output": 118,
+            "output": 122,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00823
+          "costUsd": 0.00827
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1768,
-          "ms": 5844
+          "at": 1751,
+          "ms": 3577
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1794,
-          "ms": 2115,
+          "at": 1774,
+          "ms": 3554,
           "usage": {
             "input": 2973,
-            "output": 363,
+            "output": 658,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000479
-        },
-        {
-          "kind": "tool",
-          "name": "search_food_db",
-          "at": 3908,
-          "ms": 7
-        },
-        {
-          "kind": "tool",
-          "name": "search_food_db",
-          "at": 3916,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 3921,
-          "ms": 3692,
-          "usage": {
-            "input": 3440,
-            "output": 692,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.00069
+          "costUsd": 0.000626
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7614,
+          "at": 5330,
           "ms": 0
         }
       ]
@@ -1446,7 +1314,7 @@
       "id": "JP15",
       "set": "JP",
       "input": "게살 크림 고로케 100g",
-      "ms": 7372,
+      "ms": 6587,
       "attempts": 1,
       "items": [
         {
@@ -1465,57 +1333,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7372,
-        "llmCalls": 2,
-        "inputTokens": 6752,
-        "outputTokens": 1237,
-        "costUsd": 0.009675
+        "ms": 6587,
+        "llmCalls": 3,
+        "inputTokens": 11128,
+        "outputTokens": 1004,
+        "costUsd": 0.009977
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 2077
+          "ms": 2058
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 2077,
+          "at": 2,
+          "ms": 2058,
           "usage": {
             "input": 3531,
-            "output": 176,
+            "output": 174,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008822
+          "costUsd": 0.008802
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 2079,
-          "ms": 5291
+          "at": 2060,
+          "ms": 4526
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2110,
-          "ms": 5260,
+          "at": 2089,
+          "ms": 3562,
           "usage": {
             "input": 3221,
-            "output": 1061,
+            "output": 714,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000853
+          "costUsd": 0.000679
+        },
+        {
+          "kind": "tool",
+          "name": "search_food_db",
+          "at": 5652,
+          "ms": 6
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 5658,
+          "ms": 928,
+          "usage": {
+            "input": 4376,
+            "output": 116,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000496
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7371,
+          "at": 6587,
           "ms": 0
         }
       ]
@@ -1524,7 +1412,7 @@
       "id": "US01",
       "set": "US",
       "input": "부리토 250g",
-      "ms": 2902,
+      "ms": 3434,
       "attempts": 1,
       "items": [
         {
@@ -1543,57 +1431,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 2902,
+        "ms": 3434,
         "llmCalls": 2,
-        "inputTokens": 6827,
-        "outputTokens": 281,
-        "costUsd": 0.008547
+        "inputTokens": 6833,
+        "outputTokens": 249,
+        "costUsd": 0.008588
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1580
+          "ms": 2306
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1580,
+          "at": 1,
+          "ms": 2306,
           "usage": {
             "input": 3525,
-            "output": 108,
+            "output": 114,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00813
+          "costUsd": 0.00819
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1582,
-          "ms": 1318
+          "at": 2308,
+          "ms": 1125
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1598,
-          "ms": 1302,
+          "at": 2323,
+          "ms": 1109,
           "usage": {
-            "input": 3302,
-            "output": 173,
+            "input": 3308,
+            "output": 135,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000417
+          "costUsd": 0.000398
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 2901,
+          "at": 3433,
           "ms": 0
         }
       ]
@@ -1602,7 +1490,7 @@
       "id": "US02",
       "set": "US",
       "input": "타코 150g",
-      "ms": 6552,
+      "ms": 6813,
       "attempts": 1,
       "items": [
         {
@@ -1621,57 +1509,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6552,
+        "ms": 6813,
         "llmCalls": 2,
         "inputTokens": 6779,
-        "outputTokens": 631,
-        "costUsd": 0.012116
+        "outputTokens": 741,
+        "costUsd": 0.01276
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5186
+          "at": 1,
+          "ms": 5250
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5185,
+          "at": 1,
+          "ms": 5249,
           "usage": {
             "input": 3524,
-            "output": 466,
+            "output": 528,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011708
+          "costUsd": 0.012328
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5188,
-          "ms": 1363
+          "at": 5251,
+          "ms": 1560
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5197,
-          "ms": 1354,
+          "at": 5265,
+          "ms": 1545,
           "usage": {
             "input": 3255,
-            "output": 165,
+            "output": 213,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000408
+          "costUsd": 0.000432
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6552,
+          "at": 6812,
           "ms": 0
         }
       ]
@@ -1680,7 +1568,7 @@
       "id": "US03",
       "set": "US",
       "input": "나초 150g",
-      "ms": 2901,
+      "ms": 3393,
       "attempts": 1,
       "items": [
         {
@@ -1699,25 +1587,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 2901,
+        "ms": 3393,
         "llmCalls": 2,
         "inputTokens": 6737,
-        "outputTokens": 261,
-        "costUsd": 0.008659
+        "outputTokens": 294,
+        "costUsd": 0.008675
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 1791
+          "ms": 1880
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1791,
+          "at": 3,
+          "ms": 1880,
           "usage": {
             "input": 3524,
             "output": 122,
@@ -1729,27 +1617,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1794,
-          "ms": 1106
+          "at": 1884,
+          "ms": 1508
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1818,
-          "ms": 1082,
+          "at": 1897,
+          "ms": 1495,
           "usage": {
             "input": 3213,
-            "output": 139,
+            "output": 172,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000391
+          "costUsd": 0.000407
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 2900,
+          "at": 3393,
           "ms": 0
         }
       ]
@@ -1758,7 +1646,7 @@
       "id": "US04",
       "set": "US",
       "input": "맥앤치즈 200g",
-      "ms": 4142,
+      "ms": 3583,
       "attempts": 1,
       "items": [
         {
@@ -1777,25 +1665,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 4142,
-        "llmCalls": 3,
-        "inputTokens": 10771,
-        "outputTokens": 527,
-        "costUsd": 0.009347
+        "ms": 3583,
+        "llmCalls": 2,
+        "inputTokens": 6807,
+        "outputTokens": 423,
+        "costUsd": 0.008899
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1678
+          "ms": 1817
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1678,
+          "at": 1,
+          "ms": 1817,
           "usage": {
             "input": 3529,
             "output": 137,
@@ -1807,47 +1695,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1681,
-          "ms": 2459
+          "at": 1819,
+          "ms": 1761
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1701,
-          "ms": 1513,
+          "at": 1844,
+          "ms": 1736,
           "usage": {
             "input": 3278,
-            "output": 277,
+            "output": 286,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000466
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 3214,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 3219,
-          "ms": 921,
-          "usage": {
-            "input": 3964,
-            "output": 113,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000453
+          "costUsd": 0.000471
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 4141,
+          "at": 3581,
           "ms": 0
         }
       ]
@@ -1856,7 +1724,7 @@
       "id": "US05",
       "set": "US",
       "input": "미트로프 150g",
-      "ms": 3044,
+      "ms": 3340,
       "attempts": 1,
       "items": [
         {
@@ -1875,25 +1743,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3044,
+        "ms": 3340,
         "llmCalls": 2,
         "inputTokens": 6776,
-        "outputTokens": 339,
-        "costUsd": 0.008582
+        "outputTokens": 302,
+        "costUsd": 0.008564
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1603
+          "ms": 1975
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 1603,
+          "ms": 1974,
           "usage": {
             "input": 3526,
             "output": 109,
@@ -1905,27 +1773,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1605,
-          "ms": 1437
+          "at": 1978,
+          "ms": 1360
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1622,
-          "ms": 1420,
+          "at": 1999,
+          "ms": 1339,
           "usage": {
             "input": 3250,
-            "output": 230,
+            "output": 193,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00044
+          "costUsd": 0.000422
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3043,
+          "at": 3339,
           "ms": 0
         }
       ]
@@ -1934,7 +1802,7 @@
       "id": "US06",
       "set": "US",
       "input": "뉴잉글랜드 클램차우더 250g",
-      "ms": 2858,
+      "ms": 3096,
       "attempts": 1,
       "items": [
         {
@@ -1953,57 +1821,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 2858,
+        "ms": 3096,
         "llmCalls": 2,
-        "inputTokens": 6604,
-        "outputTokens": 289,
-        "costUsd": 0.008922
+        "inputTokens": 6507,
+        "outputTokens": 291,
+        "costUsd": 0.008923
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 1799
+          "at": 2,
+          "ms": 1965
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 1798,
+          "ms": 1964,
           "usage": {
             "input": 3537,
-            "output": 147,
+            "output": 148,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008544
+          "costUsd": 0.008554
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1801,
-          "ms": 1056
+          "at": 1967,
+          "ms": 1127
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1822,
-          "ms": 1035,
+          "at": 1990,
+          "ms": 1104,
           "usage": {
-            "input": 3067,
-            "output": 142,
+            "input": 2970,
+            "output": 143,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000378
+          "costUsd": 0.000369
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 2858,
+          "at": 3095,
           "ms": 0
         }
       ]
@@ -2012,7 +1880,7 @@
       "id": "US07",
       "set": "US",
       "input": "과카몰리 60g",
-      "ms": 3397,
+      "ms": 5077,
       "attempts": 1,
       "items": [
         {
@@ -2031,57 +1899,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3397,
+        "ms": 5077,
         "llmCalls": 2,
-        "inputTokens": 6653,
-        "outputTokens": 447,
-        "costUsd": 0.008749
+        "inputTokens": 6515,
+        "outputTokens": 701,
+        "costUsd": 0.008815
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1704
+          "ms": 1811
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 1703,
+          "at": 2,
+          "ms": 1811,
           "usage": {
             "input": 3527,
-            "output": 122,
+            "output": 117,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008274
+          "costUsd": 0.008224
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1705,
-          "ms": 1690
+          "at": 1813,
+          "ms": 3260
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1718,
-          "ms": 1678,
+          "at": 1823,
+          "ms": 3250,
           "usage": {
-            "input": 3126,
-            "output": 325,
+            "input": 2988,
+            "output": 584,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000475
+          "costUsd": 0.000591
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3396,
+          "at": 5076,
           "ms": 0
         }
       ]
@@ -2090,7 +1958,7 @@
       "id": "US08",
       "set": "US",
       "input": "후무스 60g",
-      "ms": 3170,
+      "ms": 3523,
       "attempts": 1,
       "items": [
         {
@@ -2109,25 +1977,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3170,
+        "ms": 3523,
         "llmCalls": 2,
         "inputTokens": 6645,
-        "outputTokens": 355,
-        "costUsd": 0.008623
+        "outputTokens": 312,
+        "costUsd": 0.008601
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1592
+          "ms": 2100
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1592,
+          "at": 1,
+          "ms": 2100,
           "usage": {
             "input": 3525,
             "output": 114,
@@ -2139,27 +2007,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1594,
-          "ms": 1574
+          "at": 2102,
+          "ms": 1418
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1603,
-          "ms": 1565,
+          "at": 2111,
+          "ms": 1410,
           "usage": {
             "input": 3120,
-            "output": 241,
+            "output": 198,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000433
+          "costUsd": 0.000411
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3169,
+          "at": 3522,
           "ms": 0
         }
       ]
@@ -2168,7 +2036,7 @@
       "id": "US09",
       "set": "US",
       "input": "퀘사디아 150g",
-      "ms": 2759,
+      "ms": 3027,
       "attempts": 1,
       "items": [
         {
@@ -2187,25 +2055,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 2759,
+        "ms": 3027,
         "llmCalls": 2,
         "inputTokens": 6856,
-        "outputTokens": 285,
-        "costUsd": 0.008624
+        "outputTokens": 326,
+        "costUsd": 0.008644
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 1491
+          "at": 1,
+          "ms": 1538
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 1490,
+          "ms": 1538,
           "usage": {
             "input": 3528,
             "output": 115,
@@ -2217,27 +2085,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1493,
-          "ms": 1264
+          "at": 1540,
+          "ms": 1485
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1502,
-          "ms": 1255,
+          "at": 1550,
+          "ms": 1475,
           "usage": {
             "input": 3328,
-            "output": 170,
+            "output": 211,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000418
+          "costUsd": 0.000438
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 2758,
+          "at": 3026,
           "ms": 0
         }
       ]
@@ -2246,7 +2114,7 @@
       "id": "US10",
       "set": "US",
       "input": "엔칠라다 200g",
-      "ms": 5298,
+      "ms": 2769,
       "attempts": 1,
       "items": [
         {
@@ -2265,57 +2133,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5298,
+        "ms": 2769,
         "llmCalls": 2,
         "inputTokens": 6585,
-        "outputTokens": 624,
-        "costUsd": 0.012215
+        "outputTokens": 281,
+        "costUsd": 0.008642
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4203
+          "at": 3,
+          "ms": 1558
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4203,
+          "at": 3,
+          "ms": 1558,
           "usage": {
             "input": 3528,
-            "output": 478,
+            "output": 120,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011836
+          "costUsd": 0.008256
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4206,
-          "ms": 1090
+          "at": 1562,
+          "ms": 1206
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4220,
-          "ms": 1076,
+          "at": 1573,
+          "ms": 1195,
           "usage": {
             "input": 3057,
-            "output": 146,
+            "output": 161,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000379
+          "costUsd": 0.000386
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5297,
+          "at": 2769,
           "ms": 0
         }
       ]
@@ -2324,7 +2192,7 @@
       "id": "US11",
       "set": "US",
       "input": "칠리 콘 카르네 250g",
-      "ms": 6138,
+      "ms": 7006,
       "attempts": 1,
       "items": [
         {
@@ -2343,103 +2211,109 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6138,
+        "ms": 7006,
         "llmCalls": 4,
-        "inputTokens": 14385,
-        "outputTokens": 757,
-        "costUsd": 0.009754
+        "inputTokens": 14854,
+        "outputTokens": 935,
+        "costUsd": 0.009909
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 1708
+          "at": 2,
+          "ms": 1785
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 1708,
+          "at": 2,
+          "ms": 1785,
           "usage": {
             "input": 3532,
-            "output": 129,
+            "output": 131,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008354
+          "costUsd": 0.008374
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1710,
-          "ms": 4427
+          "at": 1788,
+          "ms": 5218
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1724,
-          "ms": 1532,
+          "at": 1800,
+          "ms": 1483,
           "usage": {
             "input": 3036,
-            "output": 203,
+            "output": 232,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000405
+          "costUsd": 0.00042
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 3256,
+          "at": 3283,
+          "ms": 7
+        },
+        {
+          "kind": "tool",
+          "name": "search_food_db",
+          "at": 3290,
+          "ms": 5
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 3295,
+          "ms": 1116,
+          "usage": {
+            "input": 3696,
+            "output": 109,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000424
+        },
+        {
+          "kind": "tool",
+          "name": "search_world_db",
+          "at": 4411,
           "ms": 5
         },
         {
           "kind": "tool",
           "name": "search_food_db",
-          "at": 3261,
-          "ms": 5
+          "at": 4416,
+          "ms": 6
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 3267,
-          "ms": 1224,
+          "at": 4422,
+          "ms": 2583,
           "usage": {
-            "input": 3665,
-            "output": 160,
+            "input": 4590,
+            "output": 463,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000447
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 4491,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 4496,
-          "ms": 1640,
-          "usage": {
-            "input": 4152,
-            "output": 265,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000548
+          "costUsd": 0.000691
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6137,
+          "at": 7006,
           "ms": 0
         }
       ]
@@ -2448,7 +2322,7 @@
       "id": "US12",
       "set": "US",
       "input": "콘브레드 60g",
-      "ms": 4144,
+      "ms": 4602,
       "attempts": 1,
       "items": [
         {
@@ -2467,57 +2341,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 4144,
-        "llmCalls": 2,
-        "inputTokens": 6761,
-        "outputTokens": 554,
-        "costUsd": 0.008813
+        "ms": 4602,
+        "llmCalls": 3,
+        "inputTokens": 10604,
+        "outputTokens": 563,
+        "costUsd": 0.009183
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1694
+          "ms": 1759
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 1694,
+          "ms": 1759,
           "usage": {
             "input": 3527,
-            "output": 122,
+            "output": 120,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008274
+          "costUsd": 0.008254
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1695,
-          "ms": 2447
+          "at": 1760,
+          "ms": 2840
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1702,
-          "ms": 2440,
+          "at": 1776,
+          "ms": 1791,
           "usage": {
             "input": 3234,
-            "output": 432,
+            "output": 330,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000539
+          "costUsd": 0.000488
+        },
+        {
+          "kind": "tool",
+          "name": "search_world_db",
+          "at": 3567,
+          "ms": 9
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 3576,
+          "ms": 1025,
+          "usage": {
+            "input": 3843,
+            "output": 113,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000441
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 4143,
+          "at": 4602,
           "ms": 0
         }
       ]
@@ -2526,7 +2420,7 @@
       "id": "US13",
       "set": "US",
       "input": "프렌치토스트 120g",
-      "ms": 4949,
+      "ms": 5123,
       "attempts": 1,
       "items": [
         {
@@ -2545,25 +2439,25 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 4949,
-        "llmCalls": 3,
-        "inputTokens": 10977,
-        "outputTokens": 599,
-        "costUsd": 0.009347
+        "ms": 5123,
+        "llmCalls": 2,
+        "inputTokens": 6831,
+        "outputTokens": 786,
+        "costUsd": 0.009026
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 1851
+          "at": 1,
+          "ms": 1812
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1850,
+          "at": 1,
+          "ms": 1812,
           "usage": {
             "input": 3529,
             "output": 131,
@@ -2575,47 +2469,27 @@
         {
           "kind": "node",
           "name": "ground",
-          "at": 1853,
-          "ms": 3094
+          "at": 1814,
+          "ms": 3308
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1872,
-          "ms": 2026,
+          "at": 1835,
+          "ms": 3287,
           "usage": {
             "input": 3302,
-            "output": 346,
+            "output": 655,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000503
-        },
-        {
-          "kind": "tool",
-          "name": "search_food_db",
-          "at": 3899,
-          "ms": 6
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 3904,
-          "ms": 1043,
-          "usage": {
-            "input": 4146,
-            "output": 122,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000476
+          "costUsd": 0.000658
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 4949,
+          "at": 5123,
           "ms": 0
         }
       ]
@@ -2624,7 +2498,7 @@
       "id": "US14",
       "set": "US",
       "input": "잠발라야 300g",
-      "ms": 6758,
+      "ms": 6480,
       "attempts": 1,
       "items": [
         {
@@ -2643,57 +2517,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6758,
+        "ms": 6480,
         "llmCalls": 2,
-        "inputTokens": 6567,
-        "outputTokens": 716,
-        "costUsd": 0.011497
+        "inputTokens": 6266,
+        "outputTokens": 662,
+        "costUsd": 0.012029
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4807
+          "at": 1,
+          "ms": 5202
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 4807,
+          "at": 2,
+          "ms": 5202,
           "usage": {
             "input": 3527,
-            "output": 398,
+            "output": 460,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011034
+          "costUsd": 0.011654
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4810,
-          "ms": 1947
+          "at": 5204,
+          "ms": 1274
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4824,
-          "ms": 1932,
+          "at": 5223,
+          "ms": 1255,
           "usage": {
-            "input": 3040,
-            "output": 318,
+            "input": 2739,
+            "output": 202,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000463
+          "costUsd": 0.000375
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6757,
+          "at": 6479,
           "ms": 0
         }
       ]
@@ -2702,7 +2576,7 @@
       "id": "US15",
       "set": "US",
       "input": "비프 스트로가노프 250g",
-      "ms": 3094,
+      "ms": 3915,
       "attempts": 1,
       "items": [
         {
@@ -2721,57 +2595,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3094,
+        "ms": 3915,
         "llmCalls": 2,
-        "inputTokens": 6607,
-        "outputTokens": 302,
-        "costUsd": 0.008775
+        "inputTokens": 6622,
+        "outputTokens": 362,
+        "costUsd": 0.00893
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 1688
+          "ms": 2384
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 1688,
+          "at": 3,
+          "ms": 2384,
           "usage": {
             "input": 3531,
-            "output": 132,
+            "output": 145,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008382
+          "costUsd": 0.008512
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1690,
-          "ms": 1402
+          "at": 2387,
+          "ms": 1527
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1702,
-          "ms": 1390,
+          "at": 2404,
+          "ms": 1510,
           "usage": {
-            "input": 3076,
-            "output": 170,
+            "input": 3091,
+            "output": 217,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000393
+          "costUsd": 0.000418
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3094,
+          "at": 3915,
           "ms": 0
         }
       ]
@@ -2780,8 +2654,8 @@
       "id": "TW01",
       "set": "TW",
       "input": "단자이몐 400g",
-      "ms": 14424,
-      "attempts": 2,
+      "ms": 5966,
+      "attempts": 1,
       "items": [
         {
           "token": "단자이몐",
@@ -2799,103 +2673,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 14424,
-        "llmCalls": 4,
-        "inputTokens": 13268,
-        "outputTokens": 1747,
-        "costUsd": 0.027923
+        "ms": 5966,
+        "llmCalls": 2,
+        "inputTokens": 6504,
+        "outputTokens": 652,
+        "costUsd": 0.011715
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5559
+          "at": 1,
+          "ms": 4403
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 5559,
+          "ms": 4402,
           "usage": {
             "input": 3527,
-            "output": 586,
+            "output": 425,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012914
+          "costUsd": 0.011304
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5561,
-          "ms": 1761
+          "at": 4405,
+          "ms": 1558
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5580,
-          "ms": 1742,
+          "at": 4422,
+          "ms": 1542,
           "usage": {
-            "input": 2974,
-            "output": 295,
+            "input": 2977,
+            "output": 227,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000445
+          "costUsd": 0.000411
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7323,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 7324,
-          "ms": 5857
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 7325,
-          "ms": 5856,
-          "usage": {
-            "input": 3756,
-            "output": 665,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.014162
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 13182,
-          "ms": 1241
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 13208,
-          "ms": 1215,
-          "usage": {
-            "input": 3011,
-            "output": 201,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000402
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 14423,
+          "at": 5964,
           "ms": 0
         }
       ]
@@ -2904,7 +2732,7 @@
       "id": "TW02",
       "set": "TW",
       "input": "샤오롱바오 150g",
-      "ms": 3180,
+      "ms": 3796,
       "attempts": 1,
       "items": [
         {
@@ -2923,57 +2751,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3180,
+        "ms": 3796,
         "llmCalls": 2,
         "inputTokens": 6538,
-        "outputTokens": 339,
-        "costUsd": 0.008849
+        "outputTokens": 321,
+        "costUsd": 0.008792
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 1888
+          "ms": 2455
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 1888,
+          "ms": 2455,
           "usage": {
             "input": 3529,
-            "output": 139,
+            "output": 134,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008448
+          "costUsd": 0.008398
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1890,
-          "ms": 1288
+          "at": 2457,
+          "ms": 1337
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1916,
-          "ms": 1262,
+          "at": 2479,
+          "ms": 1315,
           "usage": {
             "input": 3009,
-            "output": 200,
+            "output": 187,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000401
+          "costUsd": 0.000394
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3179,
+          "at": 3795,
           "ms": 0
         }
       ]
@@ -2982,7 +2810,7 @@
       "id": "TW03",
       "set": "TW",
       "input": "대만식 쫑즈 200g",
-      "ms": 7511,
+      "ms": 7793,
       "attempts": 1,
       "items": [
         {
@@ -3001,97 +2829,97 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7511,
+        "ms": 7793,
         "llmCalls": 4,
-        "inputTokens": 13512,
-        "outputTokens": 905,
-        "costUsd": 0.012285
+        "inputTokens": 13420,
+        "outputTokens": 924,
+        "costUsd": 0.012693
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 3739
+          "ms": 4119
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 3739,
+          "ms": 4119,
           "usage": {
             "input": 3531,
-            "output": 397,
+            "output": 440,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011032
+          "costUsd": 0.011462
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 3741,
-          "ms": 3768
+          "at": 4121,
+          "ms": 3670
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 3767,
-          "ms": 2259,
+          "at": 4137,
+          "ms": 2141,
           "usage": {
-            "input": 3016,
-            "output": 386,
+            "input": 3014,
+            "output": 343,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000495
+          "costUsd": 0.000473
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 6026,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 6031,
-          "ms": 750,
-          "usage": {
-            "input": 3428,
-            "output": 52,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000369
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 6781,
+          "at": 6278,
           "ms": 4
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 6785,
-          "ms": 724,
+          "at": 6282,
+          "ms": 729,
           "usage": {
-            "input": 3537,
-            "output": 70,
+            "input": 3383,
+            "output": 52,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000389
+          "costUsd": 0.000364
+        },
+        {
+          "kind": "tool",
+          "name": "search_world_db",
+          "at": 7011,
+          "ms": 4
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 7015,
+          "ms": 776,
+          "usage": {
+            "input": 3492,
+            "output": 89,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000394
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7510,
+          "at": 7792,
           "ms": 0
         }
       ]
@@ -3100,7 +2928,7 @@
       "id": "TW04",
       "set": "TW",
       "input": "총좌빙 120g",
-      "ms": 10946,
+      "ms": 9304,
       "attempts": 1,
       "items": [
         {
@@ -3119,83 +2947,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 10946,
-        "llmCalls": 3,
-        "inputTokens": 10656,
-        "outputTokens": 1568,
-        "costUsd": 0.013985
+        "ms": 9304,
+        "llmCalls": 2,
+        "inputTokens": 6600,
+        "outputTokens": 1282,
+        "costUsd": 0.013788
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 5269
+          "ms": 5560
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5269,
+          "at": 2,
+          "ms": 5560,
           "usage": {
             "input": 3527,
-            "output": 572,
+            "output": 609,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012774
+          "costUsd": 0.013144
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5271,
-          "ms": 5673
+          "at": 5562,
+          "ms": 3741
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5302,
-          "ms": 4597,
+          "at": 5581,
+          "ms": 3722,
           "usage": {
-            "input": 3064,
-            "output": 894,
+            "input": 3073,
+            "output": 673,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000753
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 9899,
-          "ms": 4
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 9902,
-          "ms": 10
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 9912,
-          "ms": 1031,
-          "usage": {
-            "input": 4065,
-            "output": 102,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000458
+          "costUsd": 0.000644
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 10945,
+          "at": 9304,
           "ms": 0
         }
       ]
@@ -3204,7 +3006,7 @@
       "id": "TW05",
       "set": "TW",
       "input": "타이양빙 50g",
-      "ms": 6337,
+      "ms": 5177,
       "attempts": 1,
       "items": [
         {
@@ -3223,57 +3025,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6337,
+        "ms": 5177,
         "llmCalls": 2,
-        "inputTokens": 6627,
-        "outputTokens": 714,
-        "costUsd": 0.012766
+        "inputTokens": 6552,
+        "outputTokens": 632,
+        "costUsd": 0.011701
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 5037
+          "ms": 3716
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5036,
+          "at": 2,
+          "ms": 3716,
           "usage": {
             "input": 3527,
-            "output": 531,
+            "output": 424,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012364
+          "costUsd": 0.011294
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5038,
-          "ms": 1298
+          "at": 3718,
+          "ms": 1456
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5061,
-          "ms": 1275,
+          "at": 3732,
+          "ms": 1442,
           "usage": {
-            "input": 3100,
-            "output": 183,
+            "input": 3025,
+            "output": 208,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000402
+          "costUsd": 0.000407
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6336,
+          "at": 5176,
           "ms": 0
         }
       ]
@@ -3282,7 +3084,7 @@
       "id": "TW06",
       "set": "TW",
       "input": "펑리수 50g",
-      "ms": 5261,
+      "ms": 6628,
       "attempts": 1,
       "items": [
         {
@@ -3301,57 +3103,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5261,
+        "ms": 6628,
         "llmCalls": 2,
         "inputTokens": 6602,
-        "outputTokens": 643,
-        "costUsd": 0.012317
+        "outputTokens": 769,
+        "costUsd": 0.012789
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4193
+          "at": 2,
+          "ms": 4957
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4193,
+          "at": 3,
+          "ms": 4957,
           "usage": {
             "input": 3526,
-            "output": 488,
+            "output": 531,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011932
+          "costUsd": 0.012362
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4195,
-          "ms": 1064
+          "at": 4961,
+          "ms": 1666
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4219,
-          "ms": 1040,
+          "at": 4987,
+          "ms": 1640,
           "usage": {
             "input": 3076,
-            "output": 155,
+            "output": 238,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000385
+          "costUsd": 0.000427
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5260,
+          "at": 6628,
           "ms": 0
         }
       ]
@@ -3360,7 +3162,7 @@
       "id": "TW07",
       "set": "TW",
       "input": "대만 굴전 어아젠 200g",
-      "ms": 7489,
+      "ms": 7287,
       "attempts": 1,
       "items": [
         {
@@ -3379,57 +3181,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7489,
+        "ms": 7287,
         "llmCalls": 2,
         "inputTokens": 6563,
-        "outputTokens": 883,
-        "costUsd": 0.013862
+        "outputTokens": 849,
+        "costUsd": 0.014225
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 5803
+          "ms": 6143
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 5803,
+          "ms": 6142,
           "usage": {
             "input": 3533,
-            "output": 637,
+            "output": 677,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.013436
+          "costUsd": 0.013836
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5806,
-          "ms": 1682
+          "at": 6145,
+          "ms": 1140
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5831,
-          "ms": 1657,
+          "at": 6169,
+          "ms": 1116,
           "usage": {
             "input": 3030,
-            "output": 246,
+            "output": 172,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000426
+          "costUsd": 0.000389
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7489,
+          "at": 7286,
           "ms": 0
         }
       ]
@@ -3438,7 +3240,7 @@
       "id": "TW08",
       "set": "TW",
       "input": "지파이 200g",
-      "ms": 8709,
+      "ms": 7712,
       "attempts": 1,
       "items": [
         {
@@ -3457,57 +3259,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 8709,
+        "ms": 7712,
         "llmCalls": 2,
-        "inputTokens": 6693,
-        "outputTokens": 1131,
-        "costUsd": 0.013205
+        "inputTokens": 6689,
+        "outputTokens": 967,
+        "costUsd": 0.012942
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 5432
+          "ms": 5037
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5431,
+          "at": 2,
+          "ms": 5037,
           "usage": {
             "input": 3525,
-            "output": 555,
+            "output": 536,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.0126
+          "costUsd": 0.01241
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5434,
-          "ms": 3274
+          "at": 5039,
+          "ms": 2671
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5461,
-          "ms": 3246,
+          "at": 5064,
+          "ms": 2646,
           "usage": {
-            "input": 3168,
-            "output": 576,
+            "input": 3164,
+            "output": 431,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000605
+          "costUsd": 0.000532
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8708,
+          "at": 7711,
           "ms": 0
         }
       ]
@@ -3516,7 +3318,7 @@
       "id": "TW09",
       "set": "TW",
       "input": "유탸오 60g",
-      "ms": 5935,
+      "ms": 5711,
       "attempts": 1,
       "items": [
         {
@@ -3535,57 +3337,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5935,
+        "ms": 5711,
         "llmCalls": 2,
         "inputTokens": 6588,
-        "outputTokens": 679,
-        "costUsd": 0.012562
+        "outputTokens": 617,
+        "costUsd": 0.011828
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4778
+          "ms": 4344
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4777,
+          "at": 1,
+          "ms": 4344,
           "usage": {
             "input": 3526,
-            "output": 512,
+            "output": 438,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012172
+          "costUsd": 0.011432
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4780,
-          "ms": 1154
+          "at": 4346,
+          "ms": 1361
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4798,
-          "ms": 1135,
+          "at": 4368,
+          "ms": 1339,
           "usage": {
             "input": 3062,
-            "output": 167,
+            "output": 179,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00039
+          "costUsd": 0.000396
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5934,
+          "at": 5710,
           "ms": 0
         }
       ]
@@ -3594,7 +3396,7 @@
       "id": "TW10",
       "set": "TW",
       "input": "루단 50g",
-      "ms": 8608,
+      "ms": 8833,
       "attempts": 1,
       "items": [
         {
@@ -3613,57 +3415,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 8608,
-        "llmCalls": 2,
-        "inputTokens": 6780,
-        "outputTokens": 1045,
-        "costUsd": 0.013292
+        "ms": 8833,
+        "llmCalls": 3,
+        "inputTokens": 10763,
+        "outputTokens": 1147,
+        "costUsd": 0.01339
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5828
+          "at": 1,
+          "ms": 4953
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 5827,
+          "ms": 4952,
           "usage": {
             "input": 3524,
-            "output": 568,
+            "output": 531,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012728
+          "costUsd": 0.012358
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5830,
-          "ms": 2776
+          "at": 4955,
+          "ms": 3877
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5855,
-          "ms": 2750,
+          "at": 4977,
+          "ms": 2442,
           "usage": {
-            "input": 3256,
-            "output": 477,
+            "input": 3230,
+            "output": 392,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000564
+          "costUsd": 0.000519
+        },
+        {
+          "kind": "tool",
+          "name": "search_world_db",
+          "at": 7420,
+          "ms": 6
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 7427,
+          "ms": 1405,
+          "usage": {
+            "input": 4009,
+            "output": 224,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000513
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8607,
+          "at": 8833,
           "ms": 0
         }
       ]
@@ -3672,8 +3494,8 @@
       "id": "TW11",
       "set": "TW",
       "input": "위위안(타로볼) 100g",
-      "ms": 15990,
-      "attempts": 2,
+      "ms": 7650,
+      "attempts": 1,
       "items": [
         {
           "token": "위위안(타로볼)",
@@ -3691,103 +3513,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 15990,
-        "llmCalls": 4,
-        "inputTokens": 13289,
-        "outputTokens": 1834,
-        "costUsd": 0.028097
+        "ms": 7650,
+        "llmCalls": 2,
+        "inputTokens": 6603,
+        "outputTokens": 816,
+        "costUsd": 0.01248
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4528
+          "ms": 5513
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4528,
+          "ms": 5513,
           "usage": {
             "input": 3531,
-            "output": 453,
+            "output": 495,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011592
+          "costUsd": 0.012012
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4530,
-          "ms": 1952
+          "at": 5515,
+          "ms": 2133
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4550,
-          "ms": 1931,
+          "at": 5536,
+          "ms": 2113,
           "usage": {
-            "input": 2992,
-            "output": 294,
+            "input": 3072,
+            "output": 321,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000446
+          "costUsd": 0.000468
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6483,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 6484,
-          "ms": 7692
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 6484,
-          "ms": 7692,
-          "usage": {
-            "input": 3770,
-            "output": 808,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.01562
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 14177,
-          "ms": 1811
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 14200,
-          "ms": 1787,
-          "usage": {
-            "input": 2996,
-            "output": 279,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000439
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 15989,
+          "at": 7649,
           "ms": 0
         }
       ]
@@ -3796,7 +3572,7 @@
       "id": "TW12",
       "set": "TW",
       "input": "돼지피떡 주쉐가오 100g",
-      "ms": 7272,
+      "ms": 6632,
       "attempts": 1,
       "items": [
         {
@@ -3815,57 +3591,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7272,
+        "ms": 6632,
         "llmCalls": 2,
-        "inputTokens": 6549,
-        "outputTokens": 918,
-        "costUsd": 0.014205
+        "inputTokens": 6591,
+        "outputTokens": 826,
+        "costUsd": 0.013973
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5556
+          "at": 1,
+          "ms": 5386
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 5556,
+          "ms": 5386,
           "usage": {
             "input": 3535,
-            "output": 671,
+            "output": 651,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01378
+          "costUsd": 0.01358
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5559,
-          "ms": 1711
+          "at": 5389,
+          "ms": 1242
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5577,
-          "ms": 1693,
+          "at": 5414,
+          "ms": 1217,
           "usage": {
-            "input": 3014,
-            "output": 247,
+            "input": 3056,
+            "output": 175,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000425
+          "costUsd": 0.000393
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7271,
+          "at": 6632,
           "ms": 0
         }
       ]
@@ -3874,7 +3650,7 @@
       "id": "TW13",
       "set": "TW",
       "input": "퉁자이미가오 200g",
-      "ms": 8479,
+      "ms": 7092,
       "attempts": 1,
       "items": [
         {
@@ -3893,57 +3669,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 8479,
+        "ms": 7092,
         "llmCalls": 2,
-        "inputTokens": 6640,
-        "outputTokens": 1042,
-        "costUsd": 0.014647
+        "inputTokens": 6633,
+        "outputTokens": 849,
+        "costUsd": 0.013324
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 6354
+          "at": 2,
+          "ms": 5323
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 6354,
+          "at": 2,
+          "ms": 5322,
           "usage": {
             "input": 3530,
-            "output": 711,
+            "output": 582,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01417
+          "costUsd": 0.01288
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 6356,
-          "ms": 2122
+          "at": 5325,
+          "ms": 1765
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 6384,
-          "ms": 2094,
+          "at": 5341,
+          "ms": 1748,
           "usage": {
-            "input": 3110,
-            "output": 331,
+            "input": 3103,
+            "output": 267,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000477
+          "costUsd": 0.000444
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8479,
+          "at": 7091,
           "ms": 0
         }
       ]
@@ -3952,7 +3728,7 @@
       "id": "TW14",
       "set": "TW",
       "input": "셴더우장 300g",
-      "ms": 7368,
+      "ms": 6739,
       "attempts": 1,
       "items": [
         {
@@ -3971,57 +3747,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7368,
+        "ms": 6739,
         "llmCalls": 2,
-        "inputTokens": 6516,
-        "outputTokens": 892,
-        "costUsd": 0.013499
+        "inputTokens": 6561,
+        "outputTokens": 793,
+        "costUsd": 0.012029
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 5365
+          "at": 2,
+          "ms": 4566
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 5364,
+          "ms": 4566,
           "usage": {
             "input": 3527,
-            "output": 600,
+            "output": 450,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.013054
+          "costUsd": 0.011554
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5367,
-          "ms": 2000
+          "at": 4569,
+          "ms": 2168
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5387,
-          "ms": 1979,
+          "at": 4597,
+          "ms": 2140,
           "usage": {
-            "input": 2989,
-            "output": 292,
+            "input": 3034,
+            "output": 343,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000445
+          "costUsd": 0.000475
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7367,
+          "at": 6738,
           "ms": 0
         }
       ]
@@ -4030,7 +3806,7 @@
       "id": "TW15",
       "set": "TW",
       "input": "선초젤리 200g",
-      "ms": 6478,
+      "ms": 6768,
       "attempts": 1,
       "items": [
         {
@@ -4049,57 +3825,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6478,
+        "ms": 6768,
         "llmCalls": 2,
-        "inputTokens": 6479,
-        "outputTokens": 849,
-        "costUsd": 0.012552
+        "inputTokens": 6609,
+        "outputTokens": 889,
+        "costUsd": 0.012699
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4508
+          "at": 1,
+          "ms": 4421
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4507,
+          "at": 1,
+          "ms": 4421,
           "usage": {
             "input": 3527,
-            "output": 503,
+            "output": 515,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012084
+          "costUsd": 0.012204
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4510,
-          "ms": 1967
+          "at": 4423,
+          "ms": 2343
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4527,
-          "ms": 1949,
+          "at": 4450,
+          "ms": 2317,
           "usage": {
-            "input": 2952,
-            "output": 346,
+            "input": 3082,
+            "output": 374,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000468
+          "costUsd": 0.000495
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6477,
+          "at": 6767,
           "ms": 0
         }
       ]
@@ -4108,7 +3884,7 @@
       "id": "JP2-01",
       "set": "JP2",
       "input": "톤지루 200g",
-      "ms": 6248,
+      "ms": 6660,
       "attempts": 1,
       "items": [
         {
@@ -4127,57 +3903,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6248,
+        "ms": 6660,
         "llmCalls": 2,
         "inputTokens": 6549,
-        "outputTokens": 802,
-        "costUsd": 0.012743
+        "outputTokens": 762,
+        "costUsd": 0.012618
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4569
+          "at": 2,
+          "ms": 5022
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4568,
+          "at": 2,
+          "ms": 5022,
           "usage": {
             "input": 3526,
-            "output": 525,
+            "output": 514,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012302
+          "costUsd": 0.012192
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4570,
-          "ms": 1676
+          "at": 5025,
+          "ms": 1634
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4599,
-          "ms": 1648,
+          "at": 5053,
+          "ms": 1606,
           "usage": {
             "input": 3023,
-            "output": 277,
+            "output": 248,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000441
+          "costUsd": 0.000426
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6247,
+          "at": 6659,
           "ms": 0
         }
       ]
@@ -4186,8 +3962,8 @@
       "id": "JP2-02",
       "set": "JP2",
       "input": "시라아에 100g",
-      "ms": 18125,
-      "attempts": 2,
+      "ms": 7696,
+      "attempts": 1,
       "items": [
         {
           "token": "시라아에",
@@ -4205,149 +3981,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 18125,
-        "llmCalls": 6,
-        "inputTokens": 21001,
-        "outputTokens": 2465,
-        "costUsd": 0.028414
+        "ms": 7696,
+        "llmCalls": 3,
+        "inputTokens": 10141,
+        "outputTokens": 909,
+        "costUsd": 0.012158
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4304
+          "ms": 4203
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4304,
+          "at": 2,
+          "ms": 4202,
           "usage": {
             "input": 3526,
-            "output": 486,
+            "output": 420,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011912
+          "costUsd": 0.011252
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4305,
-          "ms": 4560
+          "at": 4204,
+          "ms": 3490
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4332,
-          "ms": 1525,
+          "at": 4231,
+          "ms": 2200,
           "usage": {
-            "input": 3169,
-            "output": 269,
+            "input": 3112,
+            "output": 325,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000451
+          "costUsd": 0.000474
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 5857,
+          "at": 6430,
           "ms": 6
         },
         {
-          "kind": "tool",
-          "name": "search_food_db",
-          "at": 5863,
-          "ms": 4
-        },
-        {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5866,
-          "ms": 2999,
+          "at": 6436,
+          "ms": 1258,
           "usage": {
-            "input": 4060,
-            "output": 552,
+            "input": 3503,
+            "output": 164,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000682
+          "costUsd": 0.000432
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8866,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 8866,
-          "ms": 6202
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 8867,
-          "ms": 6202,
-          "usage": {
-            "input": 3755,
-            "output": 698,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.01449
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 15069,
-          "ms": 3055
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 15099,
-          "ms": 2274,
-          "usage": {
-            "input": 3017,
-            "output": 391,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000497
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 17373,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 17378,
-          "ms": 745,
-          "usage": {
-            "input": 3474,
-            "output": 69,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000382
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 18124,
+          "at": 7695,
           "ms": 0
         }
       ]
@@ -4356,8 +4060,8 @@
       "id": "JP2-03",
       "set": "JP2",
       "input": "이카후라이 100g",
-      "ms": 13432,
-      "attempts": 2,
+      "ms": 5742,
+      "attempts": 1,
       "items": [
         {
           "token": "이카후라이",
@@ -4375,103 +4079,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 13432,
-        "llmCalls": 4,
-        "inputTokens": 13642,
-        "outputTokens": 1873,
-        "costUsd": 0.025852
+        "ms": 5742,
+        "llmCalls": 2,
+        "inputTokens": 6704,
+        "outputTokens": 731,
+        "costUsd": 0.011404
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4413
+          "ms": 3725
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4413,
+          "at": 1,
+          "ms": 3725,
           "usage": {
             "input": 3527,
-            "output": 500,
+            "output": 386,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012054
+          "costUsd": 0.010914
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4415,
-          "ms": 2124
+          "at": 3727,
+          "ms": 2013
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4435,
-          "ms": 2104,
+          "at": 3753,
+          "ms": 1987,
           "usage": {
             "input": 3177,
-            "output": 378,
+            "output": 345,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000507
+          "costUsd": 0.00049
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6540,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 6541,
-          "ms": 4266
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 6541,
-          "ms": 4266,
-          "usage": {
-            "input": 3758,
-            "output": 522,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.012736
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 10808,
-          "ms": 2623
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 10829,
-          "ms": 2602,
-          "usage": {
-            "input": 3180,
-            "output": 473,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000555
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 13432,
+          "at": 5741,
           "ms": 0
         }
       ]
@@ -4480,7 +4138,7 @@
       "id": "JP2-04",
       "set": "JP2",
       "input": "사츠마아게 80g",
-      "ms": 5962,
+      "ms": 3922,
       "attempts": 1,
       "items": [
         {
@@ -4499,57 +4157,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5962,
+        "ms": 3922,
         "llmCalls": 2,
         "inputTokens": 6560,
-        "outputTokens": 714,
-        "costUsd": 0.012466
+        "outputTokens": 399,
+        "costUsd": 0.008965
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4483
+          "at": 2,
+          "ms": 2220
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4483,
+          "at": 2,
+          "ms": 2220,
           "usage": {
             "input": 3528,
-            "output": 500,
+            "output": 148,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012056
+          "costUsd": 0.008536
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4485,
-          "ms": 1476
+          "at": 2222,
+          "ms": 1697
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4520,
-          "ms": 1441,
+          "at": 2249,
+          "ms": 1671,
           "usage": {
             "input": 3032,
-            "output": 214,
+            "output": 251,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00041
+          "costUsd": 0.000429
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5962,
+          "at": 3920,
           "ms": 0
         }
       ]
@@ -4558,7 +4216,7 @@
       "id": "JP2-05",
       "set": "JP2",
       "input": "한펜 50g",
-      "ms": 6287,
+      "ms": 6888,
       "attempts": 1,
       "items": [
         {
@@ -4577,57 +4235,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6287,
+        "ms": 6888,
         "llmCalls": 2,
-        "inputTokens": 6602,
-        "outputTokens": 797,
-        "costUsd": 0.012972
+        "inputTokens": 6599,
+        "outputTokens": 823,
+        "costUsd": 0.012804
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4641
+          "ms": 4833
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4640,
+          "ms": 4833,
           "usage": {
             "input": 3525,
-            "output": 549,
+            "output": 530,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01254
+          "costUsd": 0.01235
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4642,
-          "ms": 1644
+          "at": 4835,
+          "ms": 2052
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4670,
-          "ms": 1616,
+          "at": 4859,
+          "ms": 2027,
           "usage": {
-            "input": 3077,
-            "output": 248,
+            "input": 3074,
+            "output": 293,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000432
+          "costUsd": 0.000454
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6286,
+          "at": 6888,
           "ms": 0
         }
       ]
@@ -4636,7 +4294,7 @@
       "id": "JP2-06",
       "set": "JP2",
       "input": "카라시 멘타이코 30g",
-      "ms": 7334,
+      "ms": 6330,
       "attempts": 1,
       "items": [
         {
@@ -4655,57 +4313,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7334,
+        "ms": 6330,
         "llmCalls": 2,
-        "inputTokens": 6555,
-        "outputTokens": 980,
-        "costUsd": 0.012196
+        "inputTokens": 6571,
+        "outputTokens": 750,
+        "costUsd": 0.012871
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4484
+          "ms": 4822
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 4483,
+          "ms": 4822,
           "usage": {
             "input": 3531,
-            "output": 457,
+            "output": 540,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011632
+          "costUsd": 0.012462
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4487,
-          "ms": 2846
+          "at": 4824,
+          "ms": 1502
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4508,
-          "ms": 2825,
+          "at": 4852,
+          "ms": 1474,
           "usage": {
-            "input": 3024,
-            "output": 523,
+            "input": 3040,
+            "output": 210,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000564
+          "costUsd": 0.000409
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7334,
+          "at": 6327,
           "ms": 0
         }
       ]
@@ -4714,7 +4372,7 @@
       "id": "JP2-07",
       "set": "JP2",
       "input": "모나카 50g",
-      "ms": 6488,
+      "ms": 6331,
       "attempts": 1,
       "items": [
         {
@@ -4733,57 +4391,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6488,
+        "ms": 6331,
         "llmCalls": 2,
-        "inputTokens": 6616,
-        "outputTokens": 770,
-        "costUsd": 0.012428
+        "inputTokens": 6688,
+        "outputTokens": 684,
+        "costUsd": 0.011831
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4663
+          "ms": 4771
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4663,
+          "ms": 4771,
           "usage": {
             "input": 3525,
-            "output": 493,
+            "output": 434,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01198
+          "costUsd": 0.01139
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4665,
-          "ms": 1820
+          "at": 4773,
+          "ms": 1554
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4687,
-          "ms": 1797,
+          "at": 4792,
+          "ms": 1535,
           "usage": {
-            "input": 3091,
-            "output": 277,
+            "input": 3163,
+            "output": 250,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000448
+          "costUsd": 0.000441
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6486,
+          "at": 6328,
           "ms": 0
         }
       ]
@@ -4792,8 +4450,8 @@
       "id": "JP2-08",
       "set": "JP2",
       "input": "이마가와야키 90g",
-      "ms": 16882,
-      "attempts": 2,
+      "ms": 6996,
+      "attempts": 1,
       "items": [
         {
           "token": "이마가와야키",
@@ -4811,143 +4469,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 16882,
-        "llmCalls": 6,
-        "inputTokens": 20950,
-        "outputTokens": 2139,
-        "costUsd": 0.028961
+        "ms": 6996,
+        "llmCalls": 2,
+        "inputTokens": 6749,
+        "outputTokens": 862,
+        "costUsd": 0.012455
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5044
+          "at": 4,
+          "ms": 4598
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5044,
+          "at": 4,
+          "ms": 4598,
           "usage": {
             "input": 3528,
-            "output": 564,
+            "output": 489,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012696
+          "costUsd": 0.011946
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5047,
-          "ms": 3267
+          "at": 4604,
+          "ms": 2391
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5076,
-          "ms": 2296,
+          "at": 4632,
+          "ms": 2362,
           "usage": {
-            "input": 3204,
-            "output": 384,
+            "input": 3221,
+            "output": 373,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000512
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 7372,
-          "ms": 6
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 7378,
-          "ms": 936,
-          "usage": {
-            "input": 3795,
-            "output": 96,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000428
+          "costUsd": 0.000509
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8315,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 8316,
-          "ms": 5790
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 8316,
-          "ms": 5790,
-          "usage": {
-            "input": 3759,
-            "output": 694,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.014458
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 14107,
-          "ms": 2773
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 14135,
-          "ms": 1752,
-          "usage": {
-            "input": 3078,
-            "output": 301,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000458
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 15887,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 15892,
-          "ms": 988,
-          "usage": {
-            "input": 3586,
-            "output": 100,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000409
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 16881,
+          "at": 6995,
           "ms": 0
         }
       ]
@@ -4956,7 +4528,7 @@
       "id": "JP2-09",
       "set": "JP2",
       "input": "킨츠바 50g",
-      "ms": 6762,
+      "ms": 6726,
       "attempts": 1,
       "items": [
         {
@@ -4975,57 +4547,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6762,
+        "ms": 6726,
         "llmCalls": 2,
         "inputTokens": 6280,
-        "outputTokens": 742,
-        "costUsd": 0.013068
+        "outputTokens": 850,
+        "costUsd": 0.012884
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 5435
+          "ms": 4758
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5434,
+          "at": 2,
+          "ms": 4757,
           "usage": {
             "input": 3527,
-            "output": 565,
+            "output": 540,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012704
+          "costUsd": 0.012454
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5436,
-          "ms": 1325
+          "at": 4761,
+          "ms": 1963
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5459,
-          "ms": 1302,
+          "at": 4787,
+          "ms": 1937,
           "usage": {
             "input": 2753,
-            "output": 177,
+            "output": 310,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000364
+          "costUsd": 0.00043
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6762,
+          "at": 6725,
           "ms": 0
         }
       ]
@@ -5034,7 +4606,7 @@
       "id": "JP2-10",
       "set": "JP2",
       "input": "니쿠만 100g",
-      "ms": 7627,
+      "ms": 5723,
       "attempts": 1,
       "items": [
         {
@@ -5053,57 +4625,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7627,
+        "ms": 5723,
         "llmCalls": 2,
         "inputTokens": 6587,
-        "outputTokens": 910,
-        "costUsd": 0.013297
+        "outputTokens": 674,
+        "costUsd": 0.012086
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5531
+          "at": 1,
+          "ms": 4271
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5530,
+          "at": 1,
+          "ms": 4271,
           "usage": {
             "input": 3527,
-            "output": 577,
+            "output": 462,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012824
+          "costUsd": 0.011674
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5533,
-          "ms": 2092
+          "at": 4273,
+          "ms": 1448
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5563,
-          "ms": 2062,
+          "at": 4287,
+          "ms": 1434,
           "usage": {
             "input": 3060,
-            "output": 333,
+            "output": 212,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000473
+          "costUsd": 0.000412
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7626,
+          "at": 5722,
           "ms": 0
         }
       ]
@@ -5112,8 +4684,8 @@
       "id": "JP2-11",
       "set": "JP2",
       "input": "나라즈케 20g",
-      "ms": 13714,
-      "attempts": 2,
+      "ms": 6904,
+      "attempts": 1,
       "items": [
         {
           "token": "나라즈케",
@@ -5131,93 +4703,47 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 13714,
-        "llmCalls": 4,
-        "inputTokens": 13326,
-        "outputTokens": 1601,
-        "costUsd": 0.027196
+        "ms": 6904,
+        "llmCalls": 2,
+        "inputTokens": 6540,
+        "outputTokens": 801,
+        "costUsd": 0.013304
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4519
+          "at": 1,
+          "ms": 5347
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 4519,
+          "ms": 5347,
           "usage": {
             "input": 3527,
-            "output": 507,
+            "output": 584,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012124
+          "costUsd": 0.012894
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4522,
-          "ms": 1488
+          "at": 5349,
+          "ms": 1553
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4548,
-          "ms": 1461,
+          "at": 5378,
+          "ms": 1524,
           "usage": {
-            "input": 3027,
-            "output": 202,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000404
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 6011,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 6012,
-          "ms": 6098
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 6013,
-          "ms": 6098,
-          "usage": {
-            "input": 3754,
-            "output": 675,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.014258
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 12111,
-          "ms": 1602
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 12139,
-          "ms": 1575,
-          "usage": {
-            "input": 3018,
+            "input": 3013,
             "output": 217,
             "cacheRead": 0,
             "cacheWrite": 0
@@ -5227,7 +4753,7 @@
         {
           "kind": "node",
           "name": "check",
-          "at": 13714,
+          "at": 6903,
           "ms": 0
         }
       ]
@@ -5236,7 +4762,7 @@
       "id": "JP2-12",
       "set": "JP2",
       "input": "후쿠진즈케 20g",
-      "ms": 3509,
+      "ms": 3473,
       "attempts": 1,
       "items": [
         {
@@ -5255,57 +4781,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3509,
+        "ms": 3473,
         "llmCalls": 2,
-        "inputTokens": 6549,
-        "outputTokens": 415,
-        "costUsd": 0.009099
+        "inputTokens": 6575,
+        "outputTokens": 380,
+        "costUsd": 0.009018
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 0,
-          "ms": 1893
+          "at": 1,
+          "ms": 1908
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 0,
-          "ms": 1893,
+          "at": 1,
+          "ms": 1908,
           "usage": {
             "input": 3530,
-            "output": 161,
+            "output": 154,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00867
+          "costUsd": 0.0086
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1895,
-          "ms": 1613
+          "at": 1910,
+          "ms": 1562
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 1923,
-          "ms": 1585,
+          "at": 1938,
+          "ms": 1533,
           "usage": {
-            "input": 3019,
-            "output": 254,
+            "input": 3045,
+            "output": 226,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000429
+          "costUsd": 0.000418
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3509,
+          "at": 3472,
           "ms": 0
         }
       ]
@@ -5314,7 +4840,7 @@
       "id": "JP2-13",
       "set": "JP2",
       "input": "락교 30g",
-      "ms": 3992,
+      "ms": 6011,
       "attempts": 1,
       "items": [
         {
@@ -5333,57 +4859,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 3992,
+        "ms": 6011,
         "llmCalls": 2,
         "inputTokens": 6669,
-        "outputTokens": 452,
-        "costUsd": 0.008957
+        "outputTokens": 695,
+        "costUsd": 0.012536
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 1980
+          "at": 2,
+          "ms": 4669
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 1980,
+          "ms": 4669,
           "usage": {
             "input": 3524,
-            "output": 144,
+            "output": 508,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.008488
+          "costUsd": 0.012128
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 1982,
-          "ms": 2008
+          "at": 4671,
+          "ms": 1338
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 2010,
-          "ms": 1980,
+          "at": 4695,
+          "ms": 1314,
           "usage": {
             "input": 3145,
-            "output": 308,
+            "output": 187,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000469
+          "costUsd": 0.000408
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 3991,
+          "at": 6010,
           "ms": 0
         }
       ]
@@ -5392,7 +4918,7 @@
       "id": "JP2-14",
       "set": "JP2",
       "input": "간장 센베이 30g",
-      "ms": 7360,
+      "ms": 6136,
       "attempts": 1,
       "items": [
         {
@@ -5411,57 +4937,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7360,
+        "ms": 6136,
         "llmCalls": 2,
         "inputTokens": 6816,
-        "outputTokens": 960,
-        "costUsd": 0.014021
+        "outputTokens": 788,
+        "costUsd": 0.012985
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 5453
+          "at": 3,
+          "ms": 4605
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5453,
+          "at": 3,
+          "ms": 4605,
           "usage": {
             "input": 3528,
-            "output": 648,
+            "output": 548,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.013536
+          "costUsd": 0.012536
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5455,
-          "ms": 1903
+          "at": 4609,
+          "ms": 1526
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5483,
-          "ms": 1875,
+          "at": 4637,
+          "ms": 1498,
           "usage": {
             "input": 3288,
-            "output": 312,
+            "output": 240,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000485
+          "costUsd": 0.000449
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7359,
+          "at": 6135,
           "ms": 0
         }
       ]
@@ -5470,7 +4996,7 @@
       "id": "JP2-15",
       "set": "JP2",
       "input": "에비 그라탕 200g",
-      "ms": 5978,
+      "ms": 6519,
       "attempts": 1,
       "items": [
         {
@@ -5489,57 +5015,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5978,
+        "ms": 6519,
         "llmCalls": 2,
         "inputTokens": 6606,
-        "outputTokens": 805,
-        "costUsd": 0.012974
+        "outputTokens": 829,
+        "costUsd": 0.0133
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4321
+          "at": 2,
+          "ms": 4871
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4320,
+          "at": 18,
+          "ms": 4855,
           "usage": {
             "input": 3529,
-            "output": 548,
+            "output": 581,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012538
+          "costUsd": 0.012868
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4322,
-          "ms": 1655
+          "at": 4874,
+          "ms": 1644
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4349,
-          "ms": 1628,
+          "at": 4898,
+          "ms": 1620,
           "usage": {
             "input": 3077,
-            "output": 257,
+            "output": 248,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000436
+          "costUsd": 0.000432
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5978,
+          "at": 6518,
           "ms": 0
         }
       ]
@@ -5548,8 +5074,8 @@
       "id": "TW2-01",
       "set": "TW2",
       "input": "보로바오 90g",
-      "ms": 17683,
-      "attempts": 2,
+      "ms": 10665,
+      "attempts": 1,
       "items": [
         {
           "token": "보로바오",
@@ -5567,149 +5093,83 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 17683,
-        "llmCalls": 6,
-        "inputTokens": 20428,
-        "outputTokens": 2262,
-        "costUsd": 0.027572
+        "ms": 10665,
+        "llmCalls": 3,
+        "inputTokens": 9871,
+        "outputTokens": 1545,
+        "costUsd": 0.012971
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 5355
+          "ms": 4272
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5355,
+          "at": 3,
+          "ms": 4272,
           "usage": {
             "input": 3526,
-            "output": 543,
+            "output": 475,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012482
+          "costUsd": 0.011802
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5357,
-          "ms": 2678
+          "at": 4275,
+          "ms": 6387
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5388,
-          "ms": 2648,
+          "at": 4309,
+          "ms": 1536,
           "usage": {
-            "input": 3071,
-            "output": 489,
+            "input": 3008,
+            "output": 221,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000552
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 8036,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 8037,
-          "ms": 5131
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 8037,
-          "ms": 5131,
-          "usage": {
-            "input": 3755,
-            "output": 569,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.0132
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 13169,
-          "ms": 4513
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 13196,
-          "ms": 1755,
-          "usage": {
-            "input": 3011,
-            "output": 329,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000466
+          "costUsd": 0.000411
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 14951,
+          "at": 5845,
           "ms": 5
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 14956,
-          "ms": 13
+          "at": 5851,
+          "ms": 10
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 14969,
-          "ms": 1258,
+          "at": 5860,
+          "ms": 4802,
           "usage": {
-            "input": 3448,
-            "output": 141,
+            "input": 3337,
+            "output": 849,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000415
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 16227,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 16232,
-          "ms": 1450,
-          "usage": {
-            "input": 3617,
-            "output": 191,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000457
+          "costUsd": 0.000758
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 17683,
+          "at": 10664,
           "ms": 0
         }
       ]
@@ -5718,7 +5178,7 @@
       "id": "TW2-02",
       "set": "TW2",
       "input": "단황수 50g",
-      "ms": 6860,
+      "ms": 8042,
       "attempts": 1,
       "items": [
         {
@@ -5737,57 +5197,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6860,
+        "ms": 8042,
         "llmCalls": 2,
-        "inputTokens": 6623,
-        "outputTokens": 814,
-        "costUsd": 0.012536
+        "inputTokens": 6522,
+        "outputTokens": 967,
+        "costUsd": 0.013676
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 5090
+          "at": 1,
+          "ms": 5954
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 5089,
+          "at": 1,
+          "ms": 5954,
           "usage": {
             "input": 3525,
-            "output": 502,
+            "output": 615,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01207
+          "costUsd": 0.0132
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5092,
-          "ms": 1767
+          "at": 5956,
+          "ms": 2084
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5115,
-          "ms": 1744,
+          "at": 5969,
+          "ms": 2072,
           "usage": {
-            "input": 3098,
-            "output": 312,
+            "input": 2997,
+            "output": 352,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000466
+          "costUsd": 0.000476
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6860,
+          "at": 8041,
           "ms": 0
         }
       ]
@@ -5796,115 +5256,102 @@
       "id": "TW2-03",
       "set": "TW2",
       "input": "뉴서빙 50g",
-      "ms": 11014,
+      "ms": 9068,
       "attempts": 1,
       "items": [
         {
           "token": "뉴서빙",
           "food": "牛舌餅",
           "truthKcal": 206,
-          "predKcal": 200,
-          "ape": 0.02912621359223301,
+          "predKcal": 206,
+          "ape": 0,
           "truthGrams": 50,
           "predGrams": 50,
-          "proteinErr": 2.1,
-          "source": "ai",
-          "dbCorrect": null
+          "proteinErr": 0,
+          "source": "db",
+          "dbName": "牛舌餅",
+          "dbCorrect": true
         }
       ],
       "extra": 0,
       "trace": {
-        "ms": 11014,
-        "llmCalls": 4,
-        "inputTokens": 12223,
-        "outputTokens": 1156,
-        "costUsd": 0.016351
+        "ms": 9068,
+        "llmCalls": 3,
+        "inputTokens": 10062,
+        "outputTokens": 1110,
+        "costUsd": 0.01462
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 8195
+          "at": 2,
+          "ms": 5817
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 8195,
+          "at": 2,
+          "ms": 5816,
           "usage": {
             "input": 3528,
-            "output": 826,
+            "output": 669,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.015316
+          "costUsd": 0.013746
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 8197,
-          "ms": 2817
+          "at": 5819,
+          "ms": 3246
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 8206,
-          "ms": 1455,
+          "at": 5841,
+          "ms": 2215,
           "usage": {
-            "input": 2710,
-            "output": 215,
+            "input": 3045,
+            "output": 339,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000379
+          "costUsd": 0.000474
         },
         {
           "kind": "tool",
           "name": "search_food_db",
-          "at": 9661,
+          "at": 8056,
           "ms": 4
         },
         {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 9664,
-          "ms": 649,
-          "usage": {
-            "input": 2954,
-            "output": 51,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000321
-        },
-        {
           "kind": "tool",
           "name": "search_food_db",
-          "at": 10314,
+          "at": 8060,
           "ms": 5
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 10319,
-          "ms": 694,
+          "at": 8064,
+          "ms": 996,
           "usage": {
-            "input": 3031,
-            "output": 64,
+            "input": 3489,
+            "output": 102,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000335
+          "costUsd": 0.0004
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 11014,
+          "at": 9066,
           "ms": 0
         }
       ]
@@ -5913,8 +5360,8 @@
       "id": "TW2-04",
       "set": "TW2",
       "input": "수이젠바오 100g",
-      "ms": 14220,
-      "attempts": 2,
+      "ms": 5715,
+      "attempts": 1,
       "items": [
         {
           "token": "수이젠바오",
@@ -5932,103 +5379,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 14220,
-        "llmCalls": 4,
-        "inputTokens": 13305,
-        "outputTokens": 1816,
-        "costUsd": 0.027259
+        "ms": 5715,
+        "llmCalls": 2,
+        "inputTokens": 6532,
+        "outputTokens": 627,
+        "costUsd": 0.011242
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 3346
+          "ms": 3838
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 3346,
+          "ms": 3838,
           "usage": {
             "input": 3528,
-            "output": 365,
+            "output": 376,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.010706
+          "costUsd": 0.010816
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 3348,
-          "ms": 2184
+          "at": 3840,
+          "ms": 1874
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 3366,
-          "ms": 2167,
+          "at": 3865,
+          "ms": 1848,
           "usage": {
             "input": 3004,
-            "output": 326,
+            "output": 251,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000463
+          "costUsd": 0.000426
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5533,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 5534,
-          "ms": 6505
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 5534,
-          "ms": 6505,
-          "usage": {
-            "input": 3761,
-            "output": 811,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.015632
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 12039,
-          "ms": 2179
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 12063,
-          "ms": 2156,
-          "usage": {
-            "input": 3012,
-            "output": 314,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000458
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 14219,
+          "at": 5714,
           "ms": 0
         }
       ]
@@ -6037,7 +5438,7 @@
       "id": "TW2-05",
       "set": "TW2",
       "input": "사오빙 100g",
-      "ms": 6849,
+      "ms": 7537,
       "attempts": 1,
       "items": [
         {
@@ -6056,57 +5457,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6849,
+        "ms": 7537,
         "llmCalls": 2,
         "inputTokens": 6262,
-        "outputTokens": 895,
-        "costUsd": 0.012067
+        "outputTokens": 921,
+        "costUsd": 0.012821
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4256
+          "at": 1,
+          "ms": 4992
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 2,
-          "ms": 4255,
+          "ms": 4991,
           "usage": {
             "input": 3526,
-            "output": 452,
+            "output": 530,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011572
+          "costUsd": 0.012352
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4258,
-          "ms": 2590
+          "at": 4994,
+          "ms": 2543
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4273,
-          "ms": 2575,
+          "at": 5013,
+          "ms": 2523,
           "usage": {
             "input": 2736,
-            "output": 443,
+            "output": 391,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000495
+          "costUsd": 0.000469
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6849,
+          "at": 7537,
           "ms": 0
         }
       ]
@@ -6115,8 +5516,8 @@
       "id": "TW2-06",
       "set": "TW2",
       "input": "루주자오 150g",
-      "ms": 13531,
-      "attempts": 2,
+      "ms": 6185,
+      "attempts": 1,
       "items": [
         {
           "token": "루주자오",
@@ -6134,103 +5535,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 13531,
-        "llmCalls": 4,
-        "inputTokens": 13330,
-        "outputTokens": 1592,
-        "costUsd": 0.026865
+        "ms": 6185,
+        "llmCalls": 2,
+        "inputTokens": 6553,
+        "outputTokens": 718,
+        "costUsd": 0.011998
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 2,
-          "ms": 4809
+          "ms": 4400
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 3,
-          "ms": 4808,
+          "at": 2,
+          "ms": 4400,
           "usage": {
             "input": 3526,
-            "output": 537,
+            "output": 451,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012422
+          "costUsd": 0.011562
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4812,
-          "ms": 1717
+          "at": 4405,
+          "ms": 1778
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4838,
-          "ms": 1691,
-          "usage": {
-            "input": 3024,
-            "output": 221,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000413
-        },
-        {
-          "kind": "node",
-          "name": "check",
-          "at": 6530,
-          "ms": 0
-        },
-        {
-          "kind": "node",
-          "name": "analyze",
-          "at": 6530,
-          "ms": 5465
-        },
-        {
-          "kind": "llm",
-          "name": "record_nutrition",
-          "model": "claude-sonnet-5-5",
-          "at": 6530,
-          "ms": 5465,
-          "usage": {
-            "input": 3753,
-            "output": 611,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.013616
-        },
-        {
-          "kind": "node",
-          "name": "ground",
-          "at": 11996,
-          "ms": 1534
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 12025,
-          "ms": 1505,
+          "at": 4430,
+          "ms": 1754,
           "usage": {
             "input": 3027,
-            "output": 223,
+            "output": 267,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000414
+          "costUsd": 0.000436
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 13530,
+          "at": 6184,
           "ms": 0
         }
       ]
@@ -6239,7 +5594,7 @@
       "id": "TW2-07",
       "set": "TW2",
       "input": "대만 공완 100g",
-      "ms": 7646,
+      "ms": 7999,
       "attempts": 1,
       "items": [
         {
@@ -6258,77 +5613,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7646,
+        "ms": 7999,
         "llmCalls": 3,
-        "inputTokens": 9947,
-        "outputTokens": 964,
-        "costUsd": 0.013308
+        "inputTokens": 9993,
+        "outputTokens": 996,
+        "costUsd": 0.013205
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4677
+          "ms": 4851
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4677,
+          "ms": 4850,
           "usage": {
             "input": 3527,
-            "output": 540,
+            "output": 527,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012454
+          "costUsd": 0.012324
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4678,
-          "ms": 2967
+          "at": 4852,
+          "ms": 3146
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4700,
-          "ms": 2132,
+          "at": 4876,
+          "ms": 2226,
           "usage": {
             "input": 3003,
-            "output": 353,
+            "output": 399,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000477
+          "costUsd": 0.0005
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 6833,
-          "ms": 4
+          "at": 7102,
+          "ms": 6
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 6837,
-          "ms": 808,
+          "at": 7108,
+          "ms": 890,
           "usage": {
-            "input": 3417,
-            "output": 71,
+            "input": 3463,
+            "output": 70,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000377
+          "costUsd": 0.000381
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7645,
+          "at": 7999,
           "ms": 0
         }
       ]
@@ -6337,7 +5692,7 @@
       "id": "TW2-08",
       "set": "TW2",
       "input": "러우쑹빵 90g",
-      "ms": 6088,
+      "ms": 7295,
       "attempts": 1,
       "items": [
         {
@@ -6356,57 +5711,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6088,
+        "ms": 7295,
         "llmCalls": 2,
-        "inputTokens": 6643,
-        "outputTokens": 742,
-        "costUsd": 0.012091
+        "inputTokens": 6705,
+        "outputTokens": 805,
+        "costUsd": 0.012671
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 2,
-          "ms": 4324
+          "at": 1,
+          "ms": 5249
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4324,
+          "at": 1,
+          "ms": 5249,
           "usage": {
             "input": 3529,
-            "output": 458,
+            "output": 515,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011638
+          "costUsd": 0.012208
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4328,
-          "ms": 1759
+          "at": 5251,
+          "ms": 2042
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4359,
-          "ms": 1729,
+          "at": 5279,
+          "ms": 2014,
           "usage": {
-            "input": 3114,
-            "output": 284,
+            "input": 3176,
+            "output": 290,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000453
+          "costUsd": 0.000463
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6088,
+          "at": 7294,
           "ms": 0
         }
       ]
@@ -6415,7 +5770,7 @@
       "id": "TW2-09",
       "set": "TW2",
       "input": "더우화 300g",
-      "ms": 7673,
+      "ms": 7907,
       "attempts": 1,
       "items": [
         {
@@ -6434,57 +5789,77 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7673,
-        "llmCalls": 2,
-        "inputTokens": 6615,
-        "outputTokens": 1012,
-        "costUsd": 0.012064
+        "ms": 7907,
+        "llmCalls": 3,
+        "inputTokens": 10285,
+        "outputTokens": 1037,
+        "costUsd": 0.012919
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4349
+          "at": 2,
+          "ms": 4334
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4349,
+          "at": 2,
+          "ms": 4334,
           "usage": {
             "input": 3525,
-            "output": 442,
+            "output": 492,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.01147
+          "costUsd": 0.01197
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4350,
-          "ms": 3321
+          "at": 4336,
+          "ms": 3569
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4368,
-          "ms": 3303,
+          "at": 4354,
+          "ms": 2699,
           "usage": {
             "input": 3090,
-            "output": 570,
+            "output": 429,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000594
+          "costUsd": 0.000524
+        },
+        {
+          "kind": "tool",
+          "name": "search_world_db",
+          "at": 7053,
+          "ms": 5
+        },
+        {
+          "kind": "llm",
+          "name": "nutrition_agent",
+          "model": "claude-haiku-5-5",
+          "at": 7058,
+          "ms": 847,
+          "usage": {
+            "input": 3670,
+            "output": 116,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "costUsd": 0.000425
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7672,
+          "at": 7906,
           "ms": 0
         }
       ]
@@ -6493,7 +5868,7 @@
       "id": "TW2-10",
       "set": "TW2",
       "input": "레몬 아이위젤리 200g",
-      "ms": 7257,
+      "ms": 6344,
       "attempts": 1,
       "items": [
         {
@@ -6512,57 +5887,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 7257,
+        "ms": 6344,
         "llmCalls": 2,
-        "inputTokens": 6677,
-        "outputTokens": 883,
-        "costUsd": 0.012874
+        "inputTokens": 6637,
+        "outputTokens": 905,
+        "costUsd": 0.013337
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
-          "at": 1,
-          "ms": 4936
+          "at": 2,
+          "ms": 4620
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4936,
+          "at": 3,
+          "ms": 4620,
           "usage": {
             "input": 3532,
-            "output": 532,
+            "output": 580,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012384
+          "costUsd": 0.012864
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4938,
-          "ms": 2318
+          "at": 4623,
+          "ms": 1719
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4969,
-          "ms": 2287,
+          "at": 4652,
+          "ms": 1690,
           "usage": {
-            "input": 3145,
-            "output": 351,
+            "input": 3105,
+            "output": 325,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00049
+          "costUsd": 0.000473
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 7257,
+          "at": 6343,
           "ms": 0
         }
       ]
@@ -6571,7 +5946,7 @@
       "id": "TW2-11",
       "set": "TW2",
       "input": "뤄보가오 150g",
-      "ms": 8648,
+      "ms": 8565,
       "attempts": 1,
       "items": [
         {
@@ -6590,83 +5965,83 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 8648,
+        "ms": 8565,
         "llmCalls": 3,
-        "inputTokens": 10204,
-        "outputTokens": 1114,
-        "costUsd": 0.01305
+        "inputTokens": 10158,
+        "outputTokens": 1054,
+        "costUsd": 0.013424
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4922
+          "ms": 5287
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 4922,
+          "at": 2,
+          "ms": 5286,
           "usage": {
             "input": 3528,
-            "output": 502,
+            "output": 545,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012076
+          "costUsd": 0.012506
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4924,
-          "ms": 3723
+          "at": 5289,
+          "ms": 3274
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4950,
-          "ms": 2671,
+          "at": 5312,
+          "ms": 2448,
           "usage": {
-            "input": 3015,
-            "output": 496,
+            "input": 3020,
+            "output": 438,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.00055
+          "costUsd": 0.000521
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 7622,
-          "ms": 5
+          "at": 7760,
+          "ms": 6
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 7627,
+          "at": 7766,
           "ms": 5
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 7632,
-          "ms": 1015,
+          "at": 7772,
+          "ms": 791,
           "usage": {
-            "input": 3661,
-            "output": 116,
+            "input": 3610,
+            "output": 71,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000424
+          "costUsd": 0.000397
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 8647,
+          "at": 8564,
           "ms": 0
         }
       ]
@@ -6675,7 +6050,7 @@
       "id": "TW2-12",
       "set": "TW2",
       "input": "흑임자 탕위안 100g",
-      "ms": 6519,
+      "ms": 6597,
       "attempts": 1,
       "items": [
         {
@@ -6694,57 +6069,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 6519,
+        "ms": 6597,
         "llmCalls": 2,
-        "inputTokens": 6637,
-        "outputTokens": 893,
-        "costUsd": 0.012218
+        "inputTokens": 6701,
+        "outputTokens": 872,
+        "costUsd": 0.012774
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4266
+          "ms": 4600
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4265,
+          "ms": 4599,
           "usage": {
             "input": 3531,
-            "output": 463,
+            "output": 522,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011692
+          "costUsd": 0.012282
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4268,
-          "ms": 2250
+          "at": 4602,
+          "ms": 1995
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4295,
-          "ms": 2223,
+          "at": 4628,
+          "ms": 1968,
           "usage": {
-            "input": 3106,
-            "output": 430,
+            "input": 3170,
+            "output": 350,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000526
+          "costUsd": 0.000492
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 6518,
+          "at": 6597,
           "ms": 0
         }
       ]
@@ -6753,7 +6128,7 @@
       "id": "TW2-13",
       "set": "TW2",
       "input": "화쥐안 100g",
-      "ms": 5254,
+      "ms": 5928,
       "attempts": 1,
       "items": [
         {
@@ -6772,57 +6147,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 5254,
+        "ms": 5928,
         "llmCalls": 2,
         "inputTokens": 6264,
-        "outputTokens": 598,
-        "costUsd": 0.011465
+        "outputTokens": 655,
+        "costUsd": 0.012329
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4005
+          "ms": 4586
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
           "at": 1,
-          "ms": 4005,
+          "ms": 4586,
           "usage": {
             "input": 3527,
-            "output": 404,
+            "output": 492,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.011094
+          "costUsd": 0.011974
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4007,
-          "ms": 1246
+          "at": 4587,
+          "ms": 1339
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 4034,
-          "ms": 1219,
+          "at": 4610,
+          "ms": 1316,
           "usage": {
             "input": 2737,
-            "output": 194,
+            "output": 163,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000371
+          "costUsd": 0.000355
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 5254,
+          "at": 5927,
           "ms": 0
         }
       ]
@@ -6831,102 +6206,96 @@
       "id": "TW2-14",
       "set": "TW2",
       "input": "피단 60g",
-      "ms": 9289,
+      "ms": 9088,
       "attempts": 1,
       "items": [
         {
           "token": "피단",
           "food": "鴨皮蛋",
           "truthKcal": 98,
-          "predKcal": 80,
-          "ape": 0.1836734693877551,
+          "predKcal": 98,
+          "ape": 0,
           "truthGrams": 60,
           "predGrams": 60,
-          "proteinErr": 0.20000000000000018,
+          "proteinErr": 0,
           "source": "db",
-          "dbName": "雞皮蛋平均值",
-          "dbCorrect": false
+          "dbName": "鴨皮蛋",
+          "dbCorrect": true
         }
       ],
       "extra": 0,
       "trace": {
-        "ms": 9289,
+        "ms": 9088,
         "llmCalls": 3,
-        "inputTokens": 10591,
-        "outputTokens": 1288,
-        "costUsd": 0.01332
+        "inputTokens": 10474,
+        "outputTokens": 1194,
+        "costUsd": 0.012985
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 4978
+          "ms": 4956
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 2,
-          "ms": 4978,
+          "at": 1,
+          "ms": 4955,
           "usage": {
             "input": 3524,
-            "output": 518,
+            "output": 489,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.012228
+          "costUsd": 0.011938
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 4980,
-          "ms": 4307
+          "at": 4957,
+          "ms": 4129
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5005,
-          "ms": 2233,
+          "at": 4985,
+          "ms": 2157,
           "usage": {
             "input": 3167,
-            "output": 420,
+            "output": 379,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000527
+          "costUsd": 0.000506
         },
         {
           "kind": "tool",
           "name": "search_world_db",
-          "at": 7238,
-          "ms": 5
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 7243,
-          "ms": 5
+          "at": 7142,
+          "ms": 6
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 7248,
-          "ms": 2039,
+          "at": 7148,
+          "ms": 1938,
           "usage": {
-            "input": 3900,
-            "output": 350,
+            "input": 3783,
+            "output": 326,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000565
+          "costUsd": 0.000541
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 9288,
+          "at": 9087,
           "ms": 0
         }
       ]
@@ -6935,7 +6304,7 @@
       "id": "TW2-15",
       "set": "TW2",
       "input": "톄단 30g",
-      "ms": 9578,
+      "ms": 8239,
       "attempts": 1,
       "items": [
         {
@@ -6954,83 +6323,57 @@
       ],
       "extra": 0,
       "trace": {
-        "ms": 9578,
-        "llmCalls": 3,
-        "inputTokens": 10582,
-        "outputTokens": 1355,
-        "costUsd": 0.01437
+        "ms": 8239,
+        "llmCalls": 2,
+        "inputTokens": 6753,
+        "outputTokens": 1024,
+        "costUsd": 0.013528
       },
       "spans": [
         {
           "kind": "node",
           "name": "analyze",
           "at": 1,
-          "ms": 5449
+          "ms": 5635
         },
         {
           "kind": "llm",
           "name": "record_nutrition",
           "model": "claude-sonnet-5-5",
-          "at": 1,
-          "ms": 5449,
+          "at": 2,
+          "ms": 5635,
           "usage": {
             "input": 3525,
-            "output": 625,
+            "output": 594,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.0133
+          "costUsd": 0.01299
         },
         {
           "kind": "node",
           "name": "ground",
-          "at": 5450,
-          "ms": 4126
+          "at": 5637,
+          "ms": 2600
         },
         {
           "kind": "llm",
           "name": "nutrition_agent",
           "model": "claude-haiku-5-5",
-          "at": 5473,
-          "ms": 2810,
+          "at": 5663,
+          "ms": 2574,
           "usage": {
-            "input": 3049,
-            "output": 533,
+            "input": 3228,
+            "output": 430,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "costUsd": 0.000571
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 8283,
-          "ms": 5
-        },
-        {
-          "kind": "tool",
-          "name": "search_world_db",
-          "at": 8288,
-          "ms": 5
-        },
-        {
-          "kind": "llm",
-          "name": "nutrition_agent",
-          "model": "claude-haiku-5-5",
-          "at": 8293,
-          "ms": 1283,
-          "usage": {
-            "input": 4008,
-            "output": 197,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "costUsd": 0.000499
+          "costUsd": 0.000538
         },
         {
           "kind": "node",
           "name": "check",
-          "at": 9577,
+          "at": 8239,
           "ms": 0
         }
       ]

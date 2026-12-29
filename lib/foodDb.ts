@@ -122,6 +122,13 @@ export function foodsOfKind(name: string): Food[] {
   });
 }
 
+let words: Set<string> | null = null;
+/** DB 이름을 이루는 낱말인지 ("닭고기_가슴_구운것" → 닭고기, 가슴, 구운것). 글자가 우연히 이어진 것은 치지 않음 */
+export function isKnownWord(word: string): boolean {
+  words ??= new Set(load().foods.flatMap((f) => [f.name, ...f.name.split(/[\s_ㆍ·,/()[\]{}]+/)].map(normalize)).filter(Boolean));
+  return words.has(normalize(word));
+}
+
 /**
  * 이름으로 후보를 찾습니다. 2글자 조각(bigram)의 겹침(Dice 계수)에
  * "이름 첫 부분이 정확히 같음" 가산점, 업체 메뉴 감점을 더합니다.

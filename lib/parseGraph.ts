@@ -4,7 +4,9 @@ import { scaleFood } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
 import { structuredModel } from "./llm";
+import { renamedItems } from "./renamed";
 import { tracedNode } from "./trace";
+import { worldFoodByExactName } from "./worldFoodDb";
 import { parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
 
 /*
@@ -49,6 +51,7 @@ const IMAGE_PROMPT = `${RULES}
 
 export type ParseInput = { text?: string; image?: string };
 
+const AMOUNT_ONLY = /^[\d.,/~]+(g|kg|mg|ml|l|cc|그램|킬로|리터|개|인분|그릇|공기|컵|잔|조각|봉지|접시|캔|병|줄|장|큰술|스푼)?$/i;
 const ZERO_KCAL = /물|생수|탄산수|아메리카노|블랙\s*커피|에스프레소|녹차|보리차|옥수수수염차|제로|다이어트/;
 const ALCOHOL = /소주|맥주|와인|막걸리|위스키|하이볼|사케|청주|칵테일|보드카|고량주/;
 
@@ -62,6 +65,7 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
     const originals = items.map((i) => norm(i.original));
     for (const token of text.split(/\s+/).filter(Boolean)) {
       const t = norm(token);
+      if (AMOUNT_ONLY.test(t)) continue; // "50g"처럼 분량만 적은 토큰은 음식이 아님
       if (!originals.some((o) => o.includes(t) || t.includes(o))) {
         issues.push({
           message: `입력한 '${token}'의 영양정보가 결과에 없습니다. 빠뜨리지 말고 추가하세요.`,
@@ -214,7 +218,9 @@ export function makeGround(picker: Picker) {
       })),
     );
     const next = items.map((it, i) => {
-      const food = foods[i];
+      // 고르는 쪽이 비워 두었어도, 분석 단계가 첫 번째로 적은 원어 이름과 똑같은 해외 항목이 있으면 씀
+      // (牛舌餅처럼 글자 뜻이 엉뚱해 보여 거부하는 경우)
+      const food = foods[i] ?? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "");
       if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
       const v = scaleFood(food, it.grams);
       return {
@@ -245,7 +251,9 @@ const makeCheck =
   (checker: Checker) =>
   (state: State): Partial<State> => {
     const items = state.items ?? [];
-    const issues = items.length ? checker(items, state.input.image ? undefined : state.input.text) : [];
+    const issues = items.length ? [...checker(items, state.input.image ? undefined : state.input.text)] : [];
+    // 다른 음식으로 바꿔 읽은 것 같으면 한 번만 되물음 (줄임말이면 다시 답해도 같으므로 그때는 받아들임)
+    if (!state.input.image && state.attempt === 1) issues.push(...renamedItems(items));
     const db = items.filter((i) => i.source?.type === "db").length;
     return {
       issues,

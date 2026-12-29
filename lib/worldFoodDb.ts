@@ -85,6 +85,12 @@ export const worldFoodByCode = (code: string) => load().byCode.get(code);
 export const worldFoodByName = (origin: Origin, name: string) =>
   load().index.find((i) => i.food.origin === origin && i.food.name === name)?.food;
 
+/** 이름 전체가 원어 이름과 똑같은 항목 (표기만 통일해 비교) */
+export function worldFoodByExactName(query: string): Food | undefined {
+  const q = fold(query).trim();
+  return q ? load().index.find((i) => fold(i.food.name).trim() === q)?.food : undefined;
+}
+
 /** 원어 이름으로 후보를 찾습니다. 검색어의 절반 넘게 들어 있는 항목만, 이름이 짧고 딱 맞을수록 위로. */
 export function searchWorldFoods(queries: string[], k = 6): Food[] {
   const best = new Map<Food, number>();
