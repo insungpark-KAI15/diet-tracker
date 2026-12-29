@@ -4,7 +4,7 @@ import { scaleFood } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
 import { structuredModel } from "./llm";
-import { renamedItems } from "./renamed";
+import { renamedItems, unrelated } from "./renamed";
 import { tracedNode } from "./trace";
 import { worldFoodByExactName } from "./worldFoodDb";
 import { parseResultSchema, type FoodIssue, type FoodItem } from "./schema";
@@ -218,9 +218,14 @@ export function makeGround(picker: Picker) {
       })),
     );
     const next = items.map((it, i) => {
-      // 고르는 쪽이 비워 두었어도, 분석 단계가 첫 번째로 적은 원어 이름과 똑같은 해외 항목이 있으면 씀
-      // (牛舌餅처럼 글자 뜻이 엉뚱해 보여 거부하는 경우)
-      const food = foods[i] ?? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "");
+      // 고르는 쪽이 비워 두었거나 입력과 이름이 무관한 식약처 항목(뉴서빙 → 페이스트리)을 골랐는데,
+      // 분석 단계가 첫 번째로 적은 원어 이름과 똑같은 해외 항목이 있으면 그것을 씀 (牛舌餅처럼 글자 뜻이 엉뚱해 보이는 경우)
+      const pick = foods[i];
+      const exact =
+        !pick || (!pick.origin && unrelated(it.original, pick.name))
+          ? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "")
+          : undefined;
+      const food = exact ?? pick;
       if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
       const v = scaleFood(food, it.grams);
       return {
