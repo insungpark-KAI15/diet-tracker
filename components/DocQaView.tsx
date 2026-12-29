@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 import { postJson } from "@/lib/image";
+import { DAILY } from "@/lib/product";
 import { SODIUM_LIMIT, type AskResult, type FoodFact } from "@/lib/docs/types";
 import { traceText } from "@/lib/traceFormat";
 
@@ -16,7 +17,18 @@ const STATUS = {
 } as const;
 
 const show = (v: number | null, unit: string) => (v === null ? "자료 없음" : `${v.toLocaleString()}${unit}`);
-const ofLimit = (mg: number) => `${Math.round((mg / SODIUM_LIMIT) * 100)}%`;
+
+/** 100g당 값과 하루 기준 대비 비율. 값이 없으면 0이 아니라 "자료 없음" */
+function DailyLine({ label, value, unit, daily, portion }: { label: string; value: number | null; unit: string; daily: number; portion: number | null }) {
+  const pct = (v: number) => `${Math.round((v / daily) * 100)}%`;
+  return (
+    <div className="mt-1 text-xs">
+      {label} {show(value, unit)}
+      {value !== null && <> · 하루 기준의 약 {pct(value)}</>}
+      {value !== null && portion && <> (1인분 {portion}g이면 약 {pct((value * portion) / 100)})</>}
+    </div>
+  );
+}
 
 /** 공공 음식 DB 값을 그대로 보여 줌. 비교(%)도 AI가 아니라 여기서 계산 */
 function FoodFacts({ foods }: { foods: FoodFact[] }) {
@@ -41,18 +53,13 @@ function FoodFacts({ foods }: { foods: FoodFact[] }) {
             <div className="text-xs text-gray-500">
               탄수화물 {show(f.carbs, "g")} · 단백질 {show(f.protein, "g")} · 지방 {show(f.fat, "g")}
             </div>
-            <div className="mt-1 text-xs">
-              나트륨 {show(f.sodium, "mg")}
-              {f.sodium !== null && <> · 하루 기준의 약 {ofLimit(f.sodium)}</>}
-              {f.sodium !== null && f.portion && (
-                <> (1인분 {f.portion}g이면 약 {ofLimit((f.sodium * f.portion) / 100)})</>
-              )}
-            </div>
+            <DailyLine label="당류" value={f.sugar} unit="g" daily={DAILY.sugar_g} portion={f.portion} />
+            <DailyLine label="나트륨" value={f.sodium} unit="mg" daily={SODIUM_LIMIT} portion={f.portion} />
           </li>
         ))}
       </ul>
       <p className="text-xs text-gray-500">
-        {foods.some((f) => !f.origin) && <>출처: 식품의약품안전처 식품영양성분 DB. </>}하루 기준은 성인 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준)이에요.
+        {foods.some((f) => !f.origin) && <>출처: 식품의약품안전처 식품영양성분 DB. </>}하루 기준은 당류 {DAILY.sugar_g}g(식약처 1일 영양성분 기준치), 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준, 성인)이에요.
         만드는 법과 제품에 따라 값이 달라질 수 있어요.
       </p>
       {origins.map((o) => (

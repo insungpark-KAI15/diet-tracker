@@ -169,6 +169,9 @@ await test("음식 이름: 콜라는 해외 DB 값과 출처 표시", () => {
   const [cola, zero] = foodFacts(["콜라"]);
   assert.deepEqual([cola.name, cola.origin, cola.original, cola.kcal], ["콜라", "US", "Soft drink, cola", 42]);
   assert.deepEqual([zero.name, zero.kcal], ["제로콜라", 2]);
+  assert.deepEqual([cola.sugar, zero.sugar], [9.9, 0]);
+  // 자료에 당류가 없으면 0이 아니라 null (화면에 "자료 없음")
+  assert.deepEqual(foodFacts(["사이다"]).map((f) => f.sugar), [null, 9]);
   assert.equal(foodFacts(["비빔밥"])[0].origin, undefined);
 });
 

@@ -63,6 +63,7 @@ export function foodFacts(names: string[]): FoodFact[] {
       carbs: per100(f.carbs),
       protein: per100(f.protein),
       fat: per100(f.fat),
+      sugar: per100(f.sugar),
       sodium: per100(f.sodium),
     };
   });
