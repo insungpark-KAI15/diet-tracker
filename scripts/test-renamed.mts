@@ -31,6 +31,19 @@ assert.equal(fixed.items[0].name, "톄단");
 const slang = await run("얼죽아1", [item("얼죽아1", "아이스 아메리카노")]);
 assert.deepEqual([slang.calls, slang.issues.length], [2, 0]);
 
+const run2 = async (text: string, answers: ReturnType<typeof item>[][]) => {
+  let n = 0;
+  setFakeLLM(() => ({ items: answers[n++], people: 1 }));
+  const r = await runParseGraph({ text }, graph());
+  setFakeLLM(null);
+  return { ...r, calls: n };
+};
+// 결과가 비면 한 번만 되묻고, 그래도 비면 음식이 아닌 것으로 끝냄 (문제로 남기지 않음)
+const revived = await run2("뉴서빙 50g", [[], [item("뉴서빙", "뉴서빙", ["牛舌餅"])]]);
+assert.deepEqual([revived.calls, revived.items.length, revived.issues.length], [2, 1, 0]);
+const notFood = await run2("안녕하세요", [[], []]);
+assert.deepEqual([notFood.calls, notFood.items.length, notFood.issues.length], [2, 0, 0]);
+
 // 3) 고르는 쪽이 비워도 원어 이름이 완전히 같으면 그 항목. 분량만 적은 "50g"은 빠진 음식이 아님
 const exact = await run("뉴서빙 50g", [item("뉴서빙", "뉴서빙", ["牛舌餅"])]);
 assert.equal(exact.calls, 1);

@@ -247,13 +247,18 @@ export function makeGround(picker: Picker) {
 
 // ── 노드 2: 영양정보 검사 (코드로 계산)
 type Checker = typeof checkFoodItems;
+// 글 입력인데 결과가 비면 한 번만 되물음. 정말 음식이 아니면 다시 빈 목록으로 답하고 끝남
+export const EMPTY_RESULT: FoodIssue = {
+  message:
+    "음식이 아니라고 보고 빈 목록을 주었습니다. 처음 보는 낱말이면 외국 음식 이름을 소리대로 적은 것일 수 있으니 일본어·중국어 등에서 그 발음의 음식이 있는지 확인하고, 있으면 그 음식으로 답하세요. 인사말·물건처럼 음식이 아닌 것이 분명하면 빈 목록을 그대로 주세요.",
+};
 const makeCheck =
   (checker: Checker) =>
   (state: State): Partial<State> => {
     const items = state.items ?? [];
     const issues = items.length ? [...checker(items, state.input.image ? undefined : state.input.text)] : [];
     // 다른 음식으로 바꿔 읽은 것 같으면 한 번만 되물음 (줄임말이면 다시 답해도 같으므로 그때는 받아들임)
-    if (!state.input.image && state.attempt === 1) issues.push(...renamedItems(items));
+    if (!state.input.image && state.attempt === 1) issues.push(...(items.length ? renamedItems(items) : [EMPTY_RESULT]));
     const db = items.filter((i) => i.source?.type === "db").length;
     return {
       issues,
@@ -268,7 +273,7 @@ const makeCheck =
     };
   };
 
-// ── 분기: 문제 없거나, 음식이 아니거나(빈 결과), 시도를 다 쓰면 종료
+// ── 분기: 문제 없거나, 음식이 아니거나(다시 물어도 빈 결과), 시도를 다 쓰면 종료
 function route(state: State) {
   return state.issues.length === 0 || state.attempt >= MAX_PARSE_ATTEMPTS ? END : "analyze";
 }
