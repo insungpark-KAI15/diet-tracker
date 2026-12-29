@@ -154,9 +154,10 @@ export const ALIASES: Record<string, AliasTarget[]> = {
   제로코크: [dietCola],
   펩시제로: [dietCola],
   다이어트콜라: [dietCola],
-  사이다: [cider],
-  칠성사이다: [cider],
-  스프라이트: [cider],
+  // 일본 사이다 자료에는 당류 값이 없어, 당류가 있는 비슷한 음료를 제 이름으로 함께 보여 줌
+  사이다: [cider, fruitSoda],
+  칠성사이다: [cider, fruitSoda],
+  스프라이트: [cider, fruitSoda],
   환타: [fruitSoda],
   탄산음료: [cola, cider, fruitSoda],
   주스: ["과ㆍ채주스", orangeJuice, appleJuice],

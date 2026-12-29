@@ -16,6 +16,7 @@ export type FoodFact = {
   carbs: number | null;
   protein: number | null;
   fat: number | null;
+  sugar: number | null;
   sodium: number | null;
 };
 
