@@ -29,7 +29,7 @@ const SEARCH: ToolSpec = {
 const SEARCH_WORLD: ToolSpec = {
   name: "search_world_db",
   description:
-    "일본·미국·대만 공공 영양 DB에서 외국 음식을 찾습니다. 한국어가 아니라 현지어나 영어 이름으로 검색합니다(예: 納豆, 擔仔麵, pad thai). 일본 음식은 한자·가나, 대만·중국 음식은 번체자로 찾습니다.",
+    "일본·미국·대만 공공 영양 DB에서 외국 음식을 찾습니다. 한국어가 아니라 현지어나 영어 이름으로 검색합니다(예: 納豆, 擔仔麵, pad thai). 일본 음식은 한자와 히라가나 표기로, 대만·중국 음식은 번체자로 찾습니다.",
   schema: searchArgs,
 };
 const SUBMIT: ToolSpec = {
