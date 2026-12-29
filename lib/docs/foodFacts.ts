@@ -7,7 +7,7 @@ import type { FoodFact } from "./types";
 
 export const MAX_FOODS = 5;
 
-type Found = { food: Food; label: string };
+type Found = { food: Food; label: string; canMl?: number };
 /** "오징어류_오징어_육_생것_대표_평균" → "오징어 생것" */
 const labelOf = (name: string) => {
   const parts = name.split("_").map((p) => p.trim());
@@ -23,7 +23,7 @@ export function resolveAlias(t: AliasTarget): Found | undefined {
     return food && found(food);
   }
   const food = worldFoodByName(t.origin, t.name);
-  return food && { food, label: t.label };
+  return food && { food, label: t.label, canMl: t.canMl };
 }
 
 // 종류를 말하지 않았는데 말린 것·가루·부산물이 먼저 나오면 값이 크게 달라 뒤로 미룸
@@ -53,12 +53,13 @@ export function foodFacts(names: string[]): FoodFact[] {
   const longest = Math.max(0, ...lists.map((l) => l.length));
   const mixed = Array.from({ length: longest }, (_, i) => lists.flatMap((l) => l[i] ?? [])).flat();
   const unique = new Map(mixed.map((f) => [f.food.code, f]));
-  return [...unique.values()].slice(0, MAX_FOODS).map(({ food: f, label }) => {
+  return [...unique.values()].slice(0, MAX_FOODS).map(({ food: f, label, canMl }) => {
     const per100 = (x: number | null) => (x === null ? null : Math.round((x * 1000) / (f.base || 100)) / 10);
     return {
       name: label,
       ...(f.origin ? { origin: f.origin, original: f.name } : {}),
       portion: f.portion ?? null,
+      ...(canMl ? { canMl } : {}),
       kcal: per100(f.kcal),
       carbs: per100(f.carbs),
       protein: per100(f.protein),

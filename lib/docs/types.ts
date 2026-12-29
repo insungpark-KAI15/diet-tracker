@@ -12,6 +12,8 @@ export type FoodFact = {
   origin?: Origin;
   original?: string;
   portion: number | null;
+  /** 캔 음료의 한 캔 용량(mL). 있으면 1인분 대신 한 캔 값을 보여 줌 (1mL를 1g으로 계산) */
+  canMl?: number;
   kcal: number | null;
   carbs: number | null;
   protein: number | null;

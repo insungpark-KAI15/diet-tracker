@@ -3,16 +3,18 @@
 // 비슷하지만 다른 음식으로 대신하지 않습니다. (일본 소주는 도수가 두 배라 한국 소주로 쓰지 않음)
 import type { Origin } from "../foodOrigins";
 
-/** 문자열은 식약처 DB 이름, 객체는 해외 DB 항목(name은 원문)과 화면에 보일 한국어 이름 */
-export type AliasTarget = string | { origin: Origin; name: string; label: string };
+/** 문자열은 식약처 DB 이름, 객체는 해외 DB 항목(name은 원문)과 화면에 보일 한국어 이름. canMl은 흔한 한 캔 용량 */
+export type AliasTarget = string | { origin: Origin; name: string; label: string; canMl?: number };
 
 const us = (label: string, name: string): AliasTarget => ({ origin: "US", name, label });
 const jp = (label: string, name: string): AliasTarget => ({ origin: "JP", name, label });
+/** 캔 음료: 100g당 값만으로는 적어 보여 한 캔 값도 보여 줌 */
+const can = (canMl: number, origin: Origin, label: string, name: string): AliasTarget => ({ origin, name, label, canMl });
 
-const cola = us("콜라", "Soft drink, cola");
-const dietCola = us("제로콜라", "Soft drink, cola, diet");
-const cider = jp("사이다", "＜その他＞　（炭酸飲料類）　サイダー");
-const fruitSoda = us("과일맛 탄산음료", "Soft drink, fruit flavored, caffeine free");
+const cola = can(355, "US", "콜라", "Soft drink, cola");
+const dietCola = can(355, "US", "제로콜라", "Soft drink, cola, diet");
+const cider = can(355, "JP", "사이다", "＜その他＞　（炭酸飲料類）　サイダー");
+const fruitSoda = can(355, "US", "과일맛 탄산음료", "Soft drink, fruit flavored, caffeine free");
 const water = us("물", "Water, NFS");
 const redWine = us("레드와인", "Wine, red");
 const whiteWine = us("화이트와인", "Wine, white");
@@ -26,7 +28,7 @@ const cheddar = us("체다치즈", "Cheese, Cheddar");
 const mozzarella = us("모차렐라치즈", "Cheese, Mozzarella, NFS");
 const cannedTuna = us("참치캔", "Fish, tuna, canned");
 const sports = us("이온음료", "Sports drink, NFS");
-const energy = us("에너지드링크", "Energy Drink");
+const energy = can(250, "US", "에너지드링크", "Energy Drink");
 const orangeJuice = us("오렌지주스(100%)", "Orange juice, 100%, NFS");
 const appleJuice = us("사과주스(100%)", "Apple juice, 100%");
 const milkChocolate = us("초콜릿", "Chocolate candy");
@@ -180,7 +182,7 @@ export const ALIASES: Record<string, AliasTarget[]> = {
   단백질음료: [proteinShake],
   단백질쉐이크: [proteinShake],
   프로틴쉐이크: [proteinShake],
-  맥주: [us("맥주", "Beer")],
+  맥주: [can(355, "US", "맥주", "Beer")],
   와인: [redWine, whiteWine],
   레드와인: [redWine],
   화이트와인: [whiteWine],
