@@ -155,6 +155,8 @@ await test("음식 이름: 이름만 비슷한 음식은 보여 주지 않음", 
   assert.deepEqual(foodFacts(["비빔밥", "아메리카노", "비빔밥"]).map((f) => f.name), ["비빔밥", "커피 아메리카노"]);
   assert.deepEqual(foodFacts(["김치", "비빔밥"]).map((f) => f.name).slice(0, 2), ["배추김치", "비빔밥"]);
   assert.ok(foodFacts(["사과"])[0].name.startsWith("사과"));
+  assert.deepEqual(foodFacts(["닭가슴살"]).map((f) => f.kcal), [164]); // 조리법을 안 말하면 구운것
+  assert.deepEqual(foodFacts(["삶은 닭가슴살"]).map((f) => f.kcal), [127]);
   for (const n of ["커피", "계란", "달걀", "삶은 계란", "닭가슴살", "삼겹살", "치킨"]) assert.ok(foodFacts([n]).length, n);
 });
 
