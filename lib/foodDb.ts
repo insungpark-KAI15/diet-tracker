@@ -109,6 +109,20 @@ export const foodByCode = (code: string) => load().byCode.get(code);
 export const foodByName = (name: string, brand = "") => load().foods.find((f) => f.name === name && f.brand === brand);
 
 /**
+ * 종류 이름이 정확히 같은 일반(업체 없는) 항목 전부. 비슷한 이름은 넣지 않습니다.
+ * "배" → 배_생것, "자몽" → 자몽(그레이프프루트)_생것, "오징어" → 오징어류_오징어_육_생것
+ */
+export function foodsOfKind(name: string): Food[] {
+  const q = normalize(name);
+  if (!q) return [];
+  return load().foods.filter((f) => {
+    if (f.brand) return false;
+    const [head, second = ""] = f.name.split("_");
+    return normalize(head.replace(/\(.*\)/, "")) === q || (head.endsWith("류") && normalize(second) === q);
+  });
+}
+
+/**
  * 이름으로 후보를 찾습니다. 2글자 조각(bigram)의 겹침(Dice 계수)에
  * "이름 첫 부분이 정확히 같음" 가산점, 업체 메뉴 감점을 더합니다.
  * 같은 이름이 여러 출처로 있으면 점수가 같으니 앞의 것 하나만 남기지 않고 모두 후보로 둡니다.

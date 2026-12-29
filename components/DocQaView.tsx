@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 import { postJson } from "@/lib/image";
 import { SODIUM_LIMIT, type AskResult, type FoodFact } from "@/lib/docs/types";
 import { traceText } from "@/lib/traceFormat";
@@ -17,8 +18,9 @@ const STATUS = {
 const show = (v: number | null, unit: string) => (v === null ? "자료 없음" : `${v.toLocaleString()}${unit}`);
 const ofLimit = (mg: number) => `${Math.round((mg / SODIUM_LIMIT) * 100)}%`;
 
-/** 식약처 DB 값을 그대로 보여 줌. 비교(%)도 AI가 아니라 여기서 계산 */
+/** 공공 음식 DB 값을 그대로 보여 줌. 비교(%)도 AI가 아니라 여기서 계산 */
 function FoodFacts({ foods }: { foods: FoodFact[] }) {
+  const origins = ORIGINS.filter((o) => foods.some((f) => f.origin === o));
   return (
     <div className="space-y-2 border-t pt-3">
       <div className="font-medium">🍚 음식 영양정보 (100g당)</div>
@@ -26,7 +28,14 @@ function FoodFacts({ foods }: { foods: FoodFact[] }) {
         {foods.map((f) => (
           <li key={f.name} className="rounded-lg border bg-white p-3 dark:bg-gray-950">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-              <span className="font-medium">{f.name}</span>
+              <span className="font-medium">
+                {f.name}
+                {f.origin && (
+                  <span className="ml-1 text-xs font-normal text-gray-500">
+                    {ORIGIN_INFO[f.origin].flag} {ORIGIN_INFO[f.origin].country} 자료
+                  </span>
+                )}
+              </span>
               <span>{show(f.kcal, "kcal")}</span>
             </div>
             <div className="text-xs text-gray-500">
@@ -43,9 +52,15 @@ function FoodFacts({ foods }: { foods: FoodFact[] }) {
         ))}
       </ul>
       <p className="text-xs text-gray-500">
-        출처: 식품의약품안전처 식품영양성분 DB. 하루 기준은 성인 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준)이에요.
+        {foods.some((f) => !f.origin) && <>출처: 식품의약품안전처 식품영양성분 DB. </>}하루 기준은 성인 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준)이에요.
         만드는 법과 제품에 따라 값이 달라질 수 있어요.
       </p>
+      {origins.map((o) => (
+        <p key={o} className="text-xs break-words text-gray-500">
+          {ORIGIN_INFO[o].flag} 식약처 음식 DB에 없어 {ORIGIN_INFO[o].country} 공공 자료를 썼어요:{" "}
+          {foods.filter((f) => f.origin === o).map((f) => `${f.name}(${f.original})`).join(", ")}. {ORIGIN_INFO[o].notice.join(" ")}
+        </p>
+      ))}
     </div>
   );
 }
@@ -79,7 +94,7 @@ export function DocQaView() {
       <section className="rounded-xl border p-4 space-y-3">
         <div>
           <div className="font-semibold">📚 영양 문서에 물어보기</div>
-          <p className="text-sm text-gray-500">공식 문서에 있는 내용만 답합니다. 음식 이름을 넣으면 식약처 DB의 영양정보도 보여 줍니다.</p>
+          <p className="text-sm text-gray-500">공식 문서에 있는 내용만 답합니다. 음식 이름을 넣으면 공공 음식 DB의 영양정보도 보여 줍니다.</p>
         </div>
         <div className="flex gap-2">
           <input

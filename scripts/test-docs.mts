@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import type { BaseMessage } from "@langchain/core/messages";
 import { checkCitations, FOOD_ONLY, MAX_ANSWER_ATTEMPTS, NO_DOCS, runAsk } from "../lib/docs/askGraph";
 import { loadDoc, searchChunks } from "../lib/docs/db";
-import { foodFacts } from "../lib/docs/foodFacts";
+import { ALIASES } from "../lib/docs/foodAliases";
+import { foodFacts, resolveAlias } from "../lib/docs/foodFacts";
+import { normalize } from "../lib/foodDb";
 import { localDb } from "../lib/docs/localDb";
 import { chunkPage, quoteIn, type SourceDoc } from "../lib/docs/text";
 import { setFakeLLM } from "../lib/llm";
@@ -149,11 +151,39 @@ await test("음식 이름: 김치는 종류별로, DB 값 그대로", () => {
 });
 
 await test("음식 이름: 이름만 비슷한 음식은 보여 주지 않음", () => {
-  assert.deepEqual(foodFacts(["콜라", "나트륨", "constructor", "", "?"]), []);
+  assert.deepEqual(foodFacts(["콜라겐", "나트륨", "constructor", "", "?"]), []);
   assert.deepEqual(foodFacts(["비빔밥", "아메리카노", "비빔밥"]).map((f) => f.name), ["비빔밥", "커피 아메리카노"]);
   assert.deepEqual(foodFacts(["김치", "비빔밥"]).map((f) => f.name).slice(0, 2), ["배추김치", "비빔밥"]);
   assert.ok(foodFacts(["사과"])[0].name.startsWith("사과"));
   for (const n of ["커피", "계란", "달걀", "삶은 계란", "닭가슴살", "삼겹살", "치킨"]) assert.ok(foodFacts([n]).length, n);
+});
+
+await test("음식 이름: 별칭이 가리키는 항목이 모두 DB에 있음", () => {
+  for (const [key, targets] of Object.entries(ALIASES)) {
+    assert.equal(normalize(key), key, key);
+    for (const t of targets) assert.ok(resolveAlias(t), `${key} → ${JSON.stringify(t)}`);
+  }
+});
+
+await test("음식 이름: 콜라는 해외 DB 값과 출처 표시", () => {
+  const [cola, zero] = foodFacts(["콜라"]);
+  assert.deepEqual([cola.name, cola.origin, cola.original, cola.kcal], ["콜라", "US", "Soft drink, cola", 42]);
+  assert.deepEqual([zero.name, zero.kcal], ["제로콜라", 2]);
+  assert.equal(foodFacts(["비빔밥"])[0].origin, undefined);
+});
+
+// 자주 먹는 음식 이름. 소주·막걸리는 맞는 공공 자료가 없어 비슷한 술로 대신하지 않음
+const COMMON =
+  "콜라 코카콜라 제로콜라 펩시 사이다 탄산음료 환타 주스 오렌지주스 아메리카노 라떼 녹차 맥주 와인 우유 두유 치킨 피자 햄버거 라면 떡볶이 김밥 초콜릿 아이스크림 과자 빵 케이크 도넛 요거트 치즈 삼겹살 소고기 돼지고기 닭고기 연어 고등어 참치 새우 두부 감자 고구마 옥수수 토마토 양파 사과 바나나 딸기 수박 밥 쌀밥 현미밥 냉면 짜장면 짬뽕 돈까스 초밥 파스타 샐러드 샌드위치 만두 순대 어묵 핫도그 감자튀김 꿀 설탕 소금 간장 고추장 된장 아몬드 땅콩 호두 이온음료 에너지드링크 식혜 스무디 카페라떼 시리얼 오트밀 떡 족발 보쌈 곱창 김 미역 시금치 브로콜리 오이 당근 마늘 아보카도 블루베리 포도 귤 오렌지 단백질쉐이크 프로틴바 " +
+  "오징어 갈치 낙지 굴 배 감 무 자몽 파프리카 호박 버섯 고추 불고기 갈비 카레 계란말이 계란찜 콩 쌀 물 탄산수 핫초코 땅콩버터";
+const NOT_IN_DB = ["소주", "막걸리", "고추장"];
+await test("음식 이름: 자주 먹는 음식은 모두 찾고, 말린 것·가루가 대표로 나오지 않음", () => {
+  for (const n of COMMON.split(" ").filter((n) => !NOT_IN_DB.includes(n))) {
+    const facts = foodFacts([n]);
+    assert.ok(facts.length, `${n}: 못 찾음`);
+    for (const f of facts) assert.ok(f.kcal !== null && !/말린것|가루|간 생것/.test(f.name.replace(/(아몬드|땅콩|호두).*/, "")), `${n} → ${f.name}`);
+  }
+  for (const n of NOT_IN_DB) assert.deepEqual(foodFacts([n]), [], n);
 });
 
 await test("문서에 없는 음식 질문 → 답변 LLM 없이 음식 정보만", async () => {
