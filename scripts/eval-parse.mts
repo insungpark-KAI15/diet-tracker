@@ -6,10 +6,13 @@
 //   agent-sonnet : 같은 에이전트를 Sonnet으로
 //   db-noq, agent-noq : 분석 단계의 DB 검색어(db_query)를 버리고 음식 이름만으로 시작 (검색이 어려운 상황 재현)
 // 결과: eval/results/<mode>.json, eval/REPORT.md
+//   --world : 해외 음식 세트(eval/cases-world.json, 세트 = JP·US·TW) → eval/results/world-<mode>.json, eval/REPORT-world.md
 //   이번에 돌리지 않은 방식도 같은 케이스 수의 이전 결과 파일이 있으면 리포트에 함께 싣습니다 (실행 시각 표시).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { foodByName, scaleFood } from "../lib/foodDb";
+import type { Origin } from "../lib/foodOrigins";
+import { worldFoodByName } from "../lib/worldFoodDb";
 import { scoreCase, summarize, type ItemScore, type Summary, type Truth } from "../lib/eval/metrics";
 import { COST_ROWS, costStats, tracedCase, type CostStats } from "../lib/eval/cost";
 import { pool } from "../lib/eval/pool";
@@ -21,9 +24,9 @@ import { summaryOf, type Span, type TraceSummary } from "../lib/trace";
 
 type Case = {
   id: string;
-  set: "A" | "B";
+  set: string;
   input: string;
-  expect: { token: string; food: string; grams: number; accept?: string[] }[];
+  expect: { token: string; food: string; grams: number; accept?: string[]; origin?: Origin }[];
 };
 const MODES = {
   ai: "AI 추정만",
@@ -44,15 +47,20 @@ const arg = (name: string) => {
 const modes = (arg("mode") ?? "db,agent,ai").split(",") as Mode[];
 for (const m of modes) if (!ALL_MODES.includes(m)) throw new Error(`모르는 mode: ${m} (가능: ${ALL_MODES.join(", ")})`);
 const CONCURRENCY = 4;
+const world = process.argv.includes("--world");
+const casesFile = world ? "eval/cases-world.json" : "eval/cases.json";
+const resultFile = (m: Mode) => `eval/results/${world ? "world-" : ""}${m}.json`;
 
 const root = process.cwd();
-const all = (JSON.parse(readFileSync(path.join(root, "eval/cases.json"), "utf8")) as { cases: Case[] }).cases;
+const all = (JSON.parse(readFileSync(path.join(root, casesFile), "utf8")) as { cases: Case[] }).cases;
 const cases = all.filter((c) => !arg("set") || c.set === arg("set")).slice(0, Number(arg("limit") ?? Infinity));
+
+const SETS = [...new Set(all.map((c) => c.set))];
 
 // 정답: DB 100g당 값 × 정답 중량
 function truthsOf(c: Case): Truth[] {
   return c.expect.map((e) => {
-    const food = foodByName(e.food);
+    const food = e.origin ? worldFoodByName(e.origin, e.food) : foodByName(e.food);
     if (!food) throw new Error(`${c.id}: DB에 '${e.food}' 항목이 없습니다.`);
     const v = scaleFood(food, e.grams);
     return { ...e, calories: Math.round(v.calories ?? 0), protein_g: v.protein_g ?? 0 };
@@ -106,7 +114,7 @@ type ModeReport = {
 
 function report(mode: Mode, results: CaseResult[]): ModeReport {
   const sets: ModeReport["sets"] = {};
-  for (const set of ["A", "B", "전체"]) {
+  for (const set of [...SETS, "전체"]) {
     const rs = results.filter((r) => set === "전체" || r.set === set);
     if (!rs.length) continue;
     sets[set] = {
@@ -141,11 +149,12 @@ function markdown(reports: ModeReport[]) {
   const sep = `| --- | ${reports.map(() => "---:").join(" | ")} |`;
   const body = rows.map(([label, f]) => `| ${label} | ${reports.map((r) => f(r.sets["전체"])).join(" | ")} |`);
   // 세트별 핵심 지표
-  const bySet = ["A", "B"].flatMap((set) =>
+  const bySet = SETS.flatMap((set) =>
     (
       [
         ["칼로리 MAPE", (x) => `${x.mape}%`],
         ["±10% 이내", (x) => `${x.within10}%`],
+        ["DB 근거 비율", (x) => `${x.dbRate}%`],
         ["DB 매칭 정확도", (x) => (x.dbAccuracy === null ? "-" : `${x.dbAccuracy}%`)],
       ] as [string, (x: ModeReport["sets"][string]) => string][]
     ).map(
@@ -170,10 +179,14 @@ function markdown(reports: ModeReport[]) {
 - 케이스 ${reports[0].cases.length}건 (항목 ${reports[0].sets["전체"]?.items ?? "-"}개) · 실행 시각(UTC): ${reports
     .map((r) => `${MODE_LABEL[r.mode]} ${r.ranAt.slice(0, 16).replace("T", " ")}`)
     .join(", ")}
-- 정답: 식약처 식품영양성분 DB의 100g당 값 × 정답 중량 (\`eval/cases.json\`)
+${
+    world
+      ? `- 정답: 일본(JP)·미국(US)·대만(TW) 공공 영양 DB의 100g당 값 × 입력한 중량 (\`eval/cases-world.json\`). 출처 표기는 \`data/DATA_LICENSES.md\``
+      : `- 정답: 식약처 식품영양성분 DB의 100g당 값 × 정답 중량 (\`eval/cases.json\`)
 - A세트: 중량을 적은 입력 → 음식 매칭과 영양값 계산 정확도
-- B세트: "바나나1" 같은 일상 입력 → 분량 추정까지 포함 (정답 중량은 일반적인 1회 분량 참고값)
-- 실행: \`npx tsx --env-file=.env.local scripts/eval-parse.mts\`
+- B세트: "바나나1" 같은 일상 입력 → 분량 추정까지 포함 (정답 중량은 일반적인 1회 분량 참고값)`
+  }
+- 실행: \`npx tsx --env-file=.env.local scripts/eval-parse.mts${world ? " --world" : ""}\`
 - 시간·토큰·비용: 자체 트레이스(\`lib/trace.ts\`)로 케이스마다 그래프 노드·LLM·도구 호출을 기록한 값. 비용은 모델별 단가(Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50 per 1M 토큰) 기준 추정. 케이스별 기록은 \`eval/results/<mode>.json\`의 \`spans\`
 - 방식: ${reports.map((r) => `\`${r.mode}\` = ${MODE_LABEL[r.mode]}`).join(", ")} (설명은 \`scripts/eval-parse.mts\` 맨 위)
 
@@ -202,7 +215,7 @@ for (const mode of modes) {
   const r = report(mode, await pool(cases, CONCURRENCY, (c) => runCase(c, mode)));
   const { cost, ...acc } = r.sets["전체"];
   console.log(" 완료", acc, cost);
-  writeFileSync(path.join(root, `eval/results/${mode}.json`), JSON.stringify(r, null, 2));
+  writeFileSync(path.join(root, resultFile(mode)), JSON.stringify(r, null, 2));
   fresh.push(r);
 }
 // 이번에 안 돌린 방식은 같은 케이스 수의 이전 결과를 함께 실음
@@ -210,12 +223,12 @@ const reports = ALL_MODES.flatMap((m): ModeReport[] => {
   const now = fresh.find((r) => r.mode === m);
   if (now) return [now];
   try {
-    const old = JSON.parse(readFileSync(path.join(root, `eval/results/${m}.json`), "utf8")) as ModeReport;
+    const old = JSON.parse(readFileSync(path.join(root, resultFile(m)), "utf8")) as ModeReport;
     return old.cases.length === cases.length && old.sets["전체"]?.cost ? [{ ...old, mode: m }] : [];
   } catch {
     return [];
   }
 });
 const md = markdown(reports);
-writeFileSync(path.join(root, "eval/REPORT.md"), md);
+writeFileSync(path.join(root, world ? "eval/REPORT-world.md" : "eval/REPORT.md"), md);
 console.log("\n" + md);

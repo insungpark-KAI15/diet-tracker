@@ -1,0 +1,1058 @@
+{
+  "about": "해외 음식 평가 세트 (일본·미국·대만 15개씩). 한국어 이름과 중량을 넣고, 정답은 그 나라 공공 DB(data/foods-world.json)의 100g당 값 × 중량입니다. 정답 항목은 앱을 돌려 보기 전에 정했습니다. accept: 같은 음식으로 인정하는 다른 항목. JP2·TW2는 일본·대만 오류를 고치기 전에(2026-12-29) 따로 정해 둔 확인용 음식입니다. 고치는 데 쓰지 않았습니다.",
+  "cases": [
+    {
+      "id": "JP01",
+      "set": "JP",
+      "input": "낫토 50g",
+      "expect": [
+        {
+          "token": "낫토",
+          "food": "だいず　［納豆類］　糸引き納豆",
+          "origin": "JP",
+          "grams": 50,
+          "accept": [
+            "だいず　［納豆類］　挽きわり納豆"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP02",
+      "set": "JP",
+      "input": "니쿠자가 200g",
+      "expect": [
+        {
+          "token": "니쿠자가",
+          "food": "和風料理　煮物類　肉じゃが",
+          "origin": "JP",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "JP03",
+      "set": "JP",
+      "input": "킨피라 고보 60g",
+      "expect": [
+        {
+          "token": "킨피라 고보",
+          "food": "和風料理　煮物類　きんぴらごぼう",
+          "origin": "JP",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "JP04",
+      "set": "JP",
+      "input": "오코노미야키 250g",
+      "expect": [
+        {
+          "token": "오코노미야키",
+          "food": "和風料理　その他　お好み焼き",
+          "origin": "JP",
+          "grams": 250
+        }
+      ]
+    },
+    {
+      "id": "JP05",
+      "set": "JP",
+      "input": "야키오니기리 100g",
+      "expect": [
+        {
+          "token": "야키오니기리",
+          "food": "こめ　［うるち米製品］　焼きおにぎり",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP06",
+      "set": "JP",
+      "input": "멘치카츠 120g",
+      "expect": [
+        {
+          "token": "멘치카츠",
+          "food": "洋風料理　フライ類　メンチカツ",
+          "origin": "JP",
+          "grams": 120
+        }
+      ]
+    },
+    {
+      "id": "JP07",
+      "set": "JP",
+      "input": "에비후라이 90g",
+      "expect": [
+        {
+          "token": "에비후라이",
+          "food": "洋風料理　フライ類　えびフライ",
+          "origin": "JP",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "JP08",
+      "set": "JP",
+      "input": "도라야키 70g",
+      "expect": [
+        {
+          "token": "도라야키",
+          "food": "＜和生菓子・和半生菓子類＞　どら焼　つぶしあん入り",
+          "origin": "JP",
+          "grams": 70,
+          "accept": [
+            "＜和生菓子・和半生菓子類＞　どら焼　こしあん入り"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP09",
+      "set": "JP",
+      "input": "멜론빵 90g",
+      "expect": [
+        {
+          "token": "멜론빵",
+          "food": "＜菓子パン類＞　メロンパン",
+          "origin": "JP",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "JP10",
+      "set": "JP",
+      "input": "카레빵 100g",
+      "expect": [
+        {
+          "token": "카레빵",
+          "food": "＜菓子パン類＞　カレーパン　皮及び具",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP11",
+      "set": "JP",
+      "input": "치쿠젠니 150g",
+      "expect": [
+        {
+          "token": "치쿠젠니",
+          "food": "和風料理　煮物類　筑前煮",
+          "origin": "JP",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "JP12",
+      "set": "JP",
+      "input": "다시마키 타마고 100g",
+      "expect": [
+        {
+          "token": "다시마키 타마고",
+          "food": "鶏卵　たまご焼　だし巻きたまご",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP13",
+      "set": "JP",
+      "input": "미타라시 당고 100g",
+      "expect": [
+        {
+          "token": "미타라시 당고",
+          "food": "＜和生菓子・和半生菓子類＞　くし団子　みたらし",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP14",
+      "set": "JP",
+      "input": "양갱 50g",
+      "expect": [
+        {
+          "token": "양갱",
+          "food": "＜和生菓子・和半生菓子類＞　ようかん　練りようかん",
+          "origin": "JP",
+          "grams": 50,
+          "accept": [
+            "＜和生菓子・和半生菓子類＞　ようかん　蒸しようかん"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP15",
+      "set": "JP",
+      "input": "게살 크림 고로케 100g",
+      "expect": [
+        {
+          "token": "게살 크림 고로케",
+          "food": "洋風料理　コロッケ類　カニクリームコロッケ",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "US01",
+      "set": "US",
+      "input": "부리토 250g",
+      "expect": [
+        {
+          "token": "부리토",
+          "food": "Burrito, NFS",
+          "origin": "US",
+          "grams": 250
+        }
+      ]
+    },
+    {
+      "id": "US02",
+      "set": "US",
+      "input": "타코 150g",
+      "expect": [
+        {
+          "token": "타코",
+          "food": "Taco, NFS",
+          "origin": "US",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "US03",
+      "set": "US",
+      "input": "나초 150g",
+      "expect": [
+        {
+          "token": "나초",
+          "food": "Nachos, NFS",
+          "origin": "US",
+          "grams": 150,
+          "accept": [
+            "Nachos, cheese only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US04",
+      "set": "US",
+      "input": "맥앤치즈 200g",
+      "expect": [
+        {
+          "token": "맥앤치즈",
+          "food": "Macaroni or noodles with cheese",
+          "origin": "US",
+          "grams": 200,
+          "accept": [
+            "Macaroni or noodles with cheese, from restaurant",
+            "Macaroni or noodles with cheese, made from packaged mix"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US05",
+      "set": "US",
+      "input": "미트로프 150g",
+      "expect": [
+        {
+          "token": "미트로프",
+          "food": "Meat loaf made with beef",
+          "origin": "US",
+          "grams": 150,
+          "accept": [
+            "Meat loaf, NS as to type of meat",
+            "Meat loaf made with beef and pork"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US06",
+      "set": "US",
+      "input": "뉴잉글랜드 클램차우더 250g",
+      "expect": [
+        {
+          "token": "뉴잉글랜드 클램차우더",
+          "food": "Soup, New England clam chowder",
+          "origin": "US",
+          "grams": 250
+        }
+      ]
+    },
+    {
+      "id": "US07",
+      "set": "US",
+      "input": "과카몰리 60g",
+      "expect": [
+        {
+          "token": "과카몰리",
+          "food": "Guacamole, NFS",
+          "origin": "US",
+          "grams": 60,
+          "accept": [
+            "Guacamole with tomatoes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US08",
+      "set": "US",
+      "input": "후무스 60g",
+      "expect": [
+        {
+          "token": "후무스",
+          "food": "Hummus, plain",
+          "origin": "US",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "US09",
+      "set": "US",
+      "input": "퀘사디아 150g",
+      "expect": [
+        {
+          "token": "퀘사디아",
+          "food": "Quesadilla, NFS",
+          "origin": "US",
+          "grams": 150,
+          "accept": [
+            "Quesadilla, cheese only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US10",
+      "set": "US",
+      "input": "엔칠라다 200g",
+      "expect": [
+        {
+          "token": "엔칠라다",
+          "food": "Enchilada, NFS",
+          "origin": "US",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "US11",
+      "set": "US",
+      "input": "칠리 콘 카르네 250g",
+      "expect": [
+        {
+          "token": "칠리 콘 카르네",
+          "food": "Chili with meat and beans",
+          "origin": "US",
+          "grams": 250,
+          "accept": [
+            "Chili, NFS",
+            "Chili with meat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US12",
+      "set": "US",
+      "input": "콘브레드 60g",
+      "expect": [
+        {
+          "token": "콘브레드",
+          "food": "Cornbread, prepared from mix",
+          "origin": "US",
+          "grams": 60,
+          "accept": [
+            "Cornbread, made from home recipe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US13",
+      "set": "US",
+      "input": "프렌치토스트 120g",
+      "expect": [
+        {
+          "token": "프렌치토스트",
+          "food": "French toast, NFS",
+          "origin": "US",
+          "grams": 120,
+          "accept": [
+            "French toast, plain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US14",
+      "set": "US",
+      "input": "잠발라야 300g",
+      "expect": [
+        {
+          "token": "잠발라야",
+          "food": "Jambalaya with meat and rice",
+          "origin": "US",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "US15",
+      "set": "US",
+      "input": "비프 스트로가노프 250g",
+      "expect": [
+        {
+          "token": "비프 스트로가노프",
+          "food": "Beef stroganoff",
+          "origin": "US",
+          "grams": 250,
+          "accept": [
+            "Beef stroganoff with noodles"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW01",
+      "set": "TW",
+      "input": "단자이몐 400g",
+      "expect": [
+        {
+          "token": "단자이몐",
+          "food": "擔仔麵",
+          "origin": "TW",
+          "grams": 400
+        }
+      ]
+    },
+    {
+      "id": "TW02",
+      "set": "TW",
+      "input": "샤오롱바오 150g",
+      "expect": [
+        {
+          "token": "샤오롱바오",
+          "food": "小籠包",
+          "origin": "TW",
+          "grams": 150,
+          "accept": [
+            "冷凍豬肉湯包"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW03",
+      "set": "TW",
+      "input": "대만식 쫑즈 200g",
+      "expect": [
+        {
+          "token": "대만식 쫑즈",
+          "food": "肉粽",
+          "origin": "TW",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "TW04",
+      "set": "TW",
+      "input": "총좌빙 120g",
+      "expect": [
+        {
+          "token": "총좌빙",
+          "food": "蔥油餅",
+          "origin": "TW",
+          "grams": 120,
+          "accept": [
+            "冷凍蔥油餅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW05",
+      "set": "TW",
+      "input": "타이양빙 50g",
+      "expect": [
+        {
+          "token": "타이양빙",
+          "food": "太陽餅",
+          "origin": "TW",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "TW06",
+      "set": "TW",
+      "input": "펑리수 50g",
+      "expect": [
+        {
+          "token": "펑리수",
+          "food": "鳳梨酥",
+          "origin": "TW",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "TW07",
+      "set": "TW",
+      "input": "대만 굴전 어아젠 200g",
+      "expect": [
+        {
+          "token": "대만 굴전 어아젠",
+          "food": "蚵仔煎",
+          "origin": "TW",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "TW08",
+      "set": "TW",
+      "input": "지파이 200g",
+      "expect": [
+        {
+          "token": "지파이",
+          "food": "雞排平均值",
+          "origin": "TW",
+          "grams": 200,
+          "accept": [
+            "雞排(土雞)",
+            "雞排(肉雞)",
+            "雞排(肉雞)(2021年取樣)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW09",
+      "set": "TW",
+      "input": "유탸오 60g",
+      "expect": [
+        {
+          "token": "유탸오",
+          "food": "油條",
+          "origin": "TW",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "TW10",
+      "set": "TW",
+      "input": "루단 50g",
+      "expect": [
+        {
+          "token": "루단",
+          "food": "滷蛋平均值",
+          "origin": "TW",
+          "grams": 50,
+          "accept": [
+            "雞滷蛋(市售)",
+            "雞滷蛋(現煮)",
+            "雞滷蛋(浸泡隔夜)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW11",
+      "set": "TW",
+      "input": "위위안(타로볼) 100g",
+      "expect": [
+        {
+          "token": "위위안(타로볼)",
+          "food": "芋圓",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW12",
+      "set": "TW",
+      "input": "돼지피떡 주쉐가오 100g",
+      "expect": [
+        {
+          "token": "돼지피떡 주쉐가오",
+          "food": "豬血糕",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW13",
+      "set": "TW",
+      "input": "퉁자이미가오 200g",
+      "expect": [
+        {
+          "token": "퉁자이미가오",
+          "food": "筒仔米糕",
+          "origin": "TW",
+          "grams": 200,
+          "accept": [
+            "冷凍筒仔米糕"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW14",
+      "set": "TW",
+      "input": "셴더우장 300g",
+      "expect": [
+        {
+          "token": "셴더우장",
+          "food": "鹹豆漿",
+          "origin": "TW",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "TW15",
+      "set": "TW",
+      "input": "선초젤리 200g",
+      "expect": [
+        {
+          "token": "선초젤리",
+          "food": "仙草凍",
+          "origin": "TW",
+          "grams": 200,
+          "accept": [
+            "仙草凍(2020取樣)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP2-01",
+      "set": "JP2",
+      "input": "톤지루 200g",
+      "expect": [
+        {
+          "token": "톤지루",
+          "food": "和風料理　汁物類　とん汁",
+          "origin": "JP",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "JP2-02",
+      "set": "JP2",
+      "input": "시라아에 100g",
+      "expect": [
+        {
+          "token": "시라아에",
+          "food": "和風料理　和え物類　青菜の白和え",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP2-03",
+      "set": "JP2",
+      "input": "이카후라이 100g",
+      "expect": [
+        {
+          "token": "이카후라이",
+          "food": "洋風料理　フライ類　いかフライ",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP2-04",
+      "set": "JP2",
+      "input": "사츠마아게 80g",
+      "expect": [
+        {
+          "token": "사츠마아게",
+          "food": "＜水産練り製品＞　さつま揚げ",
+          "origin": "JP",
+          "grams": 80
+        }
+      ]
+    },
+    {
+      "id": "JP2-05",
+      "set": "JP2",
+      "input": "한펜 50g",
+      "expect": [
+        {
+          "token": "한펜",
+          "food": "＜水産練り製品＞　はんぺん",
+          "origin": "JP",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "JP2-06",
+      "set": "JP2",
+      "input": "카라시 멘타이코 30g",
+      "expect": [
+        {
+          "token": "카라시 멘타이코",
+          "food": "＜魚類＞　（たら類）　すけとうだら　からしめんたいこ",
+          "origin": "JP",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "JP2-07",
+      "set": "JP2",
+      "input": "모나카 50g",
+      "expect": [
+        {
+          "token": "모나카",
+          "food": "＜和生菓子・和半生菓子類＞　もなか　こしあん入り",
+          "origin": "JP",
+          "grams": 50,
+          "accept": [
+            "＜和生菓子・和半生菓子類＞　もなか　つぶしあん入り"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP2-08",
+      "set": "JP2",
+      "input": "이마가와야키 90g",
+      "expect": [
+        {
+          "token": "이마가와야키",
+          "food": "＜和生菓子・和半生菓子類＞　今川焼　つぶしあん入り",
+          "origin": "JP",
+          "grams": 90,
+          "accept": [
+            "＜和生菓子・和半生菓子類＞　今川焼　こしあん入り",
+            "＜和生菓子・和半生菓子類＞　今川焼　カスタードクリーム入り"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JP2-09",
+      "set": "JP2",
+      "input": "킨츠바 50g",
+      "expect": [
+        {
+          "token": "킨츠바",
+          "food": "＜和生菓子・和半生菓子類＞　きんつば",
+          "origin": "JP",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "JP2-10",
+      "set": "JP2",
+      "input": "니쿠만 100g",
+      "expect": [
+        {
+          "token": "니쿠만",
+          "food": "＜和生菓子・和半生菓子類＞　まんじゅう　中華まんじゅう　肉まん",
+          "origin": "JP",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "JP2-11",
+      "set": "JP2",
+      "input": "나라즈케 20g",
+      "expect": [
+        {
+          "token": "나라즈케",
+          "food": "しろうり　漬物　奈良漬",
+          "origin": "JP",
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "id": "JP2-12",
+      "set": "JP2",
+      "input": "후쿠진즈케 20g",
+      "expect": [
+        {
+          "token": "후쿠진즈케",
+          "food": "（だいこん類）　漬物　福神漬",
+          "origin": "JP",
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "id": "JP2-13",
+      "set": "JP2",
+      "input": "락교 30g",
+      "expect": [
+        {
+          "token": "락교",
+          "food": "（らっきょう類）　らっきょう　甘酢漬",
+          "origin": "JP",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "JP2-14",
+      "set": "JP2",
+      "input": "간장 센베이 30g",
+      "expect": [
+        {
+          "token": "간장 센베이",
+          "food": "＜和干菓子類＞　米菓　しょうゆせんべい",
+          "origin": "JP",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "JP2-15",
+      "set": "JP2",
+      "input": "에비 그라탕 200g",
+      "expect": [
+        {
+          "token": "에비 그라탕",
+          "food": "洋風料理　その他　えびグラタン",
+          "origin": "JP",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "TW2-01",
+      "set": "TW2",
+      "input": "보로바오 90g",
+      "expect": [
+        {
+          "token": "보로바오",
+          "food": "菠蘿麵包",
+          "origin": "TW",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "TW2-02",
+      "set": "TW2",
+      "input": "단황수 50g",
+      "expect": [
+        {
+          "token": "단황수",
+          "food": "蛋黃酥",
+          "origin": "TW",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "TW2-03",
+      "set": "TW2",
+      "input": "뉴서빙 50g",
+      "expect": [
+        {
+          "token": "뉴서빙",
+          "food": "牛舌餅",
+          "origin": "TW",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "TW2-04",
+      "set": "TW2",
+      "input": "수이젠바오 100g",
+      "expect": [
+        {
+          "token": "수이젠바오",
+          "food": "水煎包",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW2-05",
+      "set": "TW2",
+      "input": "사오빙 100g",
+      "expect": [
+        {
+          "token": "사오빙",
+          "food": "燒餅",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW2-06",
+      "set": "TW2",
+      "input": "루주자오 150g",
+      "expect": [
+        {
+          "token": "루주자오",
+          "food": "滷豬腳",
+          "origin": "TW",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "TW2-07",
+      "set": "TW2",
+      "input": "대만 공완 100g",
+      "expect": [
+        {
+          "token": "대만 공완",
+          "food": "冷凍貢丸",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW2-08",
+      "set": "TW2",
+      "input": "러우쑹빵 90g",
+      "expect": [
+        {
+          "token": "러우쑹빵",
+          "food": "肉鬆麵包",
+          "origin": "TW",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "TW2-09",
+      "set": "TW2",
+      "input": "더우화 300g",
+      "expect": [
+        {
+          "token": "더우화",
+          "food": "豆花(花生)",
+          "origin": "TW",
+          "grams": 300,
+          "accept": [
+            "傳統豆花(未加糖)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW2-10",
+      "set": "TW2",
+      "input": "레몬 아이위젤리 200g",
+      "expect": [
+        {
+          "token": "레몬 아이위젤리",
+          "food": "檸檬愛玉凍",
+          "origin": "TW",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "TW2-11",
+      "set": "TW2",
+      "input": "뤄보가오 150g",
+      "expect": [
+        {
+          "token": "뤄보가오",
+          "food": "冷藏廣式蘿蔔糕",
+          "origin": "TW",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "TW2-12",
+      "set": "TW2",
+      "input": "흑임자 탕위안 100g",
+      "expect": [
+        {
+          "token": "흑임자 탕위안",
+          "food": "冷凍芝麻湯圓",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW2-13",
+      "set": "TW2",
+      "input": "화쥐안 100g",
+      "expect": [
+        {
+          "token": "화쥐안",
+          "food": "花捲",
+          "origin": "TW",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "TW2-14",
+      "set": "TW2",
+      "input": "피단 60g",
+      "expect": [
+        {
+          "token": "피단",
+          "food": "鴨皮蛋",
+          "origin": "TW",
+          "grams": 60,
+          "accept": [
+            "雞皮蛋",
+            "土雞皮蛋"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TW2-15",
+      "set": "TW2",
+      "input": "톄단 30g",
+      "expect": [
+        {
+          "token": "톄단",
+          "food": "雞鐵蛋",
+          "origin": "TW",
+          "grams": 30,
+          "accept": [
+            "鵪鶉鐵蛋"
+          ]
+        }
+      ]
+    }
+  ]
+}
