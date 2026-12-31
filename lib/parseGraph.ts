@@ -230,6 +230,20 @@ function supplementAmount(it: FoodItem, food: Food): number {
   return food.base * doses(food, it.quantity > 0 ? it.quantity : 1, it.unit);
 }
 
+// DB 값이 분석 단계가 본 열량과 크게 다르면 다른 음식을 고른 것 (부대찌개 → 일본 닭완자 235kcal/100g).
+// 같은 음식을 제대로 고른 122건은 모두 0.45~1.46배였음. 몇 kcal짜리 반찬은 배수가 커도 영향이 없어 둠
+const DENSITY_MIN = 0.4;
+const DENSITY_MAX = 2;
+const DENSITY_KCAL = 100;
+/** 사진에만 씀: 글 입력은 이름이 확실해 AI 값이 틀려도 DB 값으로 바로잡아야 함. 음식 전체 열량으로 비교. 포장 제품(끓이기 전 중량)·영양제·업체 메뉴는 기준이 달라 비교하지 않음 */
+export function wrongDensity(it: Pick<FoodItem, "grams" | "calories">, food: Food): boolean {
+  if (food.kind === "가공식품" || food.kind === "건강기능식품" || food.brand) return false;
+  if (food.kcal === null || it.grams <= 0 || it.calories <= 0) return false;
+  const db = scaleFood(food, it.grams).calories ?? 0;
+  const ratio = db / it.calories;
+  return (ratio > DENSITY_MAX || ratio < DENSITY_MIN) && Math.abs(db - it.calories) > DENSITY_KCAL;
+}
+
 export function makeGround(picker: Picker) {
   return async function ground(state: State): Promise<Partial<State>> {
     const items = state.items ?? [];
@@ -255,7 +269,7 @@ export function makeGround(picker: Picker) {
           ? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "")
           : undefined;
       const food = exact ?? pick;
-      if (!food || food.kcal === null || (it.grams <= 0 && food.kind !== "건강기능식품")) {
+      if (!food || food.kcal === null || (it.grams <= 0 && food.kind !== "건강기능식품") || (state.input.image && wrongDensity(it, food))) {
         const g = fromPhoto ? roundPhotoGrams(it.grams) : it.grams;
         const f = it.grams > 0 ? g / it.grams : 1;
         return {

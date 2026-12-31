@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { roundPhotoGrams } from "../lib/amount";
 import { foodByName } from "../lib/foodDb";
 import { setFakeLLM } from "../lib/llm";
-import { buildParseGraph, checkFoodItems, makeGround, runParseGraph } from "../lib/parseGraph";
+import { buildParseGraph, checkFoodItems, makeGround, runParseGraph, wrongDensity } from "../lib/parseGraph";
+import { worldFoodByExactName } from "../lib/worldFoodDb";
 import { cachedAnswer, photoKey, rememberAnswer } from "../lib/photoCache";
 
 // 1) 비슷하게 본 양은 같은 단계로, 크게 다른 양은 다른 단계로
@@ -39,6 +40,21 @@ assert.equal(typed.items[1].grams, 110);
 const small = [{ ...typed.items[0], unit: "접시", quantity: 1, grams: food.portion! * 0.25 }];
 assert.equal(checkFoodItems(small, undefined, true).length, 0);
 assert.equal(checkFoodItems(small).length, 1);
+
+// 고른 DB 값이 AI가 본 열량과 크게 다르면 쓰지 않음 (부대찌개에 일본 닭완자 235kcal/100g → 1000g에 2,350kcal)
+const tsukune = { ...food, code: "JP-T", name: "つくね", origin: "JP" as const, kcal: 235, portion: undefined };
+assert.ok(wrongDensity({ grams: 1000, calories: 650 }, tsukune));
+assert.ok(!wrongDensity({ grams: 100, calories: 200 }, tsukune)); // 진짜 닭완자
+assert.ok(wrongDensity({ grams: 300, calories: 190 }, { ...tsukune, kcal: 17 })); // 새알심국 → 홍합국
+assert.ok(!wrongDensity({ grams: 30, calories: 6 }, { ...tsukune, kcal: 147 })); // 몇 kcal짜리는 배수가 커도 그대로
+assert.ok(!wrongDensity({ grams: 550, calories: 500 }, { ...tsukune, kind: "가공식품", kcal: 417 })); // 라면은 끓이기 전 기준
+assert.ok(!wrongDensity({ grams: 210, calories: 300 }, foodByName("쌀밥")!));
+assert.ok(!wrongDensity({ grams: 100, calories: 84 }, worldFoodByExactName("仙草凍")!)); // 바르게 골랐는데 AI가 많이 본 경우
+const swapped = buildParseGraph(checkFoodItems, makeGround(async (xs) => xs.map(() => ({ ...food, kcal: 900 }))));
+const kept = await runParseGraph({ image }, swapped);
+assert.equal(kept.items[0].source?.type, "ai");
+assert.ok(kept.items[0].calories < 900);
+assert.equal((await runParseGraph({ text: "김치찌개 모르는" }, swapped)).items[0].source?.type, "db"); // 글 입력은 DB 우선
 
 // 3) 같은 사진·같은 메모면 저장한 결과, 메모가 다르면 새로 분석. 30개까지만 남고 사진은 저장하지 않음
 const store = new Map<string, string>();
