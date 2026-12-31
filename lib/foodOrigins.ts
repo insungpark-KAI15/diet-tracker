@@ -3,6 +3,13 @@
  * notice는 각 기관이 요구한 출처 표기라 임의로 줄이거나 바꾸지 않습니다.
  * 특히 대만은 표기를 빠뜨리면 이용 허락이 처음부터 없던 것으로 봅니다(정부자료개방 라이선스 제3조).
  */
+/** 식약처 DB 출처 표기 (식품영양성분 DB 누리집이 요구한 문구 그대로) */
+export const KFCDB = {
+  notice: "식품영양성분 데이터베이스",
+  noticeEn: "Korean Food Composition Database system(K-FCDB)",
+  url: "https://various.foodsafetykorea.go.kr/nutrient/",
+} as const;
+
 export const ORIGINS = ["JP", "US", "TW"] as const;
 export type Origin = (typeof ORIGINS)[number];
 

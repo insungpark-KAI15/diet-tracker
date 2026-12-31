@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
+import { KFCDB, ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 
 export const metadata: Metadata = { title: "데이터 출처와 이용 조건 | imaorol 식단 기록" };
 
@@ -20,7 +20,7 @@ export default function SourcesPage() {
       </Link>
       <h1 className="text-xl font-bold">데이터 출처와 이용 조건</h1>
       <p className="text-sm">
-        음식 영양값은 식약처 DB에서 먼저 찾고, 같은 음식이 없는 외국 음식만 아래 해외 공공 DB에서 찾습니다. 음식 이름은
+        음식 영양값은 식약처 DB에서 먼저 찾고(포장 제품은 가공식품 DB), 같은 음식이 없는 외국 음식만 아래 해외 공공 DB에서 찾습니다. 음식 이름은
         원문 그대로이고, 값은 이 앱이 쓰는 성분만 골라 먹은 양에 맞게 계산한 것입니다. 각 기관이 이 앱을 보증하거나
         추천한다는 뜻은 아닙니다.
       </p>
@@ -37,6 +37,21 @@ export default function SourcesPage() {
             원재료성식품
           </a>
         </p>
+        <p>
+          식품의약품안전처, 가공식품 DB (2026-12-24 파일, 343,836건){" · "}
+          <a className={link} href={KFCDB.url}>
+            식품영양성분 데이터베이스 누리집
+          </a>
+        </p>
+        <p>
+          가공식품은 이름과 업체가 같은 제품을 합쳐 중앙값을 쓰고, 열량이 성분과 맞지 않는 등 입력 실수로 보이는 자료는
+          뺐습니다. 제품 이름 없이 종류만 적으면(예: 두유) 같은 종류 제품들의 중앙값을 이 앱이 계산해 씁니다. 업체가 신고한
+          값이라 지금 파는 제품의 포장 표시와 다를 수 있습니다.
+        </p>
+        <div className="mt-2 rounded bg-gray-100 p-2 text-xs dark:bg-gray-800">
+          <p>{KFCDB.notice}</p>
+          <p>{KFCDB.noticeEn}</p>
+        </div>
       </section>
 
       {ORIGINS.map((o) => {

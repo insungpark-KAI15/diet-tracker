@@ -7,10 +7,12 @@
 //   db-noq, agent-noq : 분석 단계의 DB 검색어(db_query)를 버리고 음식 이름만으로 시작 (검색이 어려운 상황 재현)
 // 결과: eval/results/<mode>.json, eval/REPORT.md
 //   --world : 해외 음식 세트(eval/cases-world.json, 세트 = JP·US·TW) → eval/results/world-<mode>.json, eval/REPORT-world.md
+//   --product : 포장 제품 세트(eval/cases-product.json) → eval/results/product-<mode>.json, eval/REPORT-product.md
 //   이번에 돌리지 않은 방식도 같은 케이스 수의 이전 결과 파일이 있으면 리포트에 함께 싣습니다 (실행 시각 표시).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { foodByName, scaleFood } from "../lib/foodDb";
+import { kindMedian, productByName } from "../lib/processedFoodDb";
 import type { Origin } from "../lib/foodOrigins";
 import { worldFoodByName } from "../lib/worldFoodDb";
 import { scoreCase, summarize, type ItemScore, type Summary, type Truth } from "../lib/eval/metrics";
@@ -26,7 +28,7 @@ type Case = {
   id: string;
   set: string;
   input: string;
-  expect: { token: string; food: string; grams: number; accept?: string[]; origin?: Origin }[];
+  expect: { token: string; food: string; grams: number; accept?: string[]; origin?: Origin; maker?: string; kind?: true }[];
 };
 const MODES = {
   ai: "AI 추정만",
@@ -48,8 +50,9 @@ const modes = (arg("mode") ?? "db,agent,ai").split(",") as Mode[];
 for (const m of modes) if (!ALL_MODES.includes(m)) throw new Error(`모르는 mode: ${m} (가능: ${ALL_MODES.join(", ")})`);
 const CONCURRENCY = 4;
 const world = process.argv.includes("--world");
-const casesFile = world ? "eval/cases-world.json" : "eval/cases.json";
-const resultFile = (m: Mode) => `eval/results/${world ? "world-" : ""}${m}.json`;
+const product = process.argv.includes("--product");
+const casesFile = world ? "eval/cases-world.json" : product ? "eval/cases-product.json" : "eval/cases.json";
+const resultFile = (m: Mode) => `eval/results/${world ? "world-" : product ? "product-" : ""}${m}.json`;
 
 const root = process.cwd();
 const all = (JSON.parse(readFileSync(path.join(root, casesFile), "utf8")) as { cases: Case[] }).cases;
@@ -60,7 +63,11 @@ const SETS = [...new Set(all.map((c) => c.set))];
 // 정답: DB 100g당 값 × 정답 중량
 function truthsOf(c: Case): Truth[] {
   return c.expect.map((e) => {
-    const food = e.origin ? worldFoodByName(e.origin, e.food) : foodByName(e.food);
+    const food = e.kind
+      ? kindMedian(e.food)
+      : e.maker !== undefined
+        ? productByName(e.food, e.maker)
+        : e.origin ? worldFoodByName(e.origin, e.food) : foodByName(e.food);
     if (!food) throw new Error(`${c.id}: DB에 '${e.food}' 항목이 없습니다.`);
     const v = scaleFood(food, e.grams);
     return { ...e, calories: Math.round(v.calories ?? 0), protein_g: v.protein_g ?? 0 };
@@ -182,11 +189,13 @@ function markdown(reports: ModeReport[]) {
 ${
     world
       ? `- 정답: 일본(JP)·미국(US)·대만(TW) 공공 영양 DB의 100g당 값 × 입력한 중량 (\`eval/cases-world.json\`). 출처 표기는 \`data/DATA_LICENSES.md\``
-      : `- 정답: 식약처 식품영양성분 DB의 100g당 값 × 정답 중량 (\`eval/cases.json\`)
+      : product
+        ? `- 정답: 식약처 가공식품 DB의 제품 값(종류만 적은 입력은 같은 종류 제품들의 중앙값) × 정답 중량 (\`eval/cases-product.json\`)`
+        : `- 정답: 식약처 식품영양성분 DB의 100g당 값 × 정답 중량 (\`eval/cases.json\`)
 - A세트: 중량을 적은 입력 → 음식 매칭과 영양값 계산 정확도
 - B세트: "바나나1" 같은 일상 입력 → 분량 추정까지 포함 (정답 중량은 일반적인 1회 분량 참고값)`
   }
-- 실행: \`npx tsx --env-file=.env.local scripts/eval-parse.mts${world ? " --world" : ""}\`
+- 실행: \`npx tsx --env-file=.env.local scripts/eval-parse.mts${world ? " --world" : product ? " --product" : ""}\`
 - 시간·토큰·비용: 자체 트레이스(\`lib/trace.ts\`)로 케이스마다 그래프 노드·LLM·도구 호출을 기록한 값. 비용은 모델별 단가(Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50 per 1M 토큰) 기준 추정. 케이스별 기록은 \`eval/results/<mode>.json\`의 \`spans\`
 - 방식: ${reports.map((r) => `\`${r.mode}\` = ${MODE_LABEL[r.mode]}`).join(", ")} (설명은 \`scripts/eval-parse.mts\` 맨 위)
 
@@ -230,5 +239,5 @@ const reports = ALL_MODES.flatMap((m): ModeReport[] => {
   }
 });
 const md = markdown(reports);
-writeFileSync(path.join(root, world ? "eval/REPORT-world.md" : "eval/REPORT.md"), md);
+writeFileSync(path.join(root, world ? "eval/REPORT-world.md" : product ? "eval/REPORT-product.md" : "eval/REPORT.md"), md);
 console.log("\n" + md);

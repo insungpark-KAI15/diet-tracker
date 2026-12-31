@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
+import { KFCDB, ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 import { postJson } from "@/lib/image";
 import { DAILY } from "@/lib/product";
 import { SODIUM_LIMIT, type AskResult, type FoodFact } from "@/lib/docs/types";
@@ -72,7 +72,7 @@ function FoodFacts({ foods }: { foods: FoodFact[] }) {
         ))}
       </ul>
       <p className="text-xs text-gray-500">
-        {foods.some((f) => !f.origin) && <>출처: 식품의약품안전처 식품영양성분 DB. </>}하루 기준은 당류 {DAILY.sugar_g}g(식약처 1일 영양성분 기준치), 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준, 성인)이에요.
+        {foods.some((f) => !f.origin) && <>출처: {KFCDB.notice} ({KFCDB.noticeEn}). </>}하루 기준은 당류 {DAILY.sugar_g}g(식약처 1일 영양성분 기준치), 나트륨 {SODIUM_LIMIT.toLocaleString()}mg(2025 한국인 영양소 섭취기준, 성인)이에요.
         만드는 법과 제품에 따라 값이 달라질 수 있어요.{foods.some((f) => f.canMl) && " 한 캔 값은 1mL를 1g으로 계산한 어림값이에요."}
       </p>
       {origins.map((o) => (

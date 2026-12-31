@@ -20,6 +20,8 @@ const item = (name: string, grams: number, kcal: number) => ({
   fat_g: (kcal * 0.25) / 9,
   db_query: [],
   world_query: [],
+  product_query: [],
+  product_grams: 0,
 });
 const usage = { input: 1000, output: 100, cacheRead: 200, cacheWrite: 0 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
