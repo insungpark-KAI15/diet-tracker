@@ -69,7 +69,8 @@ export function checkFoodItems(items: FoodItem[], text?: string, photo = false):
   if (text) {
     const norm = (s: string) => s.replace(/\s+/g, "");
     const originals = items.map((i) => norm(i.original));
-    for (const token of text.split(/\s+/).filter(Boolean)) {
+    // 쉼표로 나열해도 됨. 숫자 사이 쉼표(1,000ml)는 나누지 않음
+    for (const token of text.split(/\s+|,(?!\d)|(?<!\d),|[、，;]/).filter(Boolean)) {
       const t = norm(token);
       if (AMOUNT_ONLY.test(t)) continue; // "50g"처럼 분량만 적은 토큰은 음식이 아님
       if (!originals.some((o) => o.includes(t) || t.includes(o))) {
