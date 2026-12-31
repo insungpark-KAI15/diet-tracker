@@ -4,7 +4,7 @@ import { useState } from "react";
 import { draftsFromParse, toDraft, toItem, type DraftItem } from "@/lib/draft";
 import { postJson } from "@/lib/image";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
-import { DraftTable, ParseCheckNote, DbSourceNote } from "./DraftTable";
+import { DraftTable, EstimateNote, ParseCheckNote, DbSourceNote } from "./DraftTable";
 
 // 저장된 끼니 기록 한 장. "편집"을 누르면 그 자리에서 수정
 export function EntryCard({
@@ -109,6 +109,7 @@ export function EntryCard({
       </div>
 
       <DraftTable items={edit.items} onChange={(items) => setEdit({ ...edit, items })} />
+      <EstimateNote items={edit.items} />
       <DbSourceNote items={edit.items} />
 
       <div className="flex gap-2">
