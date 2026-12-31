@@ -1,4 +1,5 @@
 // 영양정보 검사 규칙 확인 (API 호출 없음). 실행: npx tsx scripts/test-food-check.mts
+import assert from "node:assert/strict";
 import { checkFoodItems } from "../lib/parseGraph";
 const f = (name: string, original: string, grams: number, calories: number, c: number, p: number, fat: number) => ({
   name,
@@ -35,3 +36,11 @@ for (const [label, args] of cases)
     "→",
     checkFoodItems(...args).map((i) => i.message),
   );
+
+// 쉼표로 나열해도 "1그릇,"을 빠진 음식으로 보지 않음. 진짜 빠진 음식은 그대로 잡음
+const two = [f("김치찌개", "김치찌개 1그릇", 350, 140, 9.3, 8.7, 7.5), f("쌀밥", "쌀밥 1공기", 210, 284, 62.2, 5.4, 0.8)];
+const missing = (text: string) => checkFoodItems(two, text).filter((i) => !i.item).length;
+assert.equal(missing("김치찌개 1그릇, 쌀밥 1공기"), 0);
+assert.equal(missing("김치찌개 1그릇,쌀밥 1공기"), 0);
+assert.equal(missing("김치찌개 1그릇、쌀밥 1공기, 물 1,000ml"), 1); // 물만
+assert.equal(missing("김치찌개 1그릇, 쌀밥 1공기, 계란후라이 1개"), 1);

@@ -1,7 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { emptyDraft, unitOptions, withNutrient, withQuantity, withUnit, type DraftItem } from "@/lib/draft";
+import { Fragment } from "react";
+import {
+  AMOUNTS,
+  amountOf,
+  emptyDraft,
+  unitOptions,
+  withAmount,
+  withGrams,
+  withNutrient,
+  withQuantity,
+  withUnit,
+  type DraftItem,
+} from "@/lib/draft";
 import { KFCDB, ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 import type { FoodItem, FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
@@ -20,8 +32,20 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
   const update = (i: number, patch: (it: DraftItem) => DraftItem) =>
     onChange(items.map((it, j) => (j === i ? patch(it) : it)));
 
+  const scalable = items.filter(canScale);
+  const ratios = new Set(scalable.map(amountOf));
   return (
     <div className="space-y-1">
+      {scalable.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-gray-500">전체 양</span>
+          <AmountButtons
+            name="전체"
+            value={ratios.size === 1 ? [...ratios][0] : undefined}
+            onPick={(r) => onChange(items.map((it) => (canScale(it) ? withAmount(it, r) : it)))}
+          />
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm max-sm:block">
           <thead className="text-gray-500 max-sm:hidden">
@@ -38,9 +62,9 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
           </thead>
           <tbody className="max-sm:block max-sm:divide-y max-sm:divide-gray-200 dark:max-sm:divide-gray-800">
             {items.map((it, i) => (
+              <Fragment key={i}>
               <tr
-                key={i}
-                className={`max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-1 max-sm:gap-y-1.5 max-sm:py-2 ${it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}
+                className={`max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-1 max-sm:gap-y-1.5 max-sm:pt-2 ${hasAmountRow(it) ? "max-sm:border-b-0!" : "max-sm:pb-2"} ${it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}
               >
                 <td className="whitespace-nowrap sm:py-0.5 max-sm:flex max-sm:min-w-0 max-sm:basis-[calc(100%-9rem)] max-sm:items-center">
                   {it.warn && (
@@ -93,6 +117,33 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
                   </button>
                 </td>
               </tr>
+              {hasAmountRow(it) && (
+                <tr className={`max-sm:block ${it.warn ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}>
+                  <td colSpan={8} className="max-sm:block max-sm:pt-1.5 max-sm:pb-2 sm:pb-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      {canScale(it) && (
+                        <AmountButtons
+                          name={it.name}
+                          value={amountOf(it)}
+                          onPick={(r) => update(i, (x) => withAmount(x, r))}
+                        />
+                      )}
+                      {it.per.grams > 0 && (
+                        <label className="flex items-center gap-1 text-gray-500">
+                          중량
+                          <NumInput
+                            value={it.grams}
+                            onChange={(g) => update(i, (x) => withGrams(x, g))}
+                            className="w-14 text-foreground"
+                          />
+                          {it.source?.type === "label" ? "g·ml" : "g"}
+                        </label>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -101,6 +152,38 @@ export function DraftTable({ items, onChange }: { items: DraftItem[]; onChange: 
         + 직접 입력 줄 추가
       </button>
     </div>
+  );
+}
+
+// 적게·보통·많이로 바꿀 수 있는 줄: 분석한 양이 있고 계산할 값이 있을 때 (빈 직접 입력 줄은 제외)
+const canScale = (it: DraftItem) => !!it.base && (it.per.calories > 0 || it.per.grams > 0);
+
+const hasAmountRow = (it: DraftItem) => canScale(it) || it.per.grams > 0;
+
+// 분석한 양이 "보통". 적게는 절반, 많이는 1.5배
+function AmountButtons({
+  name,
+  value,
+  onPick,
+}: {
+  name: string;
+  value: number | undefined;
+  onPick: (ratio: number) => void;
+}) {
+  return (
+    <span role="group" aria-label={`${name || "항목"} 먹은 양`} className="inline-flex gap-1">
+      {AMOUNTS.map((a) => (
+        <button
+          key={a.label}
+          onClick={() => onPick(a.ratio)}
+          aria-pressed={value === a.ratio}
+          title={a.ratio === 1 ? "분석한 양 그대로" : `분석한 양의 ${a.ratio}배`}
+          className={`rounded-full border px-2.5 py-1 ${value === a.ratio ? "brand-fill" : "text-gray-600 dark:text-gray-300"}`}
+        >
+          {a.label}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -218,7 +301,7 @@ export function EstimateNote({ items }: { items: FoodItem[] }) {
   return (
     <p className="rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300">
       📏 정확한 값이 아니라 <b>대략적인 수치</b>예요. 양을 적지 않은 음식은 보통 먹는 양으로 계산했으니, 실제와 다르면
-      수량과 단위를 고쳐 주세요.
+      수량·중량을 고쳐 주세요. 음식 아래에 <b>적게(절반)·보통·많이(1.5배)</b>가 보이면 눌러서 바로 바꿀 수 있어요.
     </p>
   );
 }
