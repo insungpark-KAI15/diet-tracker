@@ -35,7 +35,7 @@ export const parseResultSchema = z.object({
         product_query: z
           .array(z.string())
           .describe(
-            "포장해서 파는 가공식품이면 제품 이름 1~2개. 제품명을 말했으면 업체명과 함께 (예: 농심 새우깡), 종류만 말했으면 종류 이름 (예: 두유, 사이다, 과자). 집밥·외식 음식과 원재료는 빈 배열",
+            "포장해서 파는 가공식품이면 제품 이름 1~2개. 제품명을 말했으면 업체명과 함께 (예: 농심 새우깡), 종류만 말했으면 종류 이름 (예: 두유, 사이다, 과자). 영양제·단백질 보충제도 같은 방법으로 (예: 센트룸 포맨, 비타민C, 오메가3, 프로틴). 집밥·외식 음식과 원재료는 빈 배열",
           ),
         product_grams: nonneg().describe(
           "product_query가 있으면 먹은 양을 포장된 상태 그대로 잰 총중량(g·ml). 라면은 끓이기 전 무게(1봉지 120). 아니면 0",
@@ -102,7 +102,7 @@ export type NextMealAlt = z.infer<typeof nextMealSchema>;
 
 // 영양값 출처: DB 항목에서 계산했으면 db(origin이 있으면 해외 DB, 없으면 식약처), 아니면 AI 추정 (예전 기록에는 없음)
 export type FoodSource =
-  | { type: "db"; code: string; name: string; origin?: Origin; brand?: string; merged?: number; portion?: number; product?: true; products?: number } // product: 가공식품(포장 제품), products: 같은 종류 제품 몇 개의 중앙값인지
+  | { type: "db"; code: string; name: string; origin?: Origin; brand?: string; merged?: number; portion?: number; product?: true; products?: number; dose?: string; nutrients?: string } // product: 가공식품(포장 제품), products: 같은 종류 제품 몇 개의 중앙값인지, dose·nutrients: 건강기능식품 1회분과 그 비타민·무기질
   | { type: "label"; food?: true; estimated?: true } // 포장 라벨에서 읽은 값 (food: 음료가 아닌 식품, estimated: 탄단지는 추정)
   | { type: "ai" };
 export type FoodItem = z.infer<typeof foodItemSchema> & { source?: FoodSource };

@@ -9,7 +9,7 @@ import type { Origin } from "./foodOrigins";
 
 export type Food = {
   code: string;
-  kind: "음식" | "원재료" | "해외" | "가공식품";
+  kind: "음식" | "원재료" | "해외" | "가공식품" | "건강기능식품";
   origin?: Origin; // 해외 DB 항목이면 나라 (없으면 식약처)
   name: string;
   category: string;
@@ -27,10 +27,12 @@ export type Food = {
   sodium: number | null;
   merged?: number; // 같은 이름 자료를 몇 개 평균했는지 (1개면 없음)
   portion?: number; // 1인분 참고 중량(g). 없으면 모름
-  // 아래는 가공식품만 (lib/processedFoodDb.ts)
+  // 아래는 가공식품·건강기능식품만 (lib/processedFoodDb.ts)
   unit?: "g" | "ml"; // base의 단위
   packs?: number[]; // 파는 포장의 중량(g·ml), 흔한 것부터
   products?: number; // 제품 하나가 아니라 같은 종류 제품 몇 개의 중앙값인지
+  dose?: string; // 건강기능식품 1회분 ("2정"). 값과 base는 1회분 기준
+  nutrients?: string; // 건강기능식품 1회분의 비타민·무기질 ("비타민 C 1000mg · 아연 10mg")
 };
 
 type Indexed = { food: Food; key: string; head: string; grams: Set<string> };
