@@ -94,10 +94,10 @@ export function checkFoodItems(items: FoodItem[], text?: string, photo = false):
     const portion = it.source?.type === "db" ? it.source.portion : undefined;
     // 사용자가 "짜장면 200g"처럼 중량을 직접 적었으면 그 양을 믿음
     const explicitGrams = /\d\s*(g|ml|kg|그램)/i.test(it.original);
-    if (portion && !explicitGrams && it.quantity > 0 && it.grams > 0 && servingUnit(it)) {
+    // 사진의 양은 이미 1인분 단계로 맞췄고, 식판 반찬처럼 적게 담긴 것도 많아 되묻지 않음
+    if (portion && !photo && !explicitGrams && it.quantity > 0 && it.grams > 0 && servingUnit(it)) {
       const per = Math.round(it.grams / it.quantity);
-      // 식판·반찬은 1인분보다 적게 담긴 것이 보통이라, 사진에서는 적다고 되묻지 않음
-      if ((per < portion * PORTION_MIN && !photo) || per > portion * PORTION_MAX) {
+      if (per < portion * PORTION_MIN || per > portion * PORTION_MAX) {
         issues.push({
           item: it.name,
           message: `${label}을 1${it.unit}에 ${per}g으로 잡았는데 식약처 1인분 참고량은 ${portion}g입니다. 실제로 먹는 상태(조리 후) 1${it.unit} 중량이 맞는지 다시 확인하세요.`,

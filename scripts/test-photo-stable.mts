@@ -9,6 +9,7 @@ import { cachedAnswer, photoKey, rememberAnswer } from "../lib/photoCache";
 
 // 1) 비슷하게 본 양은 같은 단계로, 크게 다른 양은 다른 단계로
 assert.deepEqual([180, 200, 215].map((g) => roundPhotoGrams(g, 200)), [200, 200, 200]);
+assert.deepEqual([380, 500, 600].map((g) => roundPhotoGrams(g, 400)), [400, 400, 400]); // 한 그릇은 DB 1인분으로
 assert.equal(roundPhotoGrams(95, 200), 100);
 assert.equal(roundPhotoGrams(620, 200), 600);
 assert.equal(roundPhotoGrams(10, 200), 10); // 한 입은 1인분 단계로 부풀리지 않음
