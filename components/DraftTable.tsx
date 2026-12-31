@@ -198,7 +198,7 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
     <span
       title={
         db
-          ? `${origin ? `${origin.short} 식품영양 DB` : source.product ? "식약처 가공식품 DB" : "식약처 식품영양성분 DB"}: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.products ? ` · 같은 종류 제품 ${source.products}개의 중앙값` : source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
+          ? `${origin ? `${origin.short} 식품영양 DB` : source.dose ? "식약처 건강기능식품 DB" : source.product ? "식약처 가공식품 DB" : "식약처 식품영양성분 DB"}: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.products ? ` · 같은 종류 제품 ${source.products}개의 중앙값` : source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
           : "DB에서 맞는 음식을 못 찾아 AI가 추정한 값"
       }
       className={`mr-1 cursor-help rounded px-1 text-[10px] ${
@@ -220,6 +220,7 @@ export function DbSourceNote({ items }: { items: FoodItem[] }) {
   })).filter((u) => u.names.length);
   const db = items.flatMap((i) => (i.source?.type === "db" && !i.source.origin ? [i.source] : []));
   const kinds = [...new Map(db.flatMap((s) => (s.products ? [[s.code, s] as const] : []))).values()];
+  const supplements = [...new Map(db.flatMap((s) => (s.dose && !s.products ? [[s.code, s] as const] : []))).values()];
   if (!used.length && !db.length) return null;
   return (
     <p className="text-xs break-words text-gray-500">
@@ -230,6 +231,11 @@ export function DbSourceNote({ items }: { items: FoodItem[] }) {
           <br />
         </>
       )}
+      {supplements.map((s) => (
+        <span key={s.code} className="block">
+          💊 {s.name} {s.dose} 기준 신고 함량: {s.nutrients ?? "비타민·무기질 함량이 DB에 없어요"}
+        </span>
+      ))}
       출처:{" "}
       {db.length > 0 && `${KFCDB.notice} (${KFCDB.noticeEn})`}
       {db.length > 0 && used.length > 0 && " · "}

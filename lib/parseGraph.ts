@@ -3,7 +3,7 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { scaleFood, type Food } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
-import { packGrams } from "./processedFoodDb";
+import { doses, packGrams } from "./processedFoodDb";
 import { structuredModel } from "./llm";
 import { renamedItems, unrelated } from "./renamed";
 import { tracedNode } from "./trace";
@@ -37,6 +37,7 @@ const RULES = `당신은 한국 식단 영양 분석가입니다.
 - world_query는 그 나라 글자로 적습니다: 일본 음식은 한자 표기, 전부 히라가나로 풀어 쓴 표기, 일부만 가나로 쓴 표기를 모두(일본 자료는 어려운 한자만 가나로 바꿔 적은 이름이 많음), 대만·중국 음식은 번체자, 그 밖은 영어. 표기나 이름이 여러 가지면 나눠서 적습니다.
 - 처음 보는 이름은 일본어·중국어 발음을 한글로 옮긴 것일 수 있습니다. 비슷한 글자의 다른 음식으로 바꾸지 말고, 발음에 맞는 외국 음식을 먼저 떠올립니다. name에는 그 이름을 그대로 쓰고 비슷한 한식 이름을 괄호로 덧붙이지 않습니다.
 - product_query는 포장해서 파는 가공식품(과자, 음료, 라면, 두유, 가공유, 빙과, 즉석식품 등)일 때만 적습니다. 카페·식당 메뉴, 집에서 만든 음식, 과일·고기 같은 원재료는 빈 배열입니다. 중량을 말하지 않았으면 product_grams는 그 제품 한 봉지·한 캔·한 개의 실제 포장 중량으로 잡습니다.
+- 영양제·건강기능식품·단백질 보충제도 음식처럼 항목으로 넣고 product_query를 적습니다. quantity와 unit은 먹은 개수입니다(정·캡슐·포·스쿱). 약국 의약품은 음식이 아닙니다.
 - 음식이 아닌 입력은 items를 빈 배열로 둡니다.`;
 
 const TEXT_PROMPT = `${RULES}
@@ -54,7 +55,7 @@ const IMAGE_PROMPT = `${RULES}
 export type ParseInput = { text?: string; image?: string };
 
 const AMOUNT_ONLY = /^[\d.,/~]+(g|kg|mg|ml|l|cc|그램|킬로|리터|개|인분|그릇|공기|컵|잔|조각|봉지|접시|캔|병|줄|장|큰술|스푼)?$/i;
-const ZERO_KCAL = /물|생수|탄산수|아메리카노|블랙\s*커피|에스프레소|녹차|보리차|옥수수수염차|제로|다이어트/;
+const ZERO_KCAL = /비타민|유산균|영양제|마그네슘|아연|칼슘|철분|루테인|엽산|비오틴|물|생수|탄산수|아메리카노|블랙\s*커피|에스프레소|녹차|보리차|옥수수수염차|제로|다이어트/;
 const ALCOHOL = /소주|맥주|와인|막걸리|위스키|하이볼|사케|청주|칵테일|보드카|고량주/;
 
 // ── 영양정보 검사: 누락된 음식, 0이거나 불가능한 값
@@ -218,6 +219,12 @@ function productAmount(it: FoodItem, food: Food, asSold: number): number {
   return r1(packGrams(food, total / it.quantity) * it.quantity);
 }
 
+// 영양제는 알·포 개수로 계산 (한 알 무게를 AI가 짐작한 값은 쓰지 않음). 중량을 직접 적었으면 그대로
+function supplementAmount(it: FoodItem, food: Food): number {
+  if (/\d\s*(g|그램)(?![a-z])/i.test(it.original) || /^(g|그램)$/i.test(it.unit)) return it.grams;
+  return food.base * doses(food, it.quantity > 0 ? it.quantity : 1, it.unit);
+}
+
 export function makeGround(picker: Picker) {
   return async function ground(state: State): Promise<Partial<State>> {
     const items = state.items ?? [];
@@ -241,13 +248,14 @@ export function makeGround(picker: Picker) {
           ? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "")
           : undefined;
       const food = exact ?? pick;
-      if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
-      const product = food.kind === "가공식품";
-      const grams = product ? productAmount(it, food, state.products?.[i]?.grams ?? 0) : it.grams;
+      if (!food || food.kcal === null || (it.grams <= 0 && food.kind !== "건강기능식품")) return { ...it, source: { type: "ai" as const } };
+      const supplement = food.kind === "건강기능식품";
+      const product = food.kind === "가공식품" || supplement;
+      const grams = supplement ? supplementAmount(it, food) : product ? productAmount(it, food, state.products?.[i]?.grams ?? 0) : it.grams;
       const v = scaleFood(food, grams);
       return {
         ...it,
-        grams,
+        grams: supplement ? Math.round(grams * 100) / 100 : grams,
         // 업체 메뉴는 탄수화물·지방이 비어 있는 경우가 많아, 빈 성분만 AI 추정값을 유지
         calories: Math.round(v.calories ?? it.calories),
         carbs_g: r1(v.carbs_g ?? it.carbs_g),
@@ -262,6 +270,8 @@ export function makeGround(picker: Picker) {
           ...(food.merged ? { merged: food.merged } : {}),
           ...(food.portion ? { portion: food.portion } : {}),
           ...(product ? { product: true as const } : {}),
+          ...(food.dose ? { dose: food.dose } : {}),
+          ...(food.nutrients ? { nutrients: food.nutrients } : {}),
           ...(food.products ? { products: food.products } : {}),
         },
       };

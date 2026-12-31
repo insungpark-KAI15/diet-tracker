@@ -7,7 +7,7 @@ import { KFCDB } from "../lib/foodOrigins";
 import { candidateLine, initialCandidates } from "../lib/grounding";
 import { setFakeLLM } from "../lib/llm";
 import { buildParseGraph, checkFoodItems, makeGround, runParseGraph } from "../lib/parseGraph";
-import { kindMedian, packGrams, productByName, searchProducts } from "../lib/processedFoodDb";
+import { doses, kindMedian, packGrams, productByName, searchProducts } from "../lib/processedFoodDb";
 
 // 1) 자료: 칸 수, 있을 수 있는 값, 원본과 같은 값 (엑셀에서 직접 확인한 값)
 const lines = gunzipSync(readFileSync("data/foods-processed.tsv.gz")).toString("utf8").split("\n");
@@ -91,6 +91,31 @@ assert.deepEqual([items[1].grams, items[1].calories], [30, 155]); // 중량을 �
 const src = items[2].source;
 assert.ok(src?.type === "db" && src.product && src.products! > 100);
 assert.ok(!("product_query" in items[0]) || items[0].product_query === undefined);
+
+// 6-2) 건강기능식품: 100g으로 적힌 자료도 1회분 값, 1회분이 2정이면 1정은 절반, 함량 표시
+const centrum = productByName("센트룸포맨(50정)")!;
+assert.deepEqual([centrum.kind, centrum.dose, centrum.kcal], ["건강기능식품", "1정", 5]);
+assert.match(centrum.nutrients!, /비타민 C 150mg/);
+assert.equal(productByName("인사탄")?.base, 1.5); // 원자료: 100000mg, 1정 1500mg, 5kcal
+assert.equal(doses({ ...centrum, dose: "2정" }, 1, "정"), 0.5);
+assert.equal(doses({ ...centrum, dose: "2정" }, 1, "회"), 1);
+for (const [q, group] of [["비타민C", "비타민 C"], ["오메가3", "EPA 및 DHA 함유 유지"], ["유산균", "프로바이오틱스"], ["프로틴", "단백질"]] as const) {
+  const k = kindMedian(q)!;
+  assert.deepEqual([k.kind, k.group, k.dose], ["건강기능식품", group, "1회분"], q);
+}
+assert.equal(kindMedian("두유")!.kind, "가공식품");
+setFakeLLM(() => ({
+  people: 1,
+  items: [item("센트룸 포맨", "센트룸포맨2정", "정", 0, ["센트룸 포맨"], 0), item("프로틴", "프로틴1", "스쿱", 30, ["프로틴"], 30)].map((x, i) =>
+    i ? x : { ...x, quantity: 2 },
+  ),
+}));
+const pills = await runParseGraph({ text: "센트룸포맨2정 프로틴1" }, buildParseGraph(checkFoodItems, makeGround(async () => [centrum, kindMedian("프로틴")])));
+assert.equal(pills.items[0].calories, 10);
+assert.ok(pills.items[1].calories > 80 && pills.items[1].calories < 200, String(pills.items[1].calories));
+const pill = pills.items[0].source;
+assert.ok(pill?.type === "db" && pill.dose === "1정" && pill.nutrients);
+assert.equal(pills.issues.length, 0);
 
 // 7) 식약처가 요구한 출처 표기가 이용 조건 문서와 README에 그대로 있음
 for (const f of ["data/DATA_LICENSES.md", "README.md"]) {

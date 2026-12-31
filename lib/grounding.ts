@@ -28,10 +28,11 @@ export const PICK_RULES = `음식마다 식약처 식품영양성분 DB 후보 �
 - [일본]·[미국]·[대만] 표시는 해외 공공 DB 후보입니다. 식약처 후보에 이름이 같은 음식이 있으면 식약처 것을 고릅니다. 식약처 후보가 재료나 조리법만 비슷한 한식·다른 음식이고 해외 후보에 바로 그 음식이 있으면 해외 후보를 고릅니다. 입력이 외국 이름을 소리대로 적은 것이면 그 이름의 해외 후보가 우선이고, 이름 뒤 괄호의 한국어 풀이는 짐작이니 따르지 않습니다. 해외 후보도 같은 음식이어야 하고, 이름의 뜻을 원어로 확인합니다. 세부 종류를 모르면 기본 항목(NFS 등)을 고릅니다. 음식 이름이 아니라 넓은 분류인 항목은 고르지 않습니다(우육면 → Soup, noodle, NFS ✗ / 부리토 → Burrito, NFS ○).
 - [제품] 표시는 포장해서 파는 가공식품입니다. 사용자가 제품 이름을 말했으면(새우깡, 신라면) 다른 후보보다 그 제품을 고릅니다. 맛이나 크기를 말하지 않았으면 덧붙은 말이 없는 기본 제품을 고르고, 제로·저당은 말했을 때만 고릅니다.
 - 제품 이름 없이 종류만 말했으면(두유, 사이다, 과자) 특정 업체의 [제품]을 고르지 않습니다. 식약처 후보에 바로 그 음식이 있으면 그것을, 없으면 [제품 n개 중간값] 항목을 고릅니다.
+- [영양제] 표시는 건강기능식품입니다. [제품]과 같은 방법으로 고르고, 사용자가 영양제나 단백질 보충제를 말했을 때만 고릅니다. 일반 음식에는 고르지 않습니다.
 - 모든 음식에 대해 index와 code를 주세요.`;
 
 export const candidateLine = (f: Food) =>
-  `  - code=${f.code} | ${f.origin ? `[${ORIGIN_INFO[f.origin].country}] ` : f.products ? `[제품 ${f.products}개 중간값] ` : f.kind === "가공식품" ? "[제품] " : ""}${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | 100${f.unit ?? "g"}당 ${f.kcal ?? "?"}kcal${f.portion ? ` | 1인분 ${f.portion}g` : ""}`;
+  `  - code=${f.code} | ${f.origin ? `[${ORIGIN_INFO[f.origin].country}] ` : f.products ? `[${f.dose ? "영양제" : "제품"} ${f.products}개 중간값] ` : f.kind === "가공식품" ? "[제품] " : f.kind === "건강기능식품" ? "[영양제] " : ""}${f.name}${f.brand ? ` (${f.brand})` : ""} | ${f.kind} | ${f.dose ? `${f.dose}당` : `100${f.unit ?? "g"}당`} ${f.kcal ?? "?"}kcal${f.portion ? ` | 1인분 ${f.portion}g` : ""}`;
 
 export const itemHeader = (it: PickItem, i: number) => `[${i}] ${it.name} (입력: ${it.original}, ${it.grams}g)`;
 

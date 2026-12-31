@@ -6,9 +6,10 @@ import { normalize, type Food } from "./foodDb";
 /*
  * 식약처 가공식품 DB (data/foods-processed.tsv.gz, scripts/build-processed-food-db.py 로 생성)
  * 포장해서 파는 제품 약 32만 개. 값은 100g(음료는 100ml)당, 포장된 상태 그대로입니다(라면은 끓이기 전).
+ * 건강기능식품(data/supplements.tsv.gz, scripts/build-supplement-db.py)도 같은 칸 순서라 함께 찾습니다. 값은 1회분(1정·2캡슐)당.
  * 양이 많아 음식 DB(foodDb.ts)와 따로 두고, 포장 제품을 입력했을 때만 읽습니다. 서버에서만 씁니다.
  */
-type Row = string[]; // 코드 이름 업체 종류 단위 열량 단백질 지방 탄수화물 당류 식이섬유 나트륨 포장중량들 1회섭취참고량 합친수
+type Row = string[]; // 코드 이름 업체 종류 단위 열량 단백질 지방 탄수화물 당류 식이섬유 나트륨 포장중량들 1회섭취참고량(건강기능식품은 1회분 중량) 합친수 [1회분 표기, 비타민·무기질]
 
 type Db = {
   lines: string[]; // 한 줄 = 제품 하나. 칸을 미리 나누면 메모리를 수백 MB 써서, 필요할 때만 나눔
@@ -23,8 +24,10 @@ const gram = (s: string, i: number) => s.charCodeAt(i) * 65536 + s.charCodeAt(i 
 
 function load(): Db {
   if (cache) return cache;
-  const file = path.join(process.cwd(), "data", "foods-processed.tsv.gz");
-  const lines = gunzipSync(readFileSync(file)).toString("utf8").split("\n");
+  const lines = [
+    path.join(process.cwd(), "data", "foods-processed.tsv.gz"),
+    path.join(process.cwd(), "data", "supplements.tsv.gz"),
+  ].flatMap((file) => gunzipSync(readFileSync(file)).toString("utf8").split("\n"));
   const keys: string[] = [];
   const groups: string[] = [];
   const names = new Map<string, string>(); // 같은 종류 이름은 문자열 하나를 같이 씀
@@ -55,17 +58,18 @@ function load(): Db {
   return cache;
 }
 
+const isSupplement = (id: number) => load().lines[id].startsWith("F");
 const num = (s: string) => (s === "" ? null : Number(s));
 
 function toFood(r: Row): Food {
   return {
     code: r[0],
-    kind: "가공식품",
+    kind: r[15] ? "건강기능식품" : "가공식품",
     name: r[1],
     category: "",
     group: r[3],
     brand: r[2],
-    base: 100,
+    base: r[15] ? Number(r[13]) : 100,
     serving: num(r[13]),
     weight: null,
     kcal: num(r[5]),
@@ -77,6 +81,8 @@ function toFood(r: Row): Food {
     sodium: num(r[11]),
     unit: r[4] === "ml" ? "ml" : "g",
     ...(r[12] ? { packs: r[12].split(",").map(Number) } : {}),
+    ...(r[15] ? { dose: r[15] } : {}),
+    ...(r[16] ? { nutrients: r[16].replaceAll("|", " · ") } : {}),
   };
 }
 
@@ -147,6 +153,26 @@ export function searchProducts(queries: string[], k = 6): Food[] {
     .map(([id]) => toFood(row(id)));
 }
 
+// 영양제를 부르는 말 → 식약처 종류 이름
+const SUPPLEMENT_KINDS: Record<string, string> = {
+  오메가3: "EPA 및 DHA 함유 유지",
+  유산균: "프로바이오틱스",
+  프로틴: "단백질",
+  프로틴파우더: "단백질",
+  단백질보충제: "단백질",
+  단백질쉐이크: "단백질",
+  단백질파우더: "단백질",
+  종합비타민: "복합제품(영양소)",
+  멀티비타민: "복합제품(영양소)",
+  루테인: "마리골드꽃추출물",
+  밀크씨슬: "밀크씨슬 추출물",
+  프로폴리스: "프로폴리스추출물",
+  코큐텐: "코엔자임Q10",
+  철분: "철",
+  msm: "엠에스엠",
+  가르시니아: "가르시니아캄보지아 추출물",
+};
+
 export const MIN_KIND = 5; // 이보다 적으면 "보통 값"이라 하기 어려움
 const NUTRIENT_COLS = [5, 6, 7, 8, 9, 10, 11];
 const median = (xs: number[]) => {
@@ -163,7 +189,7 @@ const kinds = new Map<string, Food | undefined>();
  */
 export function kindMedian(name: string): Food | undefined {
   const q = normalize(name);
-  if (q.length < 2 || !/^[가-힣]+$/.test(q)) return undefined;
+  if (q.length < 2 || !/^([가-힣]+[a-z]?\d*|msm)$/.test(q)) return undefined;
   if (kinds.has(q)) return kinds.get(q);
   const { keys, groups } = load();
   const light = LIGHT.test(q);
@@ -173,12 +199,16 @@ export function kindMedian(name: string): Food | undefined {
     for (const id of ids) n.set(groups[id], (n.get(groups[id]) ?? 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
   };
-  let ids = groups.flatMap((g, id) => (normalize(g) === q && usable(id) ? [id] : []));
+  const group = normalize(SUPPLEMENT_KINDS[q] ?? q);
+  const inGroup = groups.flatMap((g, id) => (normalize(g) === group && usable(id) ? [id] : []));
+  // 이름이 같은 종류가 양쪽에 있으면 식품 먼저. 별칭은 영양제만
+  const foodIds = SUPPLEMENT_KINDS[q] ? [] : inGroup.filter((id) => !isSupplement(id));
+  let ids = foodIds.length >= MIN_KIND ? foodIds : inGroup.filter(isSupplement);
   if (ids.length < MIN_KIND) {
-    ids = [...overlap(q).keys()].filter((id) => keys[id].endsWith(q) && usable(id));
+    ids = [...overlap(q).keys()].filter((id) => keys[id].endsWith(q) && usable(id) && !isSupplement(id));
     // 이름이 딱 그 낱말인 제품이 있으면 그 제품의 종류로 (콜라 → 탄산음료. "…쇼콜라" 빵이 더 많아도)
-    const group = most(ids.filter((id) => keys[id] === q)) ?? most(ids);
-    ids = ids.filter((id) => groups[id] === group);
+    const common = most(ids.filter((id) => keys[id] === q)) ?? most(ids);
+    ids = ids.filter((id) => groups[id] === common);
   }
   let rows = ids.map(row);
   // 100g당과 100ml당을 섞지 않고 많은 쪽만
@@ -186,22 +216,24 @@ export function kindMedian(name: string): Food | undefined {
   rows = ml.length * 2 >= rows.length ? ml : rows.filter((r) => r[4] !== "ml");
   let food: Food | undefined;
   if (rows.length >= MIN_KIND) {
+    const supplement = !!rows[0][15];
     const col = (c: number) => rows.map((r) => num(r[c])).filter((v): v is number => v !== null);
     const v = NUTRIENT_COLS.map((c) => (col(c).length >= MIN_KIND ? Math.round(median(col(c)) * 100) / 100 : null));
     const [kcal, protein, fat, carbs, sugar, fiber, sodium] = v;
     food = {
       code: `PK-${q}`,
-      kind: "가공식품",
+      kind: supplement ? "건강기능식품" : "가공식품",
       name: name.trim(),
       category: "",
       group: rows[0][3],
       brand: "",
-      base: 100,
+      base: supplement ? median(rows.map((r) => Number(r[13]))) : 100,
       serving: num(rows[0][13]),
       weight: null,
       ...{ kcal, protein, fat, carbs, sugar, fiber, sodium },
       unit: rows[0][4] === "ml" ? "ml" : "g",
       products: rows.length,
+      ...(supplement ? { dose: "1회분" } : {}),
     };
   }
   if (kinds.size > 500) kinds.clear();
@@ -235,4 +267,11 @@ export function packGrams(food: Food, perUnit: number): number {
   if (near) return near;
   // 라면을 끓인 무게(550g)로 적은 경우처럼 추정이 크게 다를 때. 상자·묶음 포장(큰 값)에는 맞추지 않음
   return packs.length === 1 && packs[0] <= 250 && perUnit > packs[0] ? packs[0] : perUnit;
+}
+
+/** 건강기능식품을 몇 회분 먹었는지. 1회분이 2정인 제품을 1정 먹었으면 0.5 */
+export function doses(food: Food, quantity: number, unit: string): number {
+  const n = parseFloat(food.dose ?? "") || 1;
+  if (/회|번|인분|일분/.test(unit) || food.dose === "1회분") return quantity;
+  return quantity / n;
 }
