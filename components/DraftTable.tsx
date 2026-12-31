@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { emptyDraft, unitOptions, withNutrient, withQuantity, withUnit, type DraftItem } from "@/lib/draft";
-import { ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
+import { KFCDB, ORIGIN_INFO, ORIGINS } from "@/lib/foodOrigins";
 import type { FoodItem, FoodSource, ParseCheck } from "@/lib/schema";
 import { NumInput } from "./NumInput";
 import { traceText } from "@/lib/traceFormat";
@@ -198,7 +198,7 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
     <span
       title={
         db
-          ? `${origin ? `${origin.short} 식품영양 DB` : "식약처 식품영양성분 DB"}: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
+          ? `${origin ? `${origin.short} 식품영양 DB` : source.product ? "식약처 가공식품 DB" : "식약처 식품영양성분 DB"}: ${source.name}${source.brand ? ` (${source.brand})` : ""}${source.products ? ` · 같은 종류 제품 ${source.products}개의 중앙값` : source.merged ? ` · 자료 ${source.merged}개 평균` : ` · ${source.code}`}`
           : "DB에서 맞는 음식을 못 찾아 AI가 추정한 값"
       }
       className={`mr-1 cursor-help rounded px-1 text-[10px] ${
@@ -212,16 +212,27 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
   );
 }
 
-// 해외 공공 DB 값을 쓴 음식의 출처를 글로 표시 (휴대폰에서는 배지 설명을 볼 수 없고, 출처 표기가 이용 조건)
-export function WorldSourceNote({ items }: { items: FoodItem[] }) {
+// 공공 DB 값을 쓴 음식의 출처를 글로 표시 (휴대폰에서는 배지 설명을 볼 수 없고, 출처 표기가 이용 조건)
+export function DbSourceNote({ items }: { items: FoodItem[] }) {
   const used = ORIGINS.map((o) => ({
     o,
     names: [...new Set(items.flatMap((i) => (i.source?.type === "db" && i.source.origin === o ? [i.source.name] : [])))],
   })).filter((u) => u.names.length);
-  if (!used.length) return null;
+  const db = items.flatMap((i) => (i.source?.type === "db" && !i.source.origin ? [i.source] : []));
+  const kinds = [...new Map(db.flatMap((s) => (s.products ? [[s.code, s] as const] : []))).values()];
+  if (!used.length && !db.length) return null;
   return (
-    <p className="text-xs text-gray-500">
+    <p className="text-xs break-words text-gray-500">
+      {kinds.length > 0 && (
+        <>
+          {kinds.map((s) => `${s.name}: 제품 이름이 없어 같은 종류 제품 ${s.products!.toLocaleString()}개의 중앙값으로 계산했어요. `)}
+          제품 이름을 적으면 그 제품 값으로 계산해요.
+          <br />
+        </>
+      )}
       출처:{" "}
+      {db.length > 0 && `${KFCDB.notice} (${KFCDB.noticeEn})`}
+      {db.length > 0 && used.length > 0 && " · "}
       {used.map(({ o, names }, i) => (
         <span key={o}>
           {i > 0 && " · "}

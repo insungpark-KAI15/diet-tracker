@@ -8,7 +8,7 @@ import { renamedItems } from "../lib/renamed";
 import type { FoodItem } from "../lib/schema";
 
 const item = (original: string, name: string, world_query: string[] = []) => ({
-  name, original, quantity: 1, unit: "개", grams: 50, calories: 100, carbs_g: 10, protein_g: 6, fat_g: 4, db_query: [], world_query,
+  name, original, quantity: 1, unit: "개", grams: 50, calories: 100, carbs_g: 10, protein_g: 6, fat_g: 4, db_query: [], world_query, product_query: [], product_grams: 0,
 });
 const flagged = (original: string, name: string) => renamedItems([item(original, name) as FoodItem]).length > 0;
 

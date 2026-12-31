@@ -1,8 +1,9 @@
 import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
-import { scaleFood } from "./foodDb";
+import { scaleFood, type Food } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
+import { packGrams } from "./processedFoodDb";
 import { structuredModel } from "./llm";
 import { renamedItems, unrelated } from "./renamed";
 import { tracedNode } from "./trace";
@@ -35,6 +36,7 @@ const RULES = `당신은 한국 식단 영양 분석가입니다.
 - world_query는 외국에서 온 요리·식품이면 꼭 적습니다. 외국식 빵·과자·젤리·음료·절임·가공품도 포함하고, 한국에서 흔히 먹는 것이어도 적습니다. 한식과 일반 식재료는 빈 배열입니다.
 - world_query는 그 나라 글자로 적습니다: 일본 음식은 한자 표기, 전부 히라가나로 풀어 쓴 표기, 일부만 가나로 쓴 표기를 모두(일본 자료는 어려운 한자만 가나로 바꿔 적은 이름이 많음), 대만·중국 음식은 번체자, 그 밖은 영어. 표기나 이름이 여러 가지면 나눠서 적습니다.
 - 처음 보는 이름은 일본어·중국어 발음을 한글로 옮긴 것일 수 있습니다. 비슷한 글자의 다른 음식으로 바꾸지 말고, 발음에 맞는 외국 음식을 먼저 떠올립니다. name에는 그 이름을 그대로 쓰고 비슷한 한식 이름을 괄호로 덧붙이지 않습니다.
+- product_query는 포장해서 파는 가공식품(과자, 음료, 라면, 두유, 가공유, 빙과, 즉석식품 등)일 때만 적습니다. 카페·식당 메뉴, 집에서 만든 음식, 과일·고기 같은 원재료는 빈 배열입니다. 중량을 말하지 않았으면 product_grams는 그 제품 한 봉지·한 캔·한 개의 실제 포장 중량으로 잡습니다.
 - 음식이 아닌 입력은 items를 빈 배열로 둡니다.`;
 
 const TEXT_PROMPT = `${RULES}
@@ -145,6 +147,7 @@ const ParseState = Annotation.Root({
   items: Annotation<FoodItem[] | null>,
   queries: Annotation<string[][]>, // 항목별 DB 검색어 (analyze → ground)
   worldQueries: Annotation<string[][]>, // 외국 음식의 원어 이름 (해외 DB 검색용)
+  products: Annotation<{ queries: string[]; grams: number }[]>, // 포장 제품 이름과 포장 상태 중량 (가공식품 DB용)
   people: Annotation<number>, // 사진이 여러 명 상차림이면 추정 인원 (화면에서 1인분으로 나눔)
   person: Annotation<boolean>, // 사진에 얼굴이 보임 (모으기에서 제외). 모르면 true
   attempt: Annotation<number>,
@@ -190,9 +193,10 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
   }
   const { items, people, person } = await structuredModel(parseResultSchema, "record_nutrition").invoke(messages);
   return {
-    items: items.map((it) => ({ ...it, db_query: undefined, world_query: undefined, source: { type: "ai" as const } })),
+    items: items.map((it) => ({ ...it, db_query: undefined, world_query: undefined, product_query: undefined, product_grams: undefined, source: { type: "ai" as const } })),
     queries: items.map((it) => it.db_query ?? []),
     worldQueries: items.map((it) => it.world_query ?? []),
+    products: items.map((it) => ({ queries: it.product_query ?? [], grams: it.product_grams ?? 0 })),
     // 글 입력은 이미 먹은 양이라 나누지 않음
     people: state.input.image && people > 1 ? Math.min(Math.round(people), 20) : 1,
     person: state.person || (!!state.input.image && person !== false),
@@ -203,6 +207,16 @@ ${JSON.stringify(state.items.map((it) => ({ ...it, source: undefined })))}
 // ── 노드 2: 식약처 DB 근거 붙이기
 // 음식마다 DB 항목을 고르는 방식(picker)을 바꿔 끼울 수 있음: 고정 파이프라인 / 영양 DB 에이전트
 const r1 = (n: number) => Math.round(n * 10) / 10;
+
+// 가공식품 값은 포장된 상태(라면은 끓이기 전) 기준이라 중량도 그 상태로 맞춤. 중량을 직접 적었으면 그대로
+const EXPLICIT_GRAMS = /\d\s*(g|ml|l|kg|그램|리터)(?![a-z])/i;
+const PACK_UNITS = /봉|개|캔|병|팩|컵|통|곽|포/;
+function productAmount(it: FoodItem, food: Food, asSold: number): number {
+  if (EXPLICIT_GRAMS.test(it.original)) return it.grams;
+  const total = asSold > 0 ? asSold : it.grams;
+  if (it.quantity <= 0 || !PACK_UNITS.test(it.unit)) return total;
+  return r1(packGrams(food, total / it.quantity) * it.quantity);
+}
 
 export function makeGround(picker: Picker) {
   return async function ground(state: State): Promise<Partial<State>> {
@@ -215,6 +229,7 @@ export function makeGround(picker: Picker) {
         grams: it.grams,
         queries: state.queries?.[i] ?? [],
         worldQueries: state.worldQueries?.[i] ?? [],
+        productQueries: state.products?.[i]?.queries ?? [],
       })),
     );
     const next = items.map((it, i) => {
@@ -227,9 +242,12 @@ export function makeGround(picker: Picker) {
           : undefined;
       const food = exact ?? pick;
       if (!food || food.kcal === null || it.grams <= 0) return { ...it, source: { type: "ai" as const } };
-      const v = scaleFood(food, it.grams);
+      const product = food.kind === "가공식품";
+      const grams = product ? productAmount(it, food, state.products?.[i]?.grams ?? 0) : it.grams;
+      const v = scaleFood(food, grams);
       return {
         ...it,
+        grams,
         // 업체 메뉴는 탄수화물·지방이 비어 있는 경우가 많아, 빈 성분만 AI 추정값을 유지
         calories: Math.round(v.calories ?? it.calories),
         carbs_g: r1(v.carbs_g ?? it.carbs_g),
@@ -243,6 +261,8 @@ export function makeGround(picker: Picker) {
           ...(food.brand ? { brand: food.brand } : {}),
           ...(food.merged ? { merged: food.merged } : {}),
           ...(food.portion ? { portion: food.portion } : {}),
+          ...(product ? { product: true as const } : {}),
+          ...(food.products ? { products: food.products } : {}),
         },
       };
     });
@@ -311,6 +331,7 @@ export async function runParseGraph(input: ParseInput, graph = parseGraph) {
     items: null,
     queries: [],
     worldQueries: [],
+    products: [],
     people: 1,
     person: false,
     attempt: 0,

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ConsentCard } from "@/components/Consent";
 import { CoachCard } from "@/components/CoachCard";
 import { DocQaView } from "@/components/DocQaView";
-import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote, WorldSourceNote } from "@/components/DraftTable";
+import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote, DbSourceNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
 import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
@@ -453,7 +453,7 @@ export default function Home() {
                   />
                 )}
                 <DraftTable items={draft} onChange={setDraft} />
-                <WorldSourceNote items={draft} />
+                <DbSourceNote items={draft} />
                 {parseCheck && <ParseCheckNote check={parseCheck} />}
                 <div className="flex items-center justify-between">
                   <span className="text-sm">합계 {sumNutrition(draft).calories} kcal</span>

@@ -59,6 +59,8 @@ setFakeLLM((name, messages) => {
           fat_g: 1,
           db_query: [],
           world_query: [],
+          product_query: [],
+          product_grams: 0,
         },
       ],
       people: 1,

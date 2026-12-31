@@ -1,0 +1,412 @@
+{
+  "about": "포장 제품 평가 세트. 제품: 제품 이름을 적은 입력, 종류: 이름 없이 종류만 적은 입력. 정답은 식약처 가공식품 DB(data/foods-processed.tsv.gz)의 100g(ml)당 값 × 중량이며, 앱을 돌려 보기 전에 정했습니다. 중량을 적지 않은 입력의 정답은 그 제품의 흔한 포장 중량입니다.",
+  "cases": [
+    {
+      "id": "P01",
+      "set": "제품",
+      "input": "새우깡 90g",
+      "expect": [
+        {
+          "token": "새우깡",
+          "food": "새우깡",
+          "maker": "농심",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "set": "제품",
+      "input": "새우깡1",
+      "expect": [
+        {
+          "token": "새우깡",
+          "food": "새우깡",
+          "maker": "농심",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "set": "제품",
+      "input": "신라면1",
+      "expect": [
+        {
+          "token": "신라면",
+          "food": "신라면",
+          "maker": "농심",
+          "grams": 120
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "set": "제품",
+      "input": "진라면매운맛1",
+      "expect": [
+        {
+          "token": "진라면매운맛",
+          "food": "진라면(매운맛)",
+          "maker": "오뚜기",
+          "grams": 120
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "set": "제품",
+      "input": "불닭볶음면1",
+      "expect": [
+        {
+          "token": "불닭볶음면",
+          "food": "불닭볶음면",
+          "maker": "삼양",
+          "grams": 140
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "set": "제품",
+      "input": "신라면컵1",
+      "expect": [
+        {
+          "token": "신라면컵",
+          "food": "신라면컵",
+          "maker": "농심",
+          "grams": 65
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "set": "제품",
+      "input": "육개장사발면1",
+      "expect": [
+        {
+          "token": "육개장사발면",
+          "food": "육개장사발면",
+          "maker": "농심",
+          "grams": 86
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "set": "제품",
+      "input": "허니버터칩 60g",
+      "expect": [
+        {
+          "token": "허니버터칩",
+          "food": "허니버터칩",
+          "maker": "해태",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "set": "제품",
+      "input": "포카칩오리지널1",
+      "expect": [
+        {
+          "token": "포카칩오리지널",
+          "food": "포카칩오리지널",
+          "maker": "오리온",
+          "grams": 66,
+          "accept": [
+            "포카칩 오리지널"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "set": "제품",
+      "input": "칠성사이다 355ml",
+      "expect": [
+        {
+          "token": "칠성사이다",
+          "food": "칠성사이다",
+          "maker": "롯데",
+          "grams": 355
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "set": "제품",
+      "input": "코카콜라 300ml",
+      "expect": [
+        {
+          "token": "코카콜라",
+          "food": "코카콜라",
+          "maker": "코카콜라",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "set": "제품",
+      "input": "바나나맛우유1",
+      "expect": [
+        {
+          "token": "바나나맛우유",
+          "food": "바나나맛우유",
+          "maker": "빙그레",
+          "grams": 240,
+          "accept": [
+            "바나나맛우유(미국)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "set": "제품",
+      "input": "포카리스웨트 500ml",
+      "expect": [
+        {
+          "token": "포카리스웨트",
+          "food": "포카리스웨트",
+          "maker": "동아",
+          "grams": 500
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "set": "제품",
+      "input": "메로나1",
+      "expect": [
+        {
+          "token": "메로나",
+          "food": "메로나",
+          "maker": "빙그레",
+          "grams": 75
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "set": "제품",
+      "input": "햇반1",
+      "expect": [
+        {
+          "token": "햇반",
+          "food": "햇반",
+          "maker": "씨제이",
+          "grams": 210
+        }
+      ]
+    },
+    {
+      "id": "P16",
+      "set": "제품",
+      "input": "빼빼로1",
+      "expect": [
+        {
+          "token": "빼빼로",
+          "food": "빼빼로",
+          "maker": "롯데",
+          "grams": 54
+        }
+      ]
+    },
+    {
+      "id": "P17",
+      "set": "제품",
+      "input": "오예스1",
+      "expect": [
+        {
+          "token": "오예스",
+          "food": "오예스",
+          "maker": "해태",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "P18",
+      "set": "제품",
+      "input": "홈런볼1",
+      "expect": [
+        {
+          "token": "홈런볼",
+          "food": "홈런볼초코",
+          "maker": "해태",
+          "grams": 46
+        }
+      ]
+    },
+    {
+      "id": "P19",
+      "set": "제품",
+      "input": "스팸클래식 100g",
+      "expect": [
+        {
+          "token": "스팸클래식",
+          "food": "스팸클래식",
+          "maker": "씨제이",
+          "grams": 100,
+          "accept": [
+            "스팸®클래식",
+            "스팸클래식L"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P20",
+      "set": "제품",
+      "input": "몬스터에너지1",
+      "expect": [
+        {
+          "token": "몬스터에너지",
+          "food": "몬스터 에너지",
+          "maker": "코카콜라",
+          "grams": 355,
+          "accept": [
+            "몬스터에너지"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P21",
+      "set": "제품",
+      "input": "참붕어싸만코1",
+      "expect": [
+        {
+          "token": "참붕어싸만코",
+          "food": "참붕어싸만코",
+          "maker": "빙그레",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "P22",
+      "set": "제품",
+      "input": "비비고왕교자 200g",
+      "expect": [
+        {
+          "token": "비비고왕교자",
+          "food": "비비고 왕교자",
+          "maker": "씨제이",
+          "grams": 200,
+          "accept": [
+            "비비고왕교자",
+            "신비비고왕교자"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K01",
+      "set": "종류",
+      "input": "두유 190ml",
+      "expect": [
+        {
+          "token": "두유",
+          "food": "두유",
+          "kind": true,
+          "grams": 190
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "set": "종류",
+      "input": "두유1",
+      "expect": [
+        {
+          "token": "두유",
+          "food": "두유",
+          "kind": true,
+          "grams": 190
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "set": "종류",
+      "input": "사이다 355ml",
+      "expect": [
+        {
+          "token": "사이다",
+          "food": "사이다",
+          "kind": true,
+          "grams": 355
+        }
+      ]
+    },
+    {
+      "id": "K04",
+      "set": "종류",
+      "input": "콜라 355ml",
+      "expect": [
+        {
+          "token": "콜라",
+          "food": "콜라",
+          "kind": true,
+          "grams": 355
+        }
+      ]
+    },
+    {
+      "id": "K05",
+      "set": "종류",
+      "input": "감자칩 60g",
+      "expect": [
+        {
+          "token": "감자칩",
+          "food": "감자칩",
+          "kind": true,
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "K06",
+      "set": "종류",
+      "input": "젤리 50g",
+      "expect": [
+        {
+          "token": "젤리",
+          "food": "젤리",
+          "kind": true,
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "K07",
+      "set": "종류",
+      "input": "핫도그 100g",
+      "expect": [
+        {
+          "token": "핫도그",
+          "food": "핫도그",
+          "kind": true,
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "K08",
+      "set": "종류",
+      "input": "비스킷 50g",
+      "expect": [
+        {
+          "token": "비스킷",
+          "food": "비스킷",
+          "kind": true,
+          "grams": 50
+        }
+      ]
+    }
+  ]
+}

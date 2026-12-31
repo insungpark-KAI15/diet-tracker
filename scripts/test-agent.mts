@@ -126,6 +126,8 @@ const firstCode = (messages: BaseMessage[], name: string) =>
             fat_g: 10.6,
             db_query: [],
             world_query: [],
+            product_query: [],
+            product_grams: 0,
           },
         ],
         people: 1,
