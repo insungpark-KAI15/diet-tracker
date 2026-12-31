@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ConsentCard } from "@/components/Consent";
 import { CoachCard } from "@/components/CoachCard";
 import { DocQaView } from "@/components/DocQaView";
-import { DraftTable, MANY_DISHES, ParseCheckNote, SharedMealNote, DbSourceNote } from "@/components/DraftTable";
+import { DraftTable, EstimateNote, MANY_DISHES, ParseCheckNote, SharedMealNote, DbSourceNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
 import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
@@ -17,6 +17,7 @@ import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/l
 import { contribute, type Parsed } from "@/lib/collect";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
+import { cachedAnswer, photoKey, rememberAnswer, type ParseAnswer } from "@/lib/photoCache";
 import { mergeTranscript } from "@/lib/voice";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
 import { macroRange, macroTarget, targetsFor, type Profile } from "@/lib/goal";
@@ -44,6 +45,7 @@ export default function Home() {
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
   const [parseCheck, setParseCheck] = useState<ParseCheck | null>(null);
   // 사진이 여러 명 상차림일 때: AI 추정 인원, 현재 나눈 인원
+  const [samePhoto, setSamePhoto] = useState(false); // 같은 사진이라 저장해 둔 결과를 보여 줌
   const [share, setShare] = useState<{ estimated: number; people: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -93,14 +95,18 @@ export default function Home() {
     const kept = (draft ?? []).filter((d) => d.keep);
     setDraft(kept.length ? kept : null);
     setShare(null);
+    setSamePhoto(false);
     parsed.current = null;
     if (!text.trim() && !photo) return setError("먹은 음식을 입력하거나 사진을 올려 주세요.");
     setLoading(true);
     try {
-      const data = await postJson<{ items: FoodItem[]; people?: number; person?: boolean; check?: ParseCheck }>("/api/parse", {
-        text: text.trim() || undefined,
-        image: photo ?? undefined,
-      });
+      const key = photo ? await photoKey(photo, text).catch(() => null) : null;
+      const before = key ? cachedAnswer(key) : undefined;
+      const data =
+        before ??
+        (await postJson<ParseAnswer>("/api/parse", { text: text.trim() || undefined, image: photo ?? undefined }));
+      if (key && !before) rememberAnswer(key, data);
+      setSamePhoto(!!before);
       const drafts = draftsFromParse(data.items, data.check);
       const people = data.people ?? 1;
       parsed.current = { input: text.trim(), photo, people, person: data.person !== false, items: data.items };
@@ -453,6 +459,12 @@ export default function Home() {
                   />
                 )}
                 <DraftTable items={draft} onChange={setDraft} />
+                <EstimateNote items={draft} />
+                {samePhoto && (
+                  <p className="text-xs text-gray-500">
+                    📷 전에 분석한 사진과 같아서 그때 결과를 그대로 보여 드려요. 음식이 다르면 메모에 이름을 적고 다시 분석해 주세요.
+                  </p>
+                )}
                 <DbSourceNote items={draft} />
                 {parseCheck && <ParseCheckNote check={parseCheck} />}
                 <div className="flex items-center justify-between">

@@ -10,6 +10,7 @@ const TESTS = [
   "test-agent", // 영양 DB 에이전트 도구 호출 루프
   "test-world-food", // 해외 공공 DB: 검색, 우선순위, 출처 표기
   "test-processed-food", // 가공식품 DB: 제품 검색, 종류별 중앙값, 포장 중량, 출처 표기
+  "test-photo-stable", // 사진: 양 단계 맞추기, 같은 사진은 같은 결과
   "test-renamed", // 다른 음식으로 바꿔 읽으면 되묻기
   "test-docs", // 영양 문서 Q&A: 검색, 자료 없음, 인용 확인, 평가 실패 시 보류
   "test-limit", // 하루 사용 한도, 공개 설정

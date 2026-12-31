@@ -1,5 +1,6 @@
 import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { roundPhotoGrams } from "./amount";
 import { scaleFood, type Food } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
@@ -47,6 +48,8 @@ const TEXT_PROMPT = `${RULES}
 
 const IMAGE_PROMPT = `${RULES}
 - 사용자가 식사 사진을 보냅니다. 사진 속 음식을 각각 식별하고, 그릇 크기와 양을 보고 실제 먹은 양을 추정합니다.
+- 사진에서는 음식 이름과 양을 정하는 것이 가장 중요합니다. 영양값은 식약처 DB에서 다시 계산합니다.
+- name과 db_query 첫 번째는 식약처 DB에 있을 법한 가장 일반적인 요리 이름 하나로 씁니다(스파게티, 닭볶음, 무국). 사진으로 확실하지 않은 양념·재료·조리법을 덧붙이거나 여러 이름을 이어 붙이지 않습니다. 비슷한 요리 중 무엇인지 애매하면 한국에서 더 흔한 이름을 고릅니다.
 - original에는 사진에서 본 모습을 짧게 씁니다(예: "흰 쌀밥 한 공기", "계란후라이 2개").
 - 사용자가 메모를 함께 보내면 메모 내용(음식 이름, 양)을 사진보다 우선합니다.
 - 여러 명이 함께 먹는 상차림이면 people에 인원을 추정합니다(밥그릇·국그릇·수저 수, 같은 메뉴가 몇 그릇인지 참고). 항목의 quantity와 grams는 사진에 보이는 전체 양으로 적고 나누지 않습니다. 한 사람 식사면 1. 메모에 인원("혼자", "셋이서")이 있으면 그것을 따릅니다.
@@ -59,7 +62,7 @@ const ZERO_KCAL = /비타민|유산균|영양제|마그네슘|아연|칼슘|철�
 const ALCOHOL = /소주|맥주|와인|막걸리|위스키|하이볼|사케|청주|칵테일|보드카|고량주/;
 
 // ── 영양정보 검사: 누락된 음식, 0이거나 불가능한 값
-export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
+export function checkFoodItems(items: FoodItem[], text?: string, photo = false): FoodIssue[] {
   const issues: FoodIssue[] = [];
 
   // 텍스트 입력이면 토큰마다 결과에 대응하는 항목이 있어야 함
@@ -93,7 +96,8 @@ export function checkFoodItems(items: FoodItem[], text?: string): FoodIssue[] {
     const explicitGrams = /\d\s*(g|ml|kg|그램)/i.test(it.original);
     if (portion && !explicitGrams && it.quantity > 0 && it.grams > 0 && servingUnit(it)) {
       const per = Math.round(it.grams / it.quantity);
-      if (per < portion * PORTION_MIN || per > portion * PORTION_MAX) {
+      // 식판·반찬은 1인분보다 적게 담긴 것이 보통이라, 사진에서는 적다고 되묻지 않음
+      if ((per < portion * PORTION_MIN && !photo) || per > portion * PORTION_MAX) {
         issues.push({
           item: it.name,
           message: `${label}을 1${it.unit}에 ${per}g으로 잡았는데 식약처 1인분 참고량은 ${portion}g입니다. 실제로 먹는 상태(조리 후) 1${it.unit} 중량이 맞는지 다시 확인하세요.`,
@@ -239,6 +243,8 @@ export function makeGround(picker: Picker) {
         productQueries: state.products?.[i]?.queries ?? [],
       })),
     );
+    // 사진의 양은 어림이라 정해진 단계로 맞춤. 메모에 중량을 적었으면 그대로
+    const fromPhoto = !!state.input.image && !EXPLICIT_GRAMS.test(state.input.text ?? "");
     const next = items.map((it, i) => {
       // 고르는 쪽이 비워 두었거나 입력과 이름이 무관한 식약처 항목(뉴서빙 → 페이스트리)을 골랐는데,
       // 분석 단계가 첫 번째로 적은 원어 이름과 똑같은 해외 항목이 있으면 그것을 씀 (牛舌餅처럼 글자 뜻이 엉뚱해 보이는 경우)
@@ -248,10 +254,23 @@ export function makeGround(picker: Picker) {
           ? worldFoodByExactName(state.worldQueries?.[i]?.[0] ?? "")
           : undefined;
       const food = exact ?? pick;
-      if (!food || food.kcal === null || (it.grams <= 0 && food.kind !== "건강기능식품")) return { ...it, source: { type: "ai" as const } };
+      if (!food || food.kcal === null || (it.grams <= 0 && food.kind !== "건강기능식품")) {
+        const g = fromPhoto ? roundPhotoGrams(it.grams) : it.grams;
+        const f = it.grams > 0 ? g / it.grams : 1;
+        return {
+          ...it,
+          grams: g,
+          calories: Math.round(it.calories * f),
+          carbs_g: r1(it.carbs_g * f),
+          protein_g: r1(it.protein_g * f),
+          fat_g: r1(it.fat_g * f),
+          source: { type: "ai" as const },
+        };
+      }
       const supplement = food.kind === "건강기능식품";
       const product = food.kind === "가공식품" || supplement;
-      const grams = supplement ? supplementAmount(it, food) : product ? productAmount(it, food, state.products?.[i]?.grams ?? 0) : it.grams;
+      const grams = supplement ? supplementAmount(it, food) : product ? productAmount(it, food, state.products?.[i]?.grams ?? 0)
+        : fromPhoto ? roundPhotoGrams(it.grams, food.portion) : it.grams;
       const v = scaleFood(food, grams);
       return {
         ...it,
@@ -291,7 +310,7 @@ const makeCheck =
   (checker: Checker) =>
   (state: State): Partial<State> => {
     const items = state.items ?? [];
-    const issues = items.length ? [...checker(items, state.input.image ? undefined : state.input.text)] : [];
+    const issues = items.length ? [...checker(items, state.input.image ? undefined : state.input.text, !!state.input.image)] : [];
     // 다른 음식으로 바꿔 읽은 것 같으면 한 번만 되물음 (줄임말이면 다시 답해도 같으므로 그때는 받아들임)
     if (!state.input.image && state.attempt === 1) issues.push(...(items.length ? renamedItems(items) : [EMPTY_RESULT]));
     const db = items.filter((i) => i.source?.type === "db").length;

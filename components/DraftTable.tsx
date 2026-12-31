@@ -212,6 +212,17 @@ export function SourceBadge({ source }: { source?: FoodSource }) {
   );
 }
 
+// AI가 정한 양과 DB 평균값으로 계산한 음식이 있으면 대략치라고 알림 (라벨을 읽거나 직접 적은 값만 있으면 표시 안 함)
+export function EstimateNote({ items }: { items: FoodItem[] }) {
+  if (!items.some((i) => i.source?.type === "db" || i.source?.type === "ai")) return null;
+  return (
+    <p className="rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+      📏 정확한 값이 아니라 <b>대략적인 수치</b>예요. 양을 적지 않은 음식은 보통 먹는 양으로 계산했으니, 실제와 다르면
+      수량과 단위를 고쳐 주세요.
+    </p>
+  );
+}
+
 // 공공 DB 값을 쓴 음식의 출처를 글로 표시 (휴대폰에서는 배지 설명을 볼 수 없고, 출처 표기가 이용 조건)
 export function DbSourceNote({ items }: { items: FoodItem[] }) {
   const used = ORIGINS.map((o) => ({
