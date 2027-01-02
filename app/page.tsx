@@ -6,6 +6,7 @@ import { CoachCard } from "@/components/CoachCard";
 import { DocQaView } from "@/components/DocQaView";
 import { DraftTable, EstimateNote, MANY_DISHES, ParseCheckNote, SharedMealNote, DbSourceNote } from "@/components/DraftTable";
 import { EntryCard } from "@/components/EntryCard";
+import { ExerciseView } from "@/components/ExerciseView";
 import { GoalCalculator } from "@/components/GoalCalculator";
 import { PlanCard } from "@/components/PlanCard";
 import { StatsView } from "@/components/StatsView";
@@ -15,16 +16,17 @@ import { LabelButton, LabelPanel } from "@/components/LabelPanel";
 import { useProducts } from "@/components/useProducts";
 import { draftsFromParse, keepDraft, reshare, toItem, type DraftItem } from "@/lib/draft";
 import { contribute, type Parsed } from "@/lib/collect";
+import { dayExercise, type ExerciseLog, type Level } from "@/lib/exercise";
 import { frequentFoods } from "@/lib/recent";
 import { postJson, resizeImage } from "@/lib/image";
 import { cachedAnswer, photoKey, rememberAnswer, type ParseAnswer } from "@/lib/photoCache";
 import { mergeTranscript } from "@/lib/voice";
 import { MEALS, sumNutrition, type FoodItem, type Meal, type MealEntry, type ParseCheck } from "@/lib/schema";
 import { macroRange, macroTarget, targetsFor, type Profile } from "@/lib/goal";
-import { addDays, loadEntries, loadGoal, loadProfile, saveEntries, saveGoal, saveProfile, todayStr } from "@/lib/storage";
+import { addDays, loadEntries, loadExercise, loadGoal, loadLevel, loadProfile, saveEntries, saveExercise, saveGoal, saveLevel, saveProfile, todayStr } from "@/lib/storage";
 
-type Tab = "기록" | "통계" | "문서 Q&A";
-const TAB_ICON: Record<Tab, string> = { 기록: "📝", 통계: "📊", "문서 Q&A": "📚" };
+type Tab = "기록" | "운동" | "통계" | "문서 Q&A";
+const TAB_ICON: Record<Tab, string> = { 기록: "📝", 운동: "🏃", 통계: "📊", "문서 Q&A": "📚" };
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("기록");
@@ -34,6 +36,8 @@ export default function Home() {
   // 목표 계산기: 열림 여부, 마지막으로 쓴 신체 정보
   const [calcOpen, setCalcOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [exercise, setExercise] = useState<ExerciseLog[]>([]);
+  const [level, setLevel] = useState<Level>("처음");
   const [date, setDate] = useState("");
   const [today, setToday] = useState("");
   const [meal, setMeal] = useState<Meal>("아침");
@@ -61,6 +65,8 @@ export default function Home() {
     setGoal(g);
     setGoalText(String(g));
     setProfile(loadProfile());
+    setExercise(loadExercise());
+    setLevel(loadLevel());
     const t = todayStr();
     setToday(t);
     setDate(t);
@@ -87,6 +93,7 @@ export default function Home() {
   const range = useMemo(() => macroRange(goal), [goal]);
   const mine = useMemo(() => (profile ? macroTarget(goal, profile) : null), [goal, profile]);
   const isToday = date === today;
+  const moved = useMemo(() => dayExercise(exercise, date), [exercise, date]);
 
   async function analyze() {
     if (loading) return; // Enter 연타로 중복 요청 방지
@@ -212,7 +219,7 @@ export default function Home() {
         />
       </header>
 
-      <nav className="grid grid-cols-3 rounded-xl border p-1 text-sm">
+      <nav className="grid grid-cols-4 rounded-xl border p-1 text-xs sm:text-sm">
         {(Object.keys(TAB_ICON) as Tab[]).map((t) => (
           <button
             key={t}
@@ -227,6 +234,31 @@ export default function Home() {
       {tab === "기록" && <ConsentCard />}
       {tab === "문서 Q&A" ? (
         <DocQaView />
+      ) : tab === "운동" ? (
+        date && (
+          <ExerciseView
+            key={date}
+            date={date}
+            isToday={isToday}
+            logs={exercise}
+            onChange={(next) => {
+              setExercise(next);
+              saveExercise(next);
+            }}
+            level={level}
+            onLevel={(l) => {
+              setLevel(l);
+              saveLevel(l);
+            }}
+            profile={profile}
+            intake={Math.round(dayTotal.calories)}
+            goal={goal}
+            onSetProfile={() => {
+              setTab("기록");
+              setCalcOpen(true);
+            }}
+          />
+        )
       ) : tab === "통계" ? (
         date && (
           <StatsView
@@ -337,6 +369,20 @@ export default function Home() {
           {date && (
             <WaterCard date={date} profile={profile} dayEntries={dayEntries} products={products} onSetProfile={() => setCalcOpen(true)} />
           )}
+
+          <button onClick={() => setTab("운동")} className="flex w-full items-center justify-between gap-2 rounded-xl border p-4 text-left text-sm">
+            <span>
+              🏃 운동{" "}
+              {moved.list.length > 0 ? (
+                <b>
+                  {moved.minutes}분 · 약 {moved.kcal.toLocaleString()} kcal
+                </b>
+              ) : (
+                <span className="text-gray-500">집에서 하는 맨몸 운동 보기</span>
+              )}
+            </span>
+            <span aria-hidden>→</span>
+          </button>
 
           {/* 입력 */}
           <section className="rounded-xl border p-4 space-y-3">
