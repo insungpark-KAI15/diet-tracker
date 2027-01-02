@@ -116,6 +116,20 @@ export default function SourcesPage() {
           </a>
         </p>
       </section>
+
+      <section className="space-y-1 rounded-xl border p-4 text-sm">
+        <h2 className="font-semibold">🏃 운동 칼로리</h2>
+        <p>
+          운동 강도(MET) × 몸무게 × 시간으로 계산합니다. 강도는 아래 표의 값을 그대로 썼습니다: 맨몸 근력 운동 3.0(02056), 가벼운 맨몸 체조
+          2.8(02024), 보통 세기 맨몸 체조 3.8(02022), 평지 보통 빠르기 걷기 3.8(17190). 제자리 걷기·버드독·데드버그·슈퍼맨처럼 표에 이름이 없는
+          운동은 비슷한 항목의 값을 썼습니다. 19~59세 기준이며 세트 수, 횟수, 자세 그림과 설명은 이 앱이 만든 것입니다.
+        </p>
+        <p>
+          <a className={link} href="https://pacompendium.com/">
+            Herrmann SD 외, 2024 Adult Compendium of Physical Activities, J Sport Health Sci 2024;13(1):6-12
+          </a>
+        </p>
+      </section>
     </main>
   );
 }

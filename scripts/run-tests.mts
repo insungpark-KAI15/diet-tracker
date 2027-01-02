@@ -16,6 +16,7 @@ const TESTS = [
   "test-limit", // 하루 사용 한도, 공개 설정
   "test-collect", // 동의한 기록 저장·삭제·보관 기간, 기능별 통계
   "test-water", // 물 목표·마신 양 계산, 라벨 읽기 검사
+  "test-exercise", // 맨몸 운동: 칼로리·시간 계산, 추천 순서, 자세 그림
   "test-goal",
   "test-photo-eval",
   "test-eval-metrics",
