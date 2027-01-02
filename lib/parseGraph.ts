@@ -1,6 +1,6 @@
 import { HumanMessage, SystemMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
-import { roundPhotoGrams } from "./amount";
+import { MIXED_PLATE, roundPhotoGrams } from "./amount";
 import { scaleFood, type Food } from "./foodDb";
 import { agentPicker } from "./agents/nutritionAgent";
 import { fixedPicker, type Picker } from "./grounding";
@@ -49,6 +49,7 @@ const TEXT_PROMPT = `${RULES}
 const IMAGE_PROMPT = `${RULES}
 - 사용자가 식사 사진을 보냅니다. 사진 속 음식을 각각 식별하고, 그릇 크기와 양을 보고 실제 먹은 양을 추정합니다.
 - 사진에서는 음식 이름과 양을 정하는 것이 가장 중요합니다. 영양값은 식약처 DB에서 다시 계산합니다.
+- 한 접시·식판·도시락에 여러 음식이 나눠 담겼으면 음식마다 1인분이 아닙니다. 먼저 그 접시에 담긴 음식 전체의 무게를 정하고(보통 200~450g), 차지하는 넓이와 높이대로 음식별로 나눕니다. 가까이서 찍어 크게 보이는 것을 양이 많은 것으로 보지 않습니다. 따로 담긴 밥 한 공기·국·찌개·면 한 그릇과 음료는 그 그릇의 양대로 적습니다.
 - name과 db_query 첫 번째는 식약처 DB에 있을 법한 가장 일반적인 요리 이름 하나로 씁니다(스파게티, 닭볶음, 무국). 사진으로 확실하지 않은 양념·재료·조리법을 덧붙이거나 여러 이름을 이어 붙이지 않습니다. 비슷한 요리 중 무엇인지 애매하면 한국에서 더 흔한 이름을 고릅니다.
 - original에는 사진에서 본 모습을 짧게 씁니다(예: "흰 쌀밥 한 공기", "계란후라이 2개").
 - 사용자가 메모를 함께 보내면 메모 내용(음식 이름, 양)을 사진보다 우선합니다.
@@ -285,7 +286,7 @@ export function makeGround(picker: Picker) {
       const supplement = food.kind === "건강기능식품";
       const product = food.kind === "가공식품" || supplement;
       const grams = supplement ? supplementAmount(it, food) : product ? productAmount(it, food, state.products?.[i]?.grams ?? 0)
-        : fromPhoto ? roundPhotoGrams(it.grams, food.portion) : it.grams;
+        : fromPhoto ? roundPhotoGrams(it.grams, food.portion, items.length >= MIXED_PLATE) : it.grams;
       const v = scaleFood(food, grams);
       return {
         ...it,
