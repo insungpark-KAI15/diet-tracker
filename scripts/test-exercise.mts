@@ -32,7 +32,14 @@ for (const [id, p] of [...EXERCISES.flatMap((e) => e.poses.map((p) => [e.id, p] 
   assert.ok(Math.abs(Math.max(...all.filter((q) => q !== f.head).map(([, y]) => y)) - (VIEW.ground - 2.5)) < 0.2, id);
 }
 
-assert.equal(figureTop(squat.poses), 0);
+// 윗선을 잘라도 머리(반지름 5.5)와 팔다리가 남음
+for (const e of EXERCISES) for (const p of e.poses) {
+  const f = figure(p);
+  const top = figureTop(e.poses);
+  assert.ok(f.head[1] - 5.5 >= top, e.id);
+  for (const [, y] of [...f.near.arm, ...f.near.leg, ...f.far.arm, ...f.far.leg]) assert.ok(y - 2.5 >= top, e.id);
+}
+assert.ok(figureTop(squat.poses) < 10);
 assert.ok(figureTop(plank.poses) > 40);
 
 // 4) 기록: 같은 날 같은 운동은 바꿔 넣고, 다른 날은 그대로, 0세트면 지움
