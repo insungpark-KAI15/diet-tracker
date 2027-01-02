@@ -307,7 +307,7 @@ npx tsx --env-file=.env.local scripts/eval-parse.mts --mode db --set B --limit 5
 
 사진 입력은 주방 저울로 잰 실제 중량을 정답으로 따로 평가합니다 (`scripts/eval-photo.mts`). 한 상 칼로리 오차, 음식별 오차, 놓친·더 잡은 음식, DB 매칭 정확도, 상차림 인원 정확도를 봅니다. 사진·정답은 저작권과 개인정보 때문에 저장소에 올리지 않고 로컬 폴더에만 둡니다. 찍는 법과 정답 형식은 [`eval/photo/README.md`](eval/photo/README.md)에 있습니다.
 
-공개 자료로 잰 값(2026-12-31)은 칼로리 오차 중앙값이 한식 59장 30~38%, 미국 80장 약 40%이고, 음식 이름은 일본 46개 중 41개, 대만 18개 중 14개를 맞혔습니다. 사진으로는 양을 정확히 알기 어려워, 분석 결과마다 적게(½)·보통·많이(1.5배) 버튼과 중량 입력칸을 둡니다. 자료와 한계는 [`eval/REPORT-photo.md`](eval/REPORT-photo.md)에 있습니다.
+공개 자료로 잰 값(2027-01-02)은 칼로리 오차 중앙값이 한식 59장 약 31%, 미국 80장 약 34%이고, 음식 이름은 일본 46개 중 41개, 대만 18개 중 14개를 맞혔습니다. 사진으로는 양을 정확히 알기 어려워, 분석 결과마다 적게(½)·보통·많이(1.5배) 버튼과 중량 입력칸을 둡니다. 자료와 한계는 [`eval/REPORT-photo.md`](eval/REPORT-photo.md)에 있습니다.
 
 ```bash
 npx tsx scripts/eval-photo.mts --dir eval/photo/self --init                 # 사진마다 빈 정답 만들기

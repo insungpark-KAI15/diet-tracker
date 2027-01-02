@@ -17,6 +17,11 @@ assert.equal(roundPhotoGrams(10, 200), 10); // 한 입은 1인분 단계로 부�
 assert.equal(roundPhotoGrams(112), 120);
 assert.equal(roundPhotoGrams(1840), 1800);
 assert.equal(roundPhotoGrams(0, 200), 0);
+// 여러 음식이 담긴 접시는 1인분으로 끌어올리지 않음 (흑미밥 210g → DB 1인분 300g 이던 오류)
+assert.equal(roundPhotoGrams(210, 300), 300);
+assert.equal(roundPhotoGrams(210, 300, true), 200);
+assert.equal(roundPhotoGrams(195, 210, true), 210);
+assert.equal(roundPhotoGrams(0, 200, true), 0);
 
 // 2) 사진이면 단계에 맞추고, 글 입력이나 메모에 중량이 있으면 그대로. AI 추정 항목은 영양값도 함께 줄임
 const food = foodByName("김치찌개")!;
@@ -34,6 +39,14 @@ assert.deepEqual([photo.items[1].grams, photo.items[1].calories], [120, 120]);
 const memo = await runParseGraph({ image, text: "김치찌개 216g" }, graph);
 assert.ok(Math.abs(memo.items[0].grams - food.portion! * 1.08) < 0.01);
 const typed = await runParseGraph({ text: "김치찌개 모르는" }, graph);
+
+// 음식이 4가지 이상이면 넉넉히 1인분으로 맞추지 않고, 3가지까지는 맞춤
+const plate = async (n: number) => {
+  setFakeLLM(() => ({ people: 1, person: false, items: Array.from({ length: n }, () => item("김치찌개", food.portion! * 0.7)) }));
+  return (await runParseGraph({ image }, buildParseGraph(checkFoodItems, makeGround(async (xs) => xs.map(() => food))))).items[0].grams;
+};
+assert.equal(await plate(3), food.portion);
+assert.ok((await plate(4)) < food.portion! * 0.85);
 assert.equal(typed.items[1].grams, 110);
 
 // 사진에서 1인분보다 적은 반찬은 되묻지 않고, 글 입력은 그대로 되물음
